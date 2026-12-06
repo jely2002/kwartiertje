@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Reis",
+  "description": "Een reis of dienstperiode op een schip, of een verhuizing over grote afstand. De grade van de reis zegt hoe zeker het is dat de persoon mee was; de grade van een stop zegt hoe zeker het is dat de persoon daar op die datum was (een krant over het schip alleen is S; aanwezigheid afgeleid uit een doorlopende rol is H). Zonder grade geldt die van de reis.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "people", "kind", "grade", "stops"],
+  "definitions": {
+    "grade": { "enum": ["A", "I", "S", "F", "H"] },
+    "sources": { "type": "array", "items": { "type": "string", "pattern": "^B\\d{2,3}$" } },
+    "date": { "type": ["string", "integer"], "description": "1784-11-28, 1784-11, 1784, ca. 1881, vóór 1786-04-27" }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "title": { "type": "string" },
+    "people": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+    "kind": { "enum": ["marine", "voc", "koopvaardij", "migratie", "overig"] },
+    "ship": { "type": "string" },
+    "rank": { "type": "string" },
+    "commander": { "type": "string" },
+    "from": { "$ref": "#/definitions/date" },
+    "to": { "$ref": "#/definitions/date" },
+    "grade": { "$ref": "#/definitions/grade" },
+    "sources": { "$ref": "#/definitions/sources" },
+    "note": { "type": "string" },
+    "stops": {
+      "type": "array",
+      "minItems": 2,
+      "description": "In volgorde. Een stop heeft een place uit places.yaml, of name met lat en lon. via: true is alleen een punt om de lijn over zee te tekenen (geen vastgelegde stop, geen grade nodig).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "place": { "type": "string" },
+          "name": { "type": "string" },
+          "lat": { "type": "number" },
+          "lon": { "type": "number" },
+          "via": { "type": "boolean" },
+          "date": { "$ref": "#/definitions/date" },
+          "event": { "type": "string" },
+          "grade": { "$ref": "#/definitions/grade" },
+          "sources": { "$ref": "#/definitions/sources" },
+          "note": { "type": "string" }
+        }
+      }
+    }
+  }
+}

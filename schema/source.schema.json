@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Bron",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "title"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^B\\d{2,3}$"
+    },
+    "title": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "burgerlijke-stand",
+        "kerkregister",
+        "notarieel",
+        "memorie-van-successie",
+        "bevolkingsregister",
+        "militie",
+        "index",
+        "secundair",
+        "familie",
+        "overig"
+      ]
+    },
+    "date": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "description": "1784-11-28, 1784-11, 1784, ca. 1881, vóór 1786-04-27, vermoedelijk 1758"
+    },
+    "place": {
+      "type": "string"
+    },
+    "read": {
+      "type": "string",
+      "enum": [
+        "A",
+        "I",
+        "S",
+        "F"
+      ],
+      "description": "Hoe de bron zelf is bekeken"
+    },
+    "archive": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "url": {
+      "type": "string"
+    },
+    "register": {
+      "type": "string",
+      "description": "Map in reference/ met het volledige register"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Paden relatief aan scans/"
+    },
+    "status": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Markdown; [[persoon-id]] en B-nummers worden links"
+    }
+  }
+}

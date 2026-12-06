@@ -1,0 +1,38 @@
+{
+  "name": "kwartiertje",
+  "version": "0.1.0",
+  "description": "Genealogy research where every claim carries a graded source: YAML data, checks, a viewer and a review queue.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node tools/check.js",
+    "show": "node tools/show.js",
+    "find": "node tools/find.js",
+    "next-id": "node tools/next-id.js",
+    "export": "node tools/export-gedcom.js",
+    "geocode": "node tools/geocode.js",
+    "provenance": "node tools/provenance.js",
+    "ask": "node tools/ask.js",
+    "reviews": "node tools/reviews.js",
+    "init": "node tools/init.js"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "leaflet": "^1.9.4",
+    "marked": "^15.0.0"
+  },
+  "bin": {
+    "kwartiertje": "bin/kwartiertje.js"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "tools",
+    "viewer",
+    "schema",
+    "templates",
+    "server.js",
+    "AGENTS.md"
+  ]
+}

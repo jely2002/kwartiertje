@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Controlevraag",
+  "description": "Een vraag van de agent aan een mens over een scan. De agent schrijft alles behalve answer; answer komt uit de viewer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "kind", "source", "question", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^V\\d+$" },
+    "created": { "type": "string", "description": "Datum waarop de vraag is gesteld" },
+    "asked_by": { "type": "string", "description": "Wie de vraag stelde, bijv. claude" },
+    "priority": { "type": "integer", "minimum": 1, "maximum": 3, "description": "1 = eerst" },
+    "kind": {
+      "enum": ["reading", "crop", "identity", "other"],
+      "description": "reading: klopt deze lezing; crop: graag een betere uitsnede; identity: is dit dezelfde persoon; other: overige vraag"
+    },
+    "source": { "type": "string", "pattern": "^B\\d{2,3}$" },
+    "file": { "type": "string", "description": "Pad relatief aan scans/, uit files: van de bron. Mag weg als de bron één bestand heeft." },
+    "region": {
+      "type": "array",
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "minItems": 4,
+      "maxItems": 4,
+      "description": "[x, y, breedte, hoogte] als fracties van het beeld"
+    },
+    "question": { "type": "string" },
+    "reading": { "type": "string", "description": "De lezing van de agent, met onzekere woorden tussen aanhalingstekens" },
+    "people": { "type": "array", "items": { "type": "string" } },
+    "status": { "enum": ["open", "answered", "closed"] },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verdict", "by"],
+      "properties": {
+        "verdict": { "enum": ["yes", "no", "unsure", "done", "answer"] },
+        "text": { "type": "string" },
+        "by": { "type": "string", "description": "Naam uit reviewers in data/config.yaml" },
+        "date": { "type": "string" },
+        "files": { "type": "array", "items": { "type": "string" }, "description": "Geüploade bestanden, relatief aan scans/" }
+      }
+    },
+    "resolution": { "type": "string", "description": "Wat de agent met het antwoord heeft gedaan" }
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Persoon",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "name"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "sex": {
+      "enum": [
+        "M",
+        "F",
+        "U"
+      ]
+    },
+    "living": {
+      "type": "boolean",
+      "description": "true = levend, false = overleden zonder vastgelegde overlijdensdatum. Weglaten: wordt afgeleid; geboren <100 jaar geleden zonder overlijden geldt als mogelijk levend"
+    },
+    "branch": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Tak voor filteren; sleutel uit branches in data/config.yaml. Ingetrouwde partner zonder onderzochte voorouders krijgt de tak van de partner"
+    },
+    "line": {
+      "enum": [
+        "direct",
+        "hypothesis"
+      ],
+      "description": "direct = directe lijn, hypothesis = onbewezen lijn"
+    },
+    "aka": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "bio": {
+      "type": "string",
+      "description": "Levensloop in gewone zinnen, in volgorde. Elke zin noemt zijn bronnen (Bxx); onzekerheid staat in de tekst. npm run check waarschuwt als een bron uit de feiten of gezinnen van deze persoon niet in de bio staat."
+    },
+    "notes": {
+      "type": "string"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grade",
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "birth",
+              "baptism",
+              "death",
+              "burial",
+              "occupation",
+              "residence",
+              "religion",
+              "signature",
+              "property",
+              "membership",
+              "migration",
+              "name",
+              "other"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "1784-11-28, 1784-11, 1784, ca. 1881, vóór 1786-04-27, vermoedelijk 1758"
+          },
+          "place": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "description": "Straat, wijk of huisnummer binnen de plaats, zoals in de bron"
+          },
+          "value": {
+            "type": "string"
+          },
+          "grade": {
+            "type": "string",
+            "enum": [
+              "A",
+              "I",
+              "S",
+              "F",
+              "H"
+            ],
+            "description": "A origineel gelezen, I index, S secundair, F familiekennis, H hypothese"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^B\\d{2,3}$"
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "distinct_from": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Personen met dezelfde naam die aantoonbaar iemand anders zijn; onderdrukt de dubbel-waarschuwing"
+    },
+    "portrait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "file"
+      ],
+      "description": "Portretfoto, getoond op de persoonspagina en de kaart",
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "^B\\d{2,3}$"
+        },
+        "file": {
+          "type": "string",
+          "description": "Pad relatief aan scans/, moet in files: van de bron staan"
+        },
+        "position": {
+          "type": "string",
+          "description": "CSS object-position voor de uitsnede, bv. '50% 40%'"
+        }
+      }
+    }
+  }
+}

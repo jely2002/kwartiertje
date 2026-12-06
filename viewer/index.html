@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kwartiertje</title>
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/viewer/style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#/">Kwartiertje</a>
+    <nav>
+      <a href="#/" data-nav="overzicht">Overzicht</a>
+      <a href="#/kaart" data-nav="kaart">Kaart</a>
+      <a href="#/verband" data-nav="verband">Verband</a>
+      <a href="#/plaatsen" data-nav="plaatsen">Plaatsen</a>
+      <a href="#/personen" data-nav="personen">Personen</a>
+      <a href="#/stamboom" data-nav="stamboom">Stamboom</a>
+      <a href="#/bronnen" data-nav="bronnen">Bronnen</a>
+      <a href="#/onderzoek" data-nav="onderzoek">Onderzoek</a>
+      <a href="#/controle" data-nav="controle">Controle <span id="review-count" class="count"></span></a>
+      <a href="#/problemen" data-nav="problemen">Problemen <span id="problem-count"></span></a>
+    </nav>
+    <input id="search" type="search" placeholder="Zoek persoon of bron…" autocomplete="off">
+    <div id="search-results" hidden></div>
+  </header>
+  <main id="app"><p class="muted">Laden…</p></main>
+  <script type="module" src="/viewer/app.js"></script>
+</body>
+</html>

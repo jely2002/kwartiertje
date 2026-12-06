@@ -1,0 +1,53 @@
+# Kwartiertje
+
+Genealogy research where every claim carries a graded source. The family data lives as YAML files in a folder of its own; Kwartiertje checks it, exports it to GEDCOM and shows it in a local viewer. The viewer and messages are in Dutch.
+
+The name plays on the *kwartierstaat* (the Dutch pedigree chart) and on *een kwartiertje*, a quarter of an hour: with an agent doing the legwork, checking a line takes about that long.
+
+Built to be worked on together with an AI agent: compact commands to find and show records, strict checks after every edit, and a review queue where the agent asks a person to confirm a reading on a scan.
+
+## Start a family
+
+```bash
+mkdir familie-de-vries && cd familie-de-vries
+npm init -y
+npm install github:<account>/kwartiertje
+npx kwartiertje init --title "Familie De Vries" --root "Anna de Vries" --born 1996 --sex F
+npm run check
+npm start            # http://localhost:4747
+```
+
+`init` creates `data/` with the root person, `config.yaml`, a `.gitignore` that keeps scans and archive material out of git, npm scripts for every command, and a `CLAUDE.md` that imports the agent rules from `AGENTS.md`.
+
+Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` points at another one.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `kwartiertje check` | Validate all data; `--all` includes notices |
+| `kwartiertje find <words> [year]` | Find people, sources and tasks, tolerant of spelling variants |
+| `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
+| `kwartiertje next-id` | Next free source, task and review number |
+| `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
+| `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |
+| `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
+| `kwartiertje geocode` | Look up coordinates for new places (OpenStreetMap Nominatim) |
+| `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv` |
+| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes |
+
+## Evidence grades
+
+| Grade | Meaning |
+|---|---|
+| A | Original scan read |
+| I | Archive index; original not checked |
+| S | Secondary genealogy or transcription |
+| F | Family knowledge |
+| H | Hypothesis |
+
+Every fact, couple and parent-child link has its own grade and sources. Conflicting records are kept side by side. The full data model and working rules are in [AGENTS.md](AGENTS.md); JSON Schemas are in `schema/`.
+
+## Review queue
+
+Readings of old handwriting are provisional. When a reading matters, the agent runs `kwartiertje ask` with the scan and the region in question. In the viewer, under **Controle**, the person sees the crop, the agent's reading and the question, and answers with a click, a correction or a sharper crop (drag, paste or pick a file). Only names listed in `reviewers` in `data/config.yaml` can answer. A confirmed answer marks the source as checked by a person.
