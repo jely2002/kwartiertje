@@ -310,7 +310,7 @@ function pagePerson(id) {
     </div>
     ${p.aka?.length ? `<p class="muted">Ook: ${p.aka.map(esc).join(', ')}</p>` : ''}
     ${dnaHtml(id)}
-    <p class="small"><a href="#/stamboom/${id}">Kwartierstaat</a> · <a href="#/nakomelingen/${id}">Nakomelingen</a> · <span class="muted">${esc(p._file)}</span></p>
+    <p class="small"><a href="#/kaart/${id}">Persoonskaart</a> · <a href="#/stamboom/${id}">Kwartierstaat</a> · <a href="#/nakomelingen/${id}">Nakomelingen</a> · <a href="#/verband/${D.config.root}/${id}">Verband</a> · <span class="muted">${esc(p._file)}</span></p>
     </div>${portrait}</div>
 
     ${p.bio ? `<h2>Levensloop</h2>${bioHtml(p)}` : ''}
@@ -616,13 +616,15 @@ const GROUP_OF = { bronnen: 'bronnen' };
 for (const [g, pages] of Object.entries(GROUPS)) for (const [p] of pages) GROUP_OF[p] = g;
 for (const [p, sub] of Object.entries(SUB_OF)) GROUP_OF[p] = GROUP_OF[sub];
 const subnavEl = document.getElementById('subnav');
-function renderSubnav(group, current) {
+const PERSON_PAGES = new Set(['persoon', 'kaart', 'stamboom', 'nakomelingen']);
+const withPerson = (p, id) => (!id ? p : p === 'personen' ? p : p === 'verband' ? `verband/${D.config.root}/${id}` : `${p}/${id}`);
+function renderSubnav(group, current, person) {
   const pages = GROUPS[group] || [];
   subnavEl.hidden = pages.length < 2;
   document.body.classList.toggle('has-sub', pages.length >= 2);
   subnavEl.innerHTML = pages.map(([p, label, count]) => {
     const c = count === 'reviews' ? `<span class="count">${counts.reviews}</span>` : count === 'problems' ? `<span class="muted-count">${counts.problems}</span>` : '';
-    return `<a href="#/${p}" class="${p === current ? 'active' : ''}">${label}${c}</a>`;
+    return `<a href="#/${withPerson(p, person)}" class="${p === current ? 'active' : ''}">${label}${c}</a>`;
   }).join('');
 }
 let focusView = null;
@@ -630,7 +632,8 @@ function route() {
   const [, page = '', arg = '', arg2 = ''] = decodeURIComponent(location.hash).split('/');
   const group = GROUP_OF[page];
   document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === group));
-  renderSubnav(group, SUB_OF[page] ?? page);
+  const person = PERSON_PAGES.has(page) && D.people[arg] ? arg : page === 'verband' && D.people[arg2] ? arg2 : '';
+  renderSubnav(group, SUB_OF[page] ?? page, person);
   app.classList.toggle('wide', page === 'stamboom' || page === 'verband' || page === 'samen');
   const full = page === 'kaart' || page === 'plaatsen';
   app.classList.toggle('full', full);
