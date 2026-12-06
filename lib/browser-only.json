@@ -1,0 +1,13 @@
+{
+  "proxy.archieven.nl": "geeft scripts 403, of alleen de eerste opname van het inventarisnummer (titelpagina), niet de akte",
+  "stadsarchief.rotterdam.nl": "scans alleen in de viewer van het Stadsarchief Rotterdam",
+  "noord-hollandsarchief.nl": "scans alleen in de viewer van het Noord-Hollands Archief",
+  "archieven.nl": "Mais-viewer; scans via de browser",
+  "archion.de": "inloggen en betaalde viewer; elke download eerst aan de persoon vragen",
+  "sa.dk": "Arkivalieronline: viewer met opnamenummers",
+  "familysearch.org": "inloggen; films in de viewer",
+  "genealogieonline.nl": "botcheck op elke pagina",
+  "ancestry.com": "inloggen",
+  "myheritage.com": "inloggen",
+  "myheritage.nl": "inloggen"
+}

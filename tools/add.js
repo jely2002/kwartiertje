@@ -4,8 +4,9 @@ import yaml from 'js-yaml';
 import { load, FACT_TYPES, FAMILY_EVENTS, GRADES, DATA, PROJECT } from '../lib/load.js';
 import { ENGINE } from '../lib/paths.js';
 import { normalizeName } from '../lib/describe.js';
-import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, nextFreeId, withLock } from '../lib/edit.js';
-import { importFiles, recentDownloads, METHODS } from '../lib/scans.js';
+import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, addMapEntry, removeScalar, nextFreeId, withLock } from '../lib/edit.js';
+import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
+import { importFiles, recentDownloads, METHODS, stamp } from '../lib/scans.js';
 
 const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
 
@@ -19,15 +20,27 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
   child   <fam-id> <persoon> --grade --sources B1 [--note]
   cite    <persoon|fam-id> (--type <type> [--date d] | --union | --child <persoon>) --sources B1   bron toevoegen aan een bestaand feit
   task    --text "…" [--priority 1|2|3] [--people a,b] [--sources B1]
+  branch  <sleutel> "<Naam>"   tak toevoegen aan data/config.yaml
+
+Ook:
+  kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]
+          persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, date, place,
+          archive, reference, url; feit of gezin (met --type/--union/--child): grade, date, place, note
+  kwartiertje remove-file <Bxx> <bestand> --reason "…"   scan bij een bron weghalen (naar archive/removed/)
 
   --stdin       lees de velden als YAML of JSON van stdin (handig voor lange summary/notes); opties gaan voor
   --max-age n   bij --download: bestanden van de laatste n minuten (standaard 30)
 
-Na het schrijven draait de controle op wat er veranderd is. Bij een fout wordt de wijziging teruggedraaid.`;
+Na het schrijven draait de controle op wat er veranderd is. Bij een fout wordt de wijziging teruggedraaid.
+Wat een nieuw nummer krijgt (bron, persoon, gezin, taak) eindigt met een regel "id: …"; gebruik dat nummer, voorspel het niet.`;
 
 const MULTI = new Set(['file', 'origin']);
 const FLAGS = new Set(['keep', 'stdin', 'union']);
 const args = process.argv.slice(2);
+if (args.includes('--help') || args.includes('-h')) {
+  console.log(USAGE);
+  process.exit(0);
+}
 const opts = {};
 const pos = [];
 for (let i = 0; i < args.length; i++) {
@@ -134,6 +147,26 @@ function verify() {
 const rel = (f) => path.relative(PROJECT, f);
 const dataFile = (doc) => path.join(PROJECT, doc._file);
 
+function selectItem(doc, id) {
+  const isFam = id.startsWith('fam-');
+  if (opts.union) {
+    if (!isFam) fail('--union kan alleen bij een gezin (fam-…).');
+    return { at: ['union'], item: doc.union };
+  }
+  if (opts.child) {
+    const i = (doc.children || []).findIndex((c) => c.person === opts.child);
+    if (i < 0) fail(`${opts.child} is geen kind in ${id}.`);
+    return { at: ['children', i], item: doc.children[i] };
+  }
+  const key = isFam ? 'events' : 'facts';
+  const options = (doc[key] || []).map((f) => `  --type ${f.type}${f.date ? ` --date ${f.date}` : ''}`);
+  if (isFam) options.push('  --union             het huwelijk zelf', ...(doc.children || []).map((c) => `  --child ${c.person}`));
+  if (opts.type === undefined) fail(`Kies wat je bedoelt:\n${options.join('\n')}`);
+  const matches = (doc[key] || []).map((f, i) => ({ f, i })).filter(({ f }) => f.type === opts.type && (opts.date === undefined || String(f.date) === opts.date));
+  if (matches.length !== 1) fail(`${matches.length} ${key} van type ${opts.type}${opts.date ? ` op ${opts.date}` : ''} in ${id}. Kies uit:\n${options.join('\n')}${matches.length ? '' : '\nOf voeg het feit toe met add fact.'}`);
+  return { at: [key, matches[0].i], item: matches[0].f };
+}
+
 const COMMANDS = {
   source() {
     need('title', 'kind', 'read');
@@ -157,6 +190,7 @@ const COMMANDS = {
     fs.writeFileSync(file, `${schemaHeader(file, 'source')}${emit(doc)}\n`);
     verify();
     console.log(`${id} aangemaakt: ${rel(file)}${files.length ? `\n${files.map((f) => `  scans/${f}`).join('\n')}` : ''}`);
+    console.log(`id: ${id}`);
   },
 
   file() {
@@ -191,6 +225,7 @@ const COMMANDS = {
     verify();
     console.log(`${id} aangemaakt: ${rel(file)}`);
     if (alike.length) console.log(`Let op, zelfde naam: ${alike.map((p) => p.id).join(', ')}. Zet distinct_from als het verschillende personen zijn.`);
+    console.log(`id: ${id}`);
   },
 
   fact() {
@@ -223,6 +258,7 @@ const COMMANDS = {
     write(file, `${schemaHeader(file, 'family')}${emit(doc)}\n`, { created: true });
     verify();
     console.log(`${id} aangemaakt: ${rel(file)}`);
+    console.log(`id: ${id}`);
   },
 
   child() {
@@ -244,26 +280,8 @@ const COMMANDS = {
     const isFam = id?.startsWith('fam-');
     const doc = isFam ? family(id) : person(id);
     const add = sourcesOf(opts.sources);
-    let at;
-    let item;
-    if (opts.union) {
-      at = ['union', 'sources'];
-      item = doc.union;
-    } else if (opts.child) {
-      const i = (doc.children || []).findIndex((c) => c.person === opts.child);
-      if (i < 0) fail(`${opts.child} is geen kind in ${id}.`);
-      at = ['children', i, 'sources'];
-      item = doc.children[i];
-    } else {
-      need('type');
-      const key = isFam ? 'events' : 'facts';
-      const matches = (doc[key] || []).map((f, i) => ({ f, i })).filter(({ f }) => f.type === opts.type && (opts.date === undefined || String(f.date) === opts.date));
-      if (matches.length !== 1) {
-        fail(`${matches.length} ${key} van type ${opts.type}${opts.date ? ` op ${opts.date}` : ''} in ${id}; ${matches.length ? 'geef --date om te kiezen' : 'gebruik add fact'}.\n${(doc[key] || []).map((f) => `  ${f.type} ${f.date ?? ''}`).join('\n')}`);
-      }
-      at = [key, matches[0].i, 'sources'];
-      item = matches[0].f;
-    }
+    const { at: base, item } = selectItem(doc, id);
+    const at = [...base, 'sources'];
     if (!item) fail(`Niets gevonden om de bron aan toe te voegen in ${id}.`);
     const merged = [...new Set([...(item.sources || []), ...add])];
     if (merged.length === (item.sources || []).length) fail(`${add.join(', ')} staat er al bij.`);
@@ -291,6 +309,94 @@ const COMMANDS = {
     write(file, `${text.replace(/\n*$/, text ? '\n' : '')}${emitItem(item, 0)}\n`, { created: !raw });
     verify();
     console.log(`${id} toegevoegd aan ${rel(file)}.`);
+    console.log(`id: ${id}`);
+  },
+  branch() {
+    const [key, label] = rest;
+    if (!key || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) fail('Gebruik: kwartiertje add branch <sleutel> "<Naam>" (sleutel in kleine letters met streepjes, bijvoorbeeld van-ess).');
+    if (!label) fail('Geef ook de naam zoals die in de viewer staat, bijvoorbeeld "Van Ess".');
+    if (D.config.branches?.[key]) fail(`Tak ${key} bestaat al: ${D.config.branches[key]}.`);
+    const target = path.join(DATA, 'config.yaml');
+    write(target, addMapEntry(fs.readFileSync(target, 'utf8'), 'branches', key, label));
+    verify();
+    console.log(`Tak ${key} (${label}) toegevoegd aan data/config.yaml.`);
+  },
+
+  set() {
+    const [id, field, ...valueParts] = rest;
+    const value = valueParts.join(' ');
+    if (!id || !field || !valueParts.length) fail(`Gebruik: kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]\n\n${USAGE}`);
+    const PERSON = ['name', 'aka', 'branch', 'line', 'living', 'sex'];
+    const SOURCE = ['read', 'status', 'title', 'kind', 'date', 'place', 'archive', 'reference', 'url'];
+    const ITEM = ['grade', 'date', 'place', 'note'];
+    let doc;
+    let at;
+    let v = value;
+    if (/^B\d+$/i.test(id)) {
+      doc = D.sources[id.toUpperCase()];
+      if (!doc) fail(`Bron ${id} bestaat niet.`);
+      if (!SOURCE.includes(field)) fail(`Bij een bron kan: ${SOURCE.join(', ')}. Lange tekst (summary, notes): de Edit-tool.`);
+      if (field === 'read' && !['A', 'I', 'S', 'F'].includes(v)) fail('read moet A, I, S of F zijn.');
+      if (field === 'kind' && !schemaEnum('source', 'kind').includes(v)) fail(`kind moet een van ${schemaEnum('source', 'kind').join(', ')} zijn.`);
+      at = [field];
+    } else {
+      const isFam = id.startsWith('fam-');
+      doc = isFam ? family(id) : person(id);
+      const selecting = opts.type !== undefined || opts.union || opts.child;
+      if (ITEM.includes(field) && (selecting || isFam)) {
+        const sel = selectItem(doc, id);
+        if (!sel.item) fail(`Niets gevonden in ${id}.`);
+        if (field === 'grade') grade(v);
+        at = [...sel.at, field];
+      } else if (!isFam && PERSON.includes(field)) {
+        if (field === 'branch' && !D.config.branches?.[v]) fail(`Tak ${v} staat niet in data/config.yaml. Voeg hem toe met: kwartiertje add branch ${v} "<Naam>"`);
+        if (field === 'sex' && !['M', 'F'].includes(v)) fail('sex moet M of F zijn.');
+        if (field === 'line' && !['direct', 'hypothesis'].includes(v)) fail('line moet direct of hypothesis zijn.');
+        if (field === 'living') {
+          if (!['true', 'false'].includes(v)) fail('living moet true of false zijn.');
+          v = v === 'true';
+        }
+        if (field === 'aka') v = list(v);
+        at = [field];
+      } else {
+        fail(`Bij een persoon kan: ${PERSON.join(', ')}; bij een feit (met --type, --union of --child): ${ITEM.join(', ')}. Lange tekst (bio, notes): de Edit-tool.`);
+      }
+    }
+    const target = dataFile(doc);
+    let next;
+    try {
+      next = setValue(fs.readFileSync(target, 'utf8'), at, v);
+    } catch (e) {
+      fail(e.message);
+    }
+    write(target, next);
+    verify();
+    console.log(`${at.join('.')} in ${doc.id}: ${Array.isArray(v) ? v.join(', ') : v}`);
+  },
+
+  'remove-file'() {
+    const [sid, name] = rest;
+    const src = D.sources[(sid || '').toUpperCase()];
+    if (!src || !name) fail('Gebruik: kwartiertje remove-file <Bxx> <bestand> --reason "…"');
+    need('reason');
+    const bare = name.replace(/^scans\//, '');
+    const file = (src.files || []).find((f) => f === bare || f.endsWith(`/${bare}`));
+    if (!file) fail(`${name} hoort niet bij ${src.id}. Bestanden: ${(src.files || []).join(', ') || 'geen'}`);
+    const target = dataFile(src);
+    write(target, removeScalar(fs.readFileSync(target, 'utf8'), 'files', file));
+    const manifestFile = path.join(DATA, 'scans.tsv');
+    const row = readManifest().get(file);
+    if (row) write(manifestFile, fs.readFileSync(manifestFile, 'utf8').split('\n').filter((l) => l.split('\t')[0] !== file).join('\n'));
+    verify();
+    const from = path.join(PROJECT, 'scans', file);
+    const dest = path.join(PROJECT, 'archive', 'removed', file);
+    const log = path.join(PROJECT, 'archive', 'removed', 'scans.tsv');
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    if (fs.existsSync(from)) fs.renameSync(from, dest);
+    if (!fs.existsSync(log)) fs.writeFileSync(log, `${[...MANIFEST_COLUMNS, 'removed', 'reason'].join('\t')}\n`);
+    const cells = [...MANIFEST_COLUMNS.map((c) => row?.[c] ?? (c === 'file' ? file : '')), stamp(), opts.reason];
+    fs.appendFileSync(log, `${cells.map((c) => String(c).replace(/[\t\n]/g, ' ')).join('\t')}\n`);
+    console.log(`${file} weggehaald bij ${src.id}; het bestand staat nu in archive/removed/${file}.`);
   },
 };
 

@@ -1,6 +1,6 @@
 ---
 name: research
-description: Run a genealogy research session in a Kwartiertje family folder - trace a line or branch, find parents, fill open ends of a generation, or work through research tasks. Use when asked to research, trace, deepen or extend a branch, find ancestors, "zoek uit", "onderzoek", or continue earlier research. Sets a budget and stop rules up front, splits large work over parallel line-researcher agents, and reports once at the end.
+description: Run a genealogy research session in a Kwartiertje family folder - trace a line or branch, find parents, fill open ends of a generation, or work through research tasks. Use when asked to research, trace, deepen or extend a branch, find ancestors, "zoek uit", "onderzoek", or continue earlier research. Sets a budget and stop rules up front, builds the line from indexes with parallel line-researcher agents, then gets and reads the scans in a browser pass, and reports once at the end.
 ---
 
 # Research session
@@ -16,35 +16,50 @@ Before the first search, state in one or two lines:
 
 If the session has the tool `mcp__kwartiertje-run__run_progress` (a run started with `/onderzoek`), report every finding (`found`), dead end (`dead_end`), move to a new book, archive or page (`progress`, with `where`), anything only the person can do (`needs_person`) and the end (`done`) with it: the run keeps the score, continues after each turn by itself and stops when the budget is used up.
 
-Then work until the budget says stop. **Do not stop after each finding to ask "shall I continue?"**. Report progress in a short line at natural points and keep going. Stop early only for something only the person can do: a captcha or login, a paid download that needs a yes, a choice between two equally strong hypotheses that changes what to research next, or a host cooling down with nothing else left to do.
+Then work until the budget says stop. **Do not stop after each finding to ask "shall I continue?"**. Report progress in a short line at natural points and keep going. Stop early only for something only the person can do: a captcha or login, a paid download that needs a yes, a choice between two equally strong hypotheses that changes what to research next, or a host cooling down with nothing else left to do. A blocked script is not a reason to stop: the scan goes on the browser list.
 
 ## 2. Plan the open ends
 
 `npx kwartiertje status`, then `find`/`show` the people at the frontier. List the open ends with what is known (name, year, place, spouse) and where to look. Check `npx kwartiertje book` for registers already paged, and `data/notes/` for searches that came up empty before. Do not repeat a logged negative result unless you have a new angle.
 
-## 3. Split large work over agents
+## 3. Pass one: the line from indexes
+
+Build the line fast from indexes first: births, marriages and deaths from `npx kwartiertje search`, recorded as sources with `read: I` and facts with grade I. This shows quickly where the line goes and which records matter.
 
 For more than ~4 independent open ends, spawn **kwartiertje:line-researcher** agents in parallel, one per branch or family group (never two on the same people). Give each a brief with:
 
 - the open ends it owns (person ids and what is known),
-- the budget for that agent,
-- what it may not do: it uses the archive APIs and indexes only, no browser; it does not touch people outside its brief.
+- its share of the budget, counted in **new** sources (the run budget is new sources on top of what the folder had at the start; `run_progress` and the run's continue message say how many are left),
+- what it may not do: indexes and APIs only, no browser; it does not touch people outside its brief.
 
-They write with `kwartiertje add` (safe in parallel) and report back what they added, what is a dead end, and **which scans need the browser**. You do the browser work yourself afterwards, one site at a time: there is only one browser, and agents sharing it break each other's tabs.
+They write with `kwartiertje add` and `set` (safe in parallel) and report what they added, what is a dead end, and **which scans need the browser**. While they run, wait for their reports: do not start the same searches yourself, and do not cut them short because of a budget guess; the run tells you what is left.
 
-Scans that need careful reading go to a **kwartiertje:scan-reader** agent, so the images stay out of your context.
+## 4. Pass two: the scans
 
-## 4. Searching
+The scans are the valuable part: they confirm the index, correct it, and often name parents, ages and witnesses the index leaves out. Do this pass every session, not "if there is time".
+
+- Collect the "needs the browser" lists of all researchers, plus your own sources with `read: I` that have a scan.
+- Scans from IIIF and Memorix servers: `npx kwartiertje fetch <url> <Bxx>` (no browser needed).
+- Everything else goes through the browser, and blocks there are expected. `npx kwartiertje hosts` lists the browser-only hosts; do not try curl or WebFetch on them first. Hand the list to one **kwartiertje:scan-fetcher** agent (it works in a tab of its own, host by host), or do it yourself one site at a time. Only one browser agent at a time: clicks and screenshots go to the visible tab, so two would get in each other's way.
+- Then hand the files to a **kwartiertje:scan-reader** agent (several in parallel is fine), record what it read (notes "Lezing voorlopig: …"), and raise grades only where the reading supports it, one fact at a time with `set … grade A --type …`. Never change grades in bulk.
+
+## 5. Searching
 
 - Index first: `npx kwartiertje search "<name>" --year a-b --place …`, then `search --show archive:id` for the full record. Try spelling variants (`~name` is phonetic; patronymics; Latin or German forms of given names).
-- A host that is cooling down (exit code 3) means: work on something else. Never loop or sleep-retry against it.
-- Archives without an API (archieven.nl, Archion, Arkivalieronline, FamilySearch): use the browser, slowly. Record a block with `npx kwartiertje hosts cool <host> "<reason>"`.
-- Unindexed registers: follow the page-book skill.
+- A host that is cooling down (exit code 3) means: work on something else. Exit code 4 means browser-only: put it on the scan list. Never loop or sleep-retry.
+- Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found.
 
-## 5. Recording
+## 6. Recording
 
-Every finding goes in through `npx kwartiertje add` (source with scan and origin first, then facts, family links and citations). Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, the person's `notes` for a failed index search ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
+Every finding goes in through `npx kwartiertje add` (source with scan and origin first, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, the person's `notes` for a failed index search ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
 
-## 6. Report once
+## 7. Report once
 
-When the budget stops you: run `npx kwartiertje check` (0 errors), then report in a few lines what is now known per open end (new people and sources, with grades), what is a dead end and why, open questions parked with `ask`, and the next best step.
+When the budget stops you: wait for running agents to report, run `npx kwartiertje check` (0 errors), then write one report:
+
+- per open end: what is now known (new people and sources, with grades);
+- dead ends and what was searched;
+- **still needs the browser**: every item from every researcher and the scan pass that was not fetched, with source id and URL;
+- **open warnings** from `check` that need the person, such as "possibly living" people (to set `living`) and facts without a source;
+- review questions parked with `ask`;
+- the next steps, merged from all researchers, best first.

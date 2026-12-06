@@ -11,7 +11,7 @@ const out = path.resolve(outIdx >= 0 ? args[outIdx + 1] : path.join(EXPORT, 'sta
 const { people, families, sources, problems } = load();
 const errors = problems.filter((p) => p.level === 'error');
 if (errors.length) {
-  console.error(`${errors.length} fout(en) in de data; los die eerst op (npm run check).`);
+  console.error(`${errors.length} fout(en) in de data; los die eerst op (kwartiertje check).`);
   process.exit(1);
 }
 

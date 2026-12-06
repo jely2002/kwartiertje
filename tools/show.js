@@ -2,9 +2,9 @@ import { load } from '../lib/load.js';
 import { FACT_NL, EVENT_NL, lifespan } from '../lib/describe.js';
 import { REVIEW_KINDS, REVIEW_STATUS, VERDICTS } from '../lib/reviews.js';
 
-const ids = process.argv.slice(2);
+const ids = process.argv.slice(2).filter((a) => a !== '--help' && a !== '-h');
 if (!ids.length) {
-  console.error('Gebruik: npm run show -- <persoon-id | fam-id | Bxx | Vxx> [...]');
+  console.error('Gebruik: kwartiertje show <persoon-id | fam-id | Bxx | Vxx> [...]');
   process.exit(2);
 }
 
@@ -112,6 +112,6 @@ for (const id of ids) {
   else if (D.families[id]) showFamily(D.families[id]);
   else if (D.sources[id.toUpperCase()]) showSource(D.sources[id.toUpperCase()]);
   else if (D.reviews[id.toUpperCase()]) showReview(D.reviews[id.toUpperCase()]);
-  else out.push(`Niet gevonden: ${id}. Zoek met: npm run find -- <tekst>`);
+  else out.push(`Niet gevonden: ${id}. Zoek met: kwartiertje find <tekst>`);
 }
 console.log(out.join('\n'));

@@ -81,6 +81,40 @@ test('an interrupted turn pauses the run instead of continuing', async ($, on) =
   expect(JSON.parse(files[`${FAM}/.kwartiertje/run.json`]!).state).toBe('paused')
 })
 
+test('while its own agents run, a turn neither counts nor continues', async ($, on) => {
+  const { submitted, files, clock } = engine(on)
+  let agents: any[] = [{ id: 'a1', description: 'tak Smal', type: 'kwartiertje:line-researcher', status: 'running' }]
+  on('agent.list', () => ({ value: agents }))
+  on('tool.call', () => ({ result: {} }))
+  on('turn.complete', () => ({ text: '' }))
+  await $.session.start({ cwd: FAM, surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'onderzoek', args: 'Ouders van Jan --sources 10' } as any)
+  await clock.advance(1)
+  const before = submitted.length
+  await $.turn.complete(turnEnd('Ik wacht op de agents.') as any)
+  await $.turn.complete(turnEnd('Nog steeds.') as any)
+  expect(submitted.length).toBe(before)
+  let saved = JSON.parse(files[`${FAM}/.kwartiertje/run.json`]!)
+  expect(saved.state).toBe('running')
+  expect(saved.turns).toBe(0)
+  expect(saved.quietTurns).toBe(0)
+  agents = [{ ...agents[0], status: 'completed' }]
+  await $.turn.complete(turnEnd('Rapport verwerkt.') as any)
+  expect(submitted.at(-1)).toMatch(/ruimte: nog 10 nieuwe bronnen/)
+  saved = JSON.parse(files[`${FAM}/.kwartiertje/run.json`]!)
+  expect(saved.turns).toBe(1)
+})
+
+test('done records why the run stopped', async ($, on) => {
+  const { files, clock } = engine(on)
+  on('tool.call', () => ({ result: {} }))
+  await $.session.start({ cwd: FAM, surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'onderzoek', args: 'Ouders van Jan' } as any)
+  await clock.advance(1)
+  await $.tool.call({ tool: 'mcp__kwartiertje-run__run_progress', kind: 'done', note: 'ouders gevonden in Oudewater 1825' } as any)
+  expect(JSON.parse(files[`${FAM}/.kwartiertje/run.json`]!).stopReason).toBe('klaar: ouders gevonden in Oudewater 1825')
+})
+
 test('browser navigation to a cooling host is refused', async ($, on) => {
   const until = new Date(Date.now() + 3_600_000).toISOString()
   engine(on, { hosts: JSON.stringify({ 'www.archion.de': { until, reason: 'HTTP 429' } }) })

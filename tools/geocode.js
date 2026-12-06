@@ -5,7 +5,7 @@ import { load, DATA } from '../lib/load.js';
 import { placeKey } from '../lib/places.js';
 
 const FILE = path.join(DATA, 'places.yaml');
-const HEADER = '# Coördinaten per plaatsnaam voor de kaart. Aangevuld met `npm run geocode` (OpenStreetMap Nominatim).\n# Zet checked: true na controle; corrigeer lat/lon met de hand waar nodig. `aka` zijn andere schrijfwijzen in de data.\n';
+const HEADER = '# Coördinaten per plaatsnaam voor de kaart. Aangevuld met `kwartiertje geocode` (OpenStreetMap Nominatim).\n# Zet checked: true na controle; corrigeer lat/lon met de hand waar nodig. `aka` zijn andere schrijfwijzen in de data.\n';
 
 const SETTLEMENTS = new Set(['city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood', 'isolated_dwelling']);
 const HEADERS = { headers: { 'User-Agent': 'kwartiertje/1.0 (personal, low volume)' } };

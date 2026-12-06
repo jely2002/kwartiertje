@@ -24,6 +24,8 @@ export type Run = {
   where?: string
   state: 'running' | 'paused' | 'finished'
   stopReason?: string
+  waitingOn?: number
+  budgetNoticeSent?: boolean
 }
 
 export type Status = {

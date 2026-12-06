@@ -17,6 +17,10 @@ Opnamenummers zijn die van de viewer.`;
 
 const DIR = path.join(DATA, 'books');
 const args = process.argv.slice(2);
+if (args.includes("--help") || args.includes("-h")) {
+  console.log(USAGE);
+  process.exit(0);
+}
 const opts = {};
 const pos = [];
 for (let i = 0; i < args.length; i++) {

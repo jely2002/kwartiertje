@@ -68,6 +68,15 @@ function parseBudget(text: string): { goal: string; budget: Budget } {
   return { goal: text.trim(), budget }
 }
 
+async function busyAgents($: EngineInterface) {
+  try {
+    const agents = await $.agent.list()
+    return agents.filter((a) => !a.parentId && ['pending', 'running', 'waiting'].includes(a.status)).length
+  } catch {
+    return 0
+  }
+}
+
 function budgetLeft(run: Run) {
   const added = run.sourcesNow - run.startSources
   if (run.deadEndsInRow >= run.budget.deadEnds) return `${run.deadEndsInRow} doodlopers op rij`
@@ -78,7 +87,8 @@ function budgetLeft(run: Run) {
 
 function summary(run: Run) {
   const added = run.sourcesNow - run.startSources
-  return `doel: ${run.goal}\nbudget: ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} bronnen, ${run.budget.turns} beurten\nstand: ${added} nieuwe bronnen, ${run.found} vondsten, ${run.deadEndsInRow} doodlopers op rij (${run.deadEndsTotal} totaal), beurt ${run.turns}${run.where ? `\nlaatste plek: ${run.where}` : ''}`
+  const left = `nog ${Math.max(0, run.budget.sources - added)} nieuwe bronnen, ${Math.max(0, run.budget.turns - run.turns)} beurten, ${Math.max(0, run.budget.deadEnds - run.deadEndsInRow)} doodlopers op rij`
+  return `doel: ${run.goal}\nbudget: ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen (bovenop de ${run.startSources} bij de start), ${run.budget.turns} beurten\nstand: ${added} nieuwe bronnen, ${run.found} vondsten, ${run.deadEndsInRow} doodlopers op rij (${run.deadEndsTotal} totaal), beurt ${run.turns}\nruimte: ${left}${run.where ? `\nlaatste plek: ${run.where}` : ''}`
 }
 
 function runBlock(run: Run) {
@@ -186,7 +196,7 @@ export const register: Register = on => {
       deadEndsTotal: run.deadEndsTotal + (input.kind === 'dead_end' ? 1 : 0),
       quietTurns: 0,
     }
-    if (input.kind === 'done') Object.assign(nextRun, { state: 'finished', stopReason: 'doel bereikt' })
+    if (input.kind === 'done') Object.assign(nextRun, { state: 'finished', stopReason: `klaar: ${event.note}` })
     if (input.kind === 'needs_person') Object.assign(nextRun, { state: 'paused', stopReason: `wacht op jou: ${event.note}` })
     const status = await refreshStatus($)
     if (status) nextRun.sourcesNow = status.sources
@@ -210,15 +220,28 @@ export const register: Register = on => {
     const status = await refreshStatus($)
     const before = run.sourcesNow
     const after = status?.sources ?? before
+    const busy = await busyAgents($)
     const lastEventAt = run.events.at(-1)?.at ?? run.startedAt
     const turnStart = Date.now() - e.durationMs
     const active = after !== before || Date.parse(lastEventAt) >= turnStart
-    const nextRun: Run = { ...run, turns: run.turns + 1, sourcesNow: after, quietTurns: active ? 0 : run.quietTurns + 1 }
+    if (busy) {
+      // The main loop is waiting on its own agents; it is woken when they report, so this turn neither counts nor continues.
+      const waiting: Run = { ...run, sourcesNow: after, waitingOn: busy }
+      const over = budgetLeft(waiting)
+      if (over && !run.budgetNoticeSent) {
+        await saveRun($, { ...waiting, budgetNoticeSent: true })
+        void $.prompt.submit({ text: `Het budget van de onderzoeksrun is op (${over}) terwijl er nog ${busy} agent(s) lopen. Vraag ze af te ronden met wat ze hebben, wacht op hun rapporten en schrijf dan het eindrapport.` })
+      } else {
+        await saveRun($, waiting)
+      }
+      return done
+    }
+    const nextRun: Run = { ...run, turns: run.turns + 1, sourcesNow: after, quietTurns: active ? 0 : run.quietTurns + 1, waitingOn: 0 }
     const over = budgetLeft(nextRun)
     if (over) {
       await saveRun($, { ...nextRun, state: 'finished', stopReason: `budget op: ${over}` })
       if (!/eindrapport|samenvatting|rapport/i.test(e.answer)) {
-        void $.prompt.submit({ text: `Het budget van de onderzoeksrun is op (${over}). Draai kwartiertje check en schrijf het eindrapport.` })
+        void $.prompt.submit({ text: `Het budget van de onderzoeksrun is op (${over}). Draai kwartiertje check en schrijf het eindrapport volgens de kwartiertje:research skill: met de lijst "alleen in de browser", de volgende stappen en de open waarschuwingen.` })
       }
       return done
     }
@@ -281,7 +304,7 @@ export const register: Register = on => {
           <Box flexDirection="column">
             <Text>{run.goal}</Text>
             <Text dimColor>
-              {run.state === 'running' ? 'loopt' : run.state === 'paused' ? 'gepauzeerd' : 'klaar'}
+              {run.state === 'running' ? (run.waitingOn ? `wacht op ${run.waitingOn} agent(s)` : 'loopt') : run.state === 'paused' ? 'gepauzeerd' : 'klaar'}
               {run.stopReason ? `: ${run.stopReason}` : ''}
             </Text>
             <Text>bronnen     {bar(added, run.budget.sources)}</Text>

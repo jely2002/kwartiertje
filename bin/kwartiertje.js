@@ -16,6 +16,8 @@ const COMMANDS = {
   geocode: 'tools/geocode.js',
   provenance: 'tools/provenance.js',
   add: 'tools/add.js',
+  set: 'tools/add.js',
+  'remove-file': 'tools/add.js',
   capture: 'tools/add.js',
   search: 'tools/search.js',
   fetch: 'tools/fetch.js',
@@ -40,7 +42,9 @@ if (!COMMANDS[cmd]) {
   reviews     controlevragen tonen en afsluiten
   export      GEDCOM-export
   geocode     coördinaten voor nieuwe plaatsen opzoeken
-  add         bron, persoon, feit, gezin, kind of taak vastleggen (kwartiertje add voor de opties)
+  add         bron, persoon, feit, gezin, kind, taak of tak vastleggen (kwartiertje add voor de opties)
+  set         een veld wijzigen: graad, gelezen, tak, naam (kwartiertje set --help)
+  remove-file scan bij een bron weghalen (naar archive/removed/)
   capture     bestanden bij een bron zetten (= add file)
   search      zoeken in de index van Open Archieven (--show voor één akte)
   fetch       scan van een url ophalen en bij een bron zetten
@@ -49,8 +53,33 @@ if (!COMMANDS[cmd]) {
   book        boeken zonder index: opname bij datum, en wat er al doorgelezen is
   provenance  herkomst van scans vastleggen
 
-De stamboommap is de dichtstbijzijnde map met data/config.yaml, of KWARTIERTJE_DIR.`);
+Elk commando heeft --help. De stamboommap is de dichtstbijzijnde map met data/config.yaml, of KWARTIERTJE_DIR.`);
   process.exit(cmd ? 2 : 0);
 }
-process.argv = [process.argv[0], path.join(ENGINE, COMMANDS[cmd]), ...(cmd === 'capture' ? ['file', ...rest] : rest)];
+const HELP = {
+  start: 'Gebruik: kwartiertje start          viewer op http://localhost:4747 (PORT=… voor een andere poort)',
+  check: `Gebruik: kwartiertje check [--all] [--only <pad>[,<pad>]…]
+  --all    ook de meldingen (info) tonen
+  --only   alleen problemen in deze bestanden (data/people/x.yaml, ook met komma's); exit 1 bij fouten`,
+  status: 'Gebruik: kwartiertje status [--json]   personen, bronnen, fouten, controlevragen, taken, afkoelende hosts',
+  'next-id': 'Gebruik: kwartiertje next-id   volgende vrije Bxx en Vxx (nieuwe bronnen krijgen hun nummer van add source; voorspel het niet)',
+  reviews: `Gebruik: kwartiertje reviews [--all]                   open (en beantwoorde) controlevragen
+       kwartiertje reviews close <Vxx> "<wat er met het antwoord is gedaan>"
+       kwartiertje reviews --backfill [n]              voorlopige lezingen die het vragen waard zijn`,
+  export: 'Gebruik: kwartiertje export [--out <bestand.ged>] [--include-living]   GEDCOM-export',
+  geocode: `Gebruik: kwartiertje geocode                 coördinaten opzoeken voor plaatsen die nog niet in data/places.yaml staan, en toevoegen
+       kwartiertje geocode "<plaats>" […]    alleen opzoeken en tonen, schrijft niets`,
+  provenance: 'Gebruik: kwartiertje provenance [--verify]   herkomstregels in data/scans.tsv aanvullen; --verify controleert de checksums',
+  init: null,
+  hosts: null,
+  book: null,
+};
+if (rest.includes('--help') || rest.includes('-h')) {
+  if (HELP[cmd]) {
+    console.log(HELP[cmd]);
+    process.exit(0);
+  }
+  if (!(cmd in HELP)) rest.splice(0, rest.length, '--help');
+}
+process.argv = [process.argv[0], path.join(ENGINE, COMMANDS[cmd]), ...(cmd === 'capture' ? ['file', ...rest] : cmd === 'set' || cmd === 'remove-file' ? [cmd, ...rest] : rest)];
 await import(pathToFileURL(path.join(ENGINE, COMMANDS[cmd])).href);

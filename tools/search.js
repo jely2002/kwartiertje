@@ -1,4 +1,4 @@
-import { politeFetch, Cooldown } from '../lib/hosts.js';
+import { politeFetch, Cooldown, BrowserOnly } from '../lib/hosts.js';
 
 const USAGE = `Gebruik: kwartiertje search <naam> [opties]      zoeken in de index van Open Archieven
        kwartiertje search --show <archief:id | url>  één akte met alle personen, rollen, bronverwijzing en scans
@@ -32,7 +32,7 @@ const unwrap = (v) => {
     if (keys.length !== 1 || !keys[0].startsWith('a2a_')) break;
     v = v[keys[0]];
   }
-  return v;
+  return v && typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length ? '' : v;
 };
 const get = (obj, ...keys) => keys.reduce((o, k) => (o && typeof o === "object" ? unwrap(o[`a2a_${k}`]) : o), obj);
 const arr = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
@@ -99,9 +99,21 @@ async function show(ref) {
   for (const s of arr(unwrap(src.a2a_SourceAvailableScans)?.a2a_Scan ?? src.a2a_SourceAvailableScans?.a2a_Scan)) {
     const uri = get(s, 'Uri');
     const viewer = get(s, 'UriViewer');
-    const full = uri?.endsWith('/info.json') ? uri.replace(/info\.json$/, 'full/max/0/default.jpg') : uri;
-    console.log(`Scan ${get(s, 'OrderSequenceNumber') || ''}: ${full || ''}${viewer ? `\n  viewer: ${viewer}` : ''}`);
+    console.log(`Scan ${get(s, 'OrderSequenceNumber') || ''}: ${fullSize(uri) || ''}${scanNote(uri)}${viewer ? `\n  viewer: ${viewer}` : ''}`);
   }
+}
+
+function fullSize(uri) {
+  if (!uri) return uri;
+  if (uri.endsWith('/info.json')) return uri.replace(/info\.json$/, 'full/max/0/default.jpg');
+  const memorix = uri.match(/^https?:\/\/images\.memorix\.nl\/([^/]+)\/(?:thumb\/[^/]+|download\/[^/]+)\/([0-9a-f-]{36})/i);
+  if (memorix) return `https://download-images.memorix.nl/${memorix[1]}/download/fullsize/${memorix[2]}.jpg`;
+  return uri;
+}
+
+function scanNote(uri) {
+  if (/proxy\.archieven\.nl\/download\//.test(uri || '')) return '\n  let op: dit is de eerste opname van het inventarisnummer (vaak de titelpagina), niet de akte. Zoek de akte via de viewer in de browser.';
+  return '';
 }
 
 function fail(msg) {
@@ -115,5 +127,5 @@ try {
   else console.log(USAGE);
 } catch (e) {
   console.error(e.message);
-  process.exit(e instanceof Cooldown ? 3 : 1);
+  process.exit(e instanceof Cooldown ? 3 : e instanceof BrowserOnly ? 4 : 1);
 }

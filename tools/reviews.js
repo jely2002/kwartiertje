@@ -2,9 +2,9 @@ import { load } from '../lib/load.js';
 import { REVIEW_KINDS, VERDICTS, readReview, writeReview } from '../lib/reviews.js';
 
 // npm run reviews                      open and answered questions; answered ones in full
-// npm run reviews -- --all             closed ones too
-// npm run reviews -- close V12 "<wat er met het antwoord is gedaan>"
-// npm run reviews -- --backfill [n]    provisional readings worth asking about, most relied-on first
+// kwartiertje reviews --all             closed ones too
+// kwartiertje reviews close V12 "<wat er met het antwoord is gedaan>"
+// kwartiertje reviews --backfill [n]    provisional readings worth asking about, most relied-on first
 
 const args = process.argv.slice(2);
 const D = load();
@@ -14,7 +14,7 @@ if (args[0] === 'close') {
   const [, id, resolution] = args;
   const r = id && readReview(id);
   if (!r) {
-    console.error('Gebruik: npm run reviews -- close <Vxx> "<wat er met het antwoord is gedaan>"');
+    console.error('Gebruik: kwartiertje reviews close <Vxx> "<wat er met het antwoord is gedaan>"');
     process.exit(2);
   }
   if (!resolution) {
@@ -51,7 +51,7 @@ if (args[0] === '--backfill') {
     const quoted = [...(s.notes || '').matchAll(/["“„]([^"”]{2,40})["”]/g)].map((m) => m[1].trim()).filter((q) => /\p{L}{2}/u.test(q)).slice(0, 4);
     console.log(`  ${s.id.padEnd(5)} gewicht ${String(score).padStart(2)}  ${flat(s.title)}${quoted.length ? `\n         onzeker: ${quoted.map((q) => `"${q}"`).join(', ')}` : ''}`);
   }
-  if (list.length > limit) console.log(`\n  … en ${list.length - limit} meer (npm run reviews -- --backfill ${list.length}).`);
+  if (list.length > limit) console.log(`\n  … en ${list.length - limit} meer (kwartiertje reviews --backfill ${list.length}).`);
   process.exit(0);
 }
 

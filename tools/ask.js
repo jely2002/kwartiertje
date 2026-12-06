@@ -2,7 +2,7 @@ import path from 'node:path';
 import { load, SCANS } from '../lib/load.js';
 import { REVIEW_KINDS, writeReview, nextReviewId, today, imageSize } from '../lib/reviews.js';
 
-const USAGE = `Gebruik: npm run ask -- <Bxx> "<vraag>" [opties]
+const USAGE = `Gebruik: kwartiertje ask <Bxx> "<vraag>" [opties]
 
   --kind reading|crop|identity|other   standaard reading
   --file <pad>        bestand uit files: van de bron (nodig als de bron meer bestanden heeft)
@@ -36,7 +36,8 @@ if (!source) fail(`Bron ${sourceArg} bestaat niet.`);
 const kind = opts.kind || 'reading';
 if (!REVIEW_KINDS[kind]) fail(`--kind moet een van ${Object.keys(REVIEW_KINDS).join(', ')} zijn.`);
 
-let file = opts.file;
+let file = opts.file && String(opts.file).replace(/^(\.\/)?scans\//, '');
+if (file && !source.files.includes(file)) file = source.files.find((f) => f.endsWith(`/${file}`)) || file;
 if (file && !source.files.includes(file)) fail(`${file} staat niet in files: van ${source.id}. Kies uit:\n  ${source.files.join('\n  ')}`);
 if (!file && source.files.length === 1) file = source.files[0];
 if (!file && source.files.length > 1) fail(`${source.id} heeft ${source.files.length} bestanden; geef --file:\n  ${source.files.join('\n  ')}`);

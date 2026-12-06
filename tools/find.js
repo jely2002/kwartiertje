@@ -4,7 +4,7 @@ import { birthYear, lifespan, normalizeName } from '../lib/describe.js';
 const args = process.argv.slice(2);
 const query = args.filter((a) => !a.startsWith('--')).join(' ').trim();
 if (!query) {
-  console.error('Gebruik: npm run find -- <tekst> [jaartal]   bijv. npm run find -- cornelis 1747');
+  console.error('Gebruik: kwartiertje find <tekst> [jaartal]   bijv. kwartiertje find cornelis 1747');
   process.exit(2);
 }
 
@@ -44,5 +44,5 @@ if (tasks.length) {
   out.push(`Onderzoekstaken (${tasks.length}):`);
   for (const r of tasks) out.push(`  ${r.id} (prio ${r.priority}) ${r.text.slice(0, 110)}${r.text.length > 110 ? '…' : ''}`);
 }
-out.push('', 'Details: npm run show -- <id>');
+out.push('', 'Details: kwartiertje show <id>');
 console.log(out.join('\n'));

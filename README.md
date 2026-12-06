@@ -29,11 +29,13 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje find <words> [year]` | Find people, sources and tasks, tolerant of spelling variants |
 | `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
 | `kwartiertje next-id` | Next free source, task and review number |
-| `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation or task without hand-editing YAML; checks what it changed and undoes it on an error |
+| `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task or branch without hand-editing YAML; checks what it changed and undoes it on an error |
+| `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
+| `kwartiertje remove-file <Bxx> <file>` | Take a wrong scan off a source; the file and its origin row move to `archive/removed/` |
 | `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
 | `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link |
 | `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
-| `kwartiertje hosts` | Archive servers cooling down after rate limits or blocks; every request from every process in the folder is spaced per host |
+| `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; every request from every process in the folder is spaced per host |
 | `kwartiertje enhance <file>` | Readable crop of a scan: contrast, colour channel, strips; reports the pixel box for `ask --px` |
 | `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
 | `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
@@ -55,9 +57,9 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 From a local checkout: `claude plugin marketplace add ../kwartiertje --scope local`, then `claude plugin install kwartiertje@kwartiertje --scope local`, in the family folder.
 
 - **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents), `read-scan`, `page-book`, `process-reviews`.
-- **Agents:** `line-researcher` (one branch each, in parallel, archive APIs only, writes with `kwartiertje add`) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
+- **Agents:** `line-researcher` (one branch each, in parallel, archive indexes only, writes with `kwartiertje add`), `scan-fetcher` (gets scans from archives that block scripts, in a browser tab of its own) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
 - **Mod** (`mod/`, installed separately as `kwartiertje-run@kwartiertje`): `/onderzoek <goal> [--dead-ends 3 --sources 40 --turns 25]` starts a research run that continues after every turn until the budget is used up, pauses when it is interrupted, stalls or needs you, and keeps its state through a compaction; `/kwartiertje` opens a pane with the run, review questions, tasks and cooling archives. Browser navigation to a cooling host is refused. Test with `claude plugin test mod`.
-- **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down are refused.
+- **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down or only works in the browser are refused.
 
 ## Evidence grades
 

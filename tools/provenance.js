@@ -5,12 +5,12 @@ import { load, DATA, SCANS, PROJECT } from '../lib/load.js';
 import { ARCHIVE } from '../lib/paths.js';
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
 
-// npm run provenance                 add a row for every scan without one (checksum, size, file date, origin guessed from the source)
-// npm run provenance -- --import f   take rows from a TSV (file, origin, retrieved, method, note) for files that have no known origin yet
-// npm run provenance -- --verify     recompute every checksum and report changed or missing files
+// kwartiertje provenance                 add a row for every scan without one (checksum, size, file date, origin guessed from the source)
+// kwartiertje provenance --import f   take rows from a TSV (file, origin, retrieved, method, note) for files that have no known origin yet
+// kwartiertje provenance --verify     recompute every checksum and report changed or missing files
 
 const FILE = path.join(DATA, 'scans.tsv');
-const HEADER = '# Herkomst van de bestanden in scans/. Een regel per bestand; checksum en grootte maken wijzigingen zichtbaar (npm run provenance -- --verify).\n# method: download, screenshot (schermafdruk uit een viewer), uitsnede, gebruiker (door de onderzoeker aangeleverd), onbekend. retrieved zonder tijd met "(bestandsdatum)" is de wijzigingsdatum van het bestand, niet de downloaddatum.\n';
+const HEADER = '# Herkomst van de bestanden in scans/. Een regel per bestand; checksum en grootte maken wijzigingen zichtbaar (kwartiertje provenance --verify).\n# method: download, screenshot (schermafdruk uit een viewer), uitsnede, gebruiker (door de onderzoeker aangeleverd), onbekend. retrieved zonder tijd met "(bestandsdatum)" is de wijzigingsdatum van het bestand, niet de downloaddatum.\n';
 
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 const args = process.argv.slice(2);

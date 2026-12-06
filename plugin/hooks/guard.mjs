@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { analyse } from './shellwrite.mjs';
 
 const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
 const event = input.hook_event_name;
@@ -32,48 +33,56 @@ const reply = (obj) => {
 };
 const deny = (reason) => reply({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } });
 
-function coolingHost(urls) {
-  let state;
+const readJson = (file) => {
   try {
-    state = JSON.parse(fs.readFileSync(path.join(project, '.kwartiertje', 'hosts.json'), 'utf8'));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
-    return null;
+    return {};
   }
-  for (const url of urls) {
-    let host;
-    try {
-      host = new URL(url).host;
-    } catch {
-      continue;
-    }
-    const e = state[host];
-    if (e?.until && Date.parse(e.until) > Date.now()) return { host, ...e };
+};
+const hostState = () => readJson(path.join(project, '.kwartiertje', 'hosts.json'));
+const knownBrowserOnly = () => readJson(path.join(project, 'node_modules', 'kwartiertje', 'lib', 'browser-only.json'));
+const hostsOf = (urls) => urls.map((u) => { try { return new URL(u).host; } catch { return null; } }).filter(Boolean);
+
+function blockedHost(urls) {
+  const state = hostState();
+  const known = knownBrowserOnly();
+  for (const host of hostsOf(urls)) {
+    const e = state[host] || {};
+    if (e.browser) return { host, browser: e.browser.reason };
+    const k = Object.keys(known).find((d) => host === d || host.endsWith(`.${d}`));
+    if (k) return { host, browser: known[k] };
+    if (e.until && Date.parse(e.until) > Date.now()) return { host, ...e };
   }
   return null;
 }
 
-const DATA_YAML = /data\/(people|families|sources|research|reviews|books)\/[^\s'"`]*\.yaml|data\/research\/todo\.yaml/;
-const SHELL_WRITE = /(^|[^<])>>?\s*["']?[^\s"'|;&]*data\/|\btee\b[^|;&]*data\/|sed\s+-i|perl\s+-[a-z]*i|writeFileSync|write_text|open\([^)]*['"][wa]\+?['"]|yaml\.(safe_)?dump|\bmv\b[^|;&]*data\/|\bcp\b[^|;&]*data\//;
+const BROWSER_HINT = 'Get the scan in the browser instead: Claude in Chrome in its own tab, or hand it to the kwartiertje:scan-fetcher agent. Then `npx kwartiertje capture <Bxx> --download --origin <url>`.';
+const explain = (hit, rest) => (hit.browser ? `${hit.host} does not work for scripts (${hit.browser}). ${BROWSER_HINT}` : `${hit.host} is cooling down until ${new Date(hit.until).toTimeString().slice(0, 5)} (${hit.reason}). ${rest}`);
 
 if (event === 'PreToolUse') {
   const tool = input.tool_name;
   const ti = input.tool_input || {};
   if (tool === 'Bash') {
     const cmd = String(ti.command || '');
-    const usesEngine = /\bkwartiertje\b/.test(cmd) && !SHELL_WRITE.test(cmd.replace(/[^|;&]*\bkwartiertje\b[^|;&]*/g, ''));
-    if (!usesEngine && DATA_YAML.test(cmd) && SHELL_WRITE.test(cmd)) {
-      if (/data\/reviews\//.test(cmd)) deny('Review questions are written only by `kwartiertje ask` and answered only by a person in the viewer. Use `kwartiertje reviews close Vxx "…"` to close one.');
-      deny('Do not write family data with shell redirects or scripts: that is where the YAML indentation errors came from. Use `npx kwartiertje add <source|person|fact|family|child|cite|task>` (run it without arguments for the options; long text via --stdin), or the Edit tool for bio, notes and summary.');
+    const cwdRel = path.relative(project, path.resolve(input.cwd || project));
+    const { writes, engineAlias } = analyse(cmd, { cwdInData: cwdRel === 'data' || cwdRel.startsWith('data/') });
+    if (writes.length) {
+      const w = writes[0];
+      if (writes.some((x) => /reviews\//.test(x.target))) deny('Review questions are written only by `kwartiertje ask` and answered only by a person in the viewer. Use `kwartiertje reviews close Vxx "…"` to close one.');
+      deny(`Do not write family data from the shell (${w.how} → ${w.target}): that is where the YAML errors and silent grade changes came from. Use \`npx kwartiertje add …\` (source, person, fact, family, child, cite, task, file, branch), \`npx kwartiertje set <id> <field> <value>\` for one field (grade, read, branch, name, aka), or the Edit tool for bio, notes, summary, config.yaml and places.yaml.`);
     }
-    if (/_history\b|\.zsh_history|\.bash_history/.test(cmd)) deny('Do not read shell history; it can hold credentials. Ask the person for what you need.');
-    if (/\b(curl|wget|http)\b/.test(cmd)) {
-      const hit = coolingHost(cmd.match(/https?:\/\/[^\s'"`)]+/g) || []);
-      if (hit) deny(`${hit.host} is cooling down until ${new Date(hit.until).toTimeString().slice(0, 5)} (${hit.reason}). Work on another open end or archive; do not retry it. \`npx kwartiertje hosts\` shows all cooldowns.`);
+    if (engineAlias && new RegExp(`\\$\\{?${engineAlias}\\b`).test(cmd.replace(/^\w+=.*$/m, ''))) deny(`zsh does not split \`$${engineAlias}\` into words, so it runs nothing useful. Write \`npx kwartiertje …\` in full each time.`);
+    if (/(^|[\s'"/~])\.(zsh|bash|sh|python|node_repl|psql|mysql)_history\b|(^|[;&|]\s*)(history|fc\s+-l)\b/m.test(cmd)) deny('Do not read shell history; it can hold credentials. Ask the person for what you need.');
+    const fetching = cmd.split(/\n|;|&&|\|\|/).filter((seg) => !/\bkwartiertje\b/.test(seg)).filter((seg) => /(^|[\s|(])(curl|wget|aria2c|https?|xh)\s/.test(seg) || /urlopen|requests\.get|fetch\(|urlretrieve/.test(seg));
+    if (fetching.length) {
+      const hit = blockedHost(fetching.join(' ').match(/https?:\/\/[^\s'"`)]+/g) || []);
+      if (hit) deny(explain(hit, 'Work on another open end or archive; do not retry it. `npx kwartiertje hosts` shows all cooldowns.'));
     }
   }
   if (tool === 'WebFetch') {
-    const hit = coolingHost([String(ti.url || '')]);
-    if (hit) deny(`${hit.host} is cooling down until ${new Date(hit.until).toTimeString().slice(0, 5)} (${hit.reason}). Work on something else.`);
+    const hit = blockedHost([String(ti.url || '')]);
+    if (hit) deny(explain(hit, 'Work on something else.'));
   }
   process.exit(0);
 }
@@ -92,10 +101,20 @@ if (event === 'PostToolUse') {
 
 if (event === 'SessionStart') {
   const res = run(['status']);
-  const text = [
-    'This is a Kwartiertje family folder (genealogy). Skills: kwartiertje:research (a research session with a budget, no "shall I continue?"), kwartiertje:read-scan, kwartiertje:page-book, kwartiertje:process-reviews. Agents: kwartiertje:line-researcher (one per branch, in parallel), kwartiertje:scan-reader (keeps scan images out of the main context).',
+  const state = hostState();
+  const browserHosts = [...Object.keys(knownBrowserOnly()), ...Object.entries(state).filter(([, e]) => e.browser).map(([h]) => h)];
+  const lines = [
+    'This is a Kwartiertje family folder (genealogy). Skills: kwartiertje:research (index pass, then scan pass; budget, no "shall I continue?"), kwartiertje:read-scan, kwartiertje:page-book, kwartiertje:process-reviews. Agents: kwartiertje:line-researcher (one per branch, in parallel, indexes only), kwartiertje:scan-fetcher (gets scans in the browser, one archive at a time), kwartiertje:scan-reader (keeps scan images out of the main context).',
     res.ok ? res.out.trim() : `kwartiertje status failed: ${res.out.trim().split('\n')[0]}`,
-  ].join('\n');
+  ];
+  if (browserHosts.length) lines.push(`Scans from these hosts only via the browser (blocks are expected, do not probe them with curl or WebFetch): ${browserHosts.join(', ')}.`);
+  const runState = readJson(path.join(project, '.kwartiertje', 'run.json'));
+  if (['compact', 'resume'].includes(input.source) && ['running', 'paused'].includes(runState.state)) {
+    const used = (runState.sourcesNow ?? runState.startSources ?? 0) - (runState.startSources ?? 0);
+    const recent = (runState.events || []).slice(-8).map((ev) => `- ${ev.kind}: ${ev.note}${ev.where ? ` (${ev.where})` : ''}`).join('\n');
+    lines.push(`Active research run (${runState.state}): ${runState.goal}\nBudget: ${runState.budget?.deadEnds} dead ends in a row, ${runState.budget?.sources} new sources, ${runState.budget?.turns} turns. Used: ${used} new sources, ${runState.deadEndsInRow ?? 0} dead ends in a row, turn ${runState.turns ?? 0}.\nRecent:\n${recent || '- nothing yet'}\nReport progress with the run_progress tool.`);
+  }
+  const text = lines.join('\n');
   reply({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } });
 }
 

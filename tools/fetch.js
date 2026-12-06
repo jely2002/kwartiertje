@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { politeFetch, Cooldown } from '../lib/hosts.js';
+import { politeFetch, Cooldown, BrowserOnly } from '../lib/hosts.js';
 import { importFiles } from '../lib/scans.js';
 
 const USAGE = `Gebruik: kwartiertje fetch <url> <Bxx> [--name <bestandsnaam>] [--note "…"]
@@ -38,5 +38,5 @@ try {
   fs.rmSync(tmp, { recursive: true, force: true });
 } catch (e) {
   console.error(e.message);
-  process.exit(e instanceof Cooldown ? 3 : 1);
+  process.exit(e instanceof Cooldown ? 3 : e instanceof BrowserOnly ? 4 : 1);
 }
