@@ -1,0 +1,298 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import yaml from 'js-yaml';
+import { load, FACT_TYPES, FAMILY_EVENTS, GRADES, DATA, PROJECT } from '../lib/load.js';
+import { ENGINE } from '../lib/paths.js';
+import { normalizeName } from '../lib/describe.js';
+import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, nextFreeId, withLock } from '../lib/edit.js';
+import { importFiles, recentDownloads, METHODS } from '../lib/scans.js';
+
+const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
+
+  source  --title --kind --read A|I|S|F [--date --place --archive --reference --url --status --summary --notes]
+          [--file <pad>]... [--download [n]] [--origin <url>]... [--method ${METHODS.join('|')}] [--file-note] [--keep]
+          Maakt de volgende Bxx aan, verplaatst de bestanden naar scans/Bxx/ en legt hun herkomst vast.
+  file    <Bxx> [--file <pad>]... [--download [n]] --origin <url> [--method]   bestanden bij een bestaande bron
+  person  <id> --name --sex M|F --branch <tak> [--line direct|hypothesis] [--aka "a, b"] [--living true|false]
+  fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--date --place --note]
+  family  --partners a[,b] --grade --sources B1 [--id fam-…] [--note]
+  child   <fam-id> <persoon> --grade --sources B1 [--note]
+  cite    <persoon|fam-id> (--type <type> [--date d] | --union | --child <persoon>) --sources B1   bron toevoegen aan een bestaand feit
+  task    --text "…" [--priority 1|2|3] [--people a,b] [--sources B1]
+
+  --stdin       lees de velden als YAML of JSON van stdin (handig voor lange summary/notes); opties gaan voor
+  --max-age n   bij --download: bestanden van de laatste n minuten (standaard 30)
+
+Na het schrijven draait de controle op wat er veranderd is. Bij een fout wordt de wijziging teruggedraaid.`;
+
+const MULTI = new Set(['file', 'origin']);
+const FLAGS = new Set(['keep', 'stdin', 'union']);
+const args = process.argv.slice(2);
+const opts = {};
+const pos = [];
+for (let i = 0; i < args.length; i++) {
+  const a = args[i];
+  if (!a.startsWith('--')) { pos.push(a); continue; }
+  const key = a.slice(2);
+  if (FLAGS.has(key)) { opts[key] = true; continue; }
+  if (key === 'download') {
+    opts.download = /^\d+$/.test(args[i + 1] || '') ? Number(args[++i]) : 1;
+    continue;
+  }
+  const value = args[++i];
+  if (value === undefined) fail(`--${key} mist een waarde.`);
+  if (MULTI.has(key)) (opts[key] ||= []).push(value);
+  else opts[key] = value;
+}
+
+function fail(msg) {
+  console.error(msg);
+  process.exit(1);
+}
+
+const [what, ...rest] = pos;
+if (!what) {
+  console.log(USAGE);
+  process.exit(0);
+}
+
+if (opts.stdin) {
+  const input = fs.readFileSync(0, 'utf8');
+  const parsed = yaml.load(input, { schema: yaml.CORE_SCHEMA });
+  if (!parsed || typeof parsed !== 'object') fail('stdin bevat geen YAML- of JSON-object.');
+  for (const [k, v] of Object.entries(parsed)) if (opts[k] === undefined) opts[k] = v;
+}
+
+const D = load();
+const list = (v) => (Array.isArray(v) ? v : String(v ?? '').split(',')).map((s) => String(s).trim()).filter(Boolean);
+const need = (...keys) => { for (const k of keys) if (opts[k] === undefined || opts[k] === '') fail(`--${k} is verplicht.\n\n${USAGE}`); };
+const schemaEnum = (schema, field) => JSON.parse(fs.readFileSync(path.join(ENGINE, 'schema', `${schema}.schema.json`), 'utf8')).properties[field].enum;
+
+function grade(g) {
+  if (!GRADES[g]) fail(`--grade moet een van ${Object.keys(GRADES).join(', ')} zijn.`);
+  return g;
+}
+
+function sourcesOf(v, { required = true } = {}) {
+  const ids = list(v).map((s) => s.toUpperCase());
+  if (required && !ids.length) fail('--sources is verplicht (bijvoorbeeld --sources B12,B13).');
+  for (const id of ids) if (!D.sources[id]) fail(`Bron ${id} bestaat niet.`);
+  return ids;
+}
+
+function person(id) {
+  if (!D.people[id]) fail(`Persoon ${id} bestaat niet. Zoek met: kwartiertje find <naam>`);
+  return D.people[id];
+}
+
+function family(id) {
+  if (!D.families[id]) fail(`Gezin ${id} bestaat niet.`);
+  return D.families[id];
+}
+
+function graded() {
+  need('grade');
+  const g = grade(opts.grade);
+  const sources = sourcesOf(opts.sources, { required: g !== 'H' });
+  return { grade: g, sources };
+}
+
+function fileSpecs() {
+  const paths = [...(opts.file || [])];
+  const fromDownloads = opts.download ? recentDownloads(opts.download, Number(opts['max-age'] || 30)) : [];
+  paths.push(...fromDownloads);
+  if (!paths.length) return [];
+  const origins = opts.origin || [];
+  if (origins.length > 1 && origins.length !== paths.length) fail(`${paths.length} bestanden maar ${origins.length} --origin; geef er een voor allemaal of een per bestand.`);
+  const method = opts.method || (fromDownloads.length === paths.length ? 'download' : undefined);
+  if (!method) fail(`--method is verplicht bij --file (${METHODS.join(', ')}).`);
+  if (method !== 'gebruiker' && !origins.length) fail('--origin is verplicht: de URL waar het bestand vandaan kwam (recordpagina of beeldserver).');
+  return paths.map((p, i) => ({ path: path.resolve(p), origin: origins[i] ?? origins[0], method, note: opts['file-note'], keep: opts.keep }));
+}
+
+// Every write goes through here: remember the old text, write, check, and undo on a new error.
+const touched = [];
+function write(file, text, { created = false } = {}) {
+  touched.push({ file, before: created ? null : fs.readFileSync(file, 'utf8') });
+  fs.writeFileSync(file, text);
+}
+
+function verify() {
+  const rels = new Set(touched.map((t) => path.relative(PROJECT, t.file)));
+  const { problems } = load();
+  const mine = problems.filter((p) => rels.has(p.where) && p.level !== 'info');
+  for (const p of mine) console.log(`${p.level.padEnd(7)} ${p.where}: ${p.message}`);
+  if (mine.some((p) => p.level === 'error')) {
+    for (const t of touched.reverse()) {
+      if (t.before === null) fs.rmSync(t.file, { force: true });
+      else fs.writeFileSync(t.file, t.before);
+    }
+    fail('Teruggedraaid vanwege de fout(en) hierboven.');
+  }
+}
+
+const rel = (f) => path.relative(PROJECT, f);
+const dataFile = (doc) => path.join(PROJECT, doc._file);
+
+const COMMANDS = {
+  source() {
+    need('title', 'kind', 'read');
+    const kinds = schemaEnum('source', 'kind');
+    if (!kinds.includes(opts.kind)) fail(`--kind moet een van ${kinds.join(', ')} zijn.`);
+    if (!['A', 'I', 'S', 'F'].includes(opts.read)) fail('--read moet A, I, S of F zijn.');
+    const specs = fileSpecs();
+    const { id, file } = nextFreeId('sources', 'B');
+    touched.push({ file, before: null });
+    let files = [];
+    try {
+      files = importFiles(id, specs).map((f) => f.file);
+    } catch (e) {
+      fs.rmSync(file, { force: true });
+      fail(e.message);
+    }
+    const doc = {
+      id, title: opts.title, kind: opts.kind, date: opts.date, place: opts.place, read: opts.read, archive: opts.archive,
+      reference: opts.reference, url: opts.url, status: opts.status, files, summary: opts.summary, notes: opts.notes,
+    };
+    fs.writeFileSync(file, `${schemaHeader(file, 'source')}${emit(doc)}\n`);
+    verify();
+    console.log(`${id} aangemaakt: ${rel(file)}${files.length ? `\n${files.map((f) => `  scans/${f}`).join('\n')}` : ''}`);
+  },
+
+  file() {
+    const src = D.sources[(rest[0] || '').toUpperCase()];
+    if (!src) fail('Gebruik: kwartiertje add file <Bxx> --file <pad> | --download [n] --origin <url>');
+    const specs = fileSpecs();
+    if (!specs.length) fail('Geef --file <pad> of --download [n].');
+    const added = importFiles(src.id, specs);
+    const fresh = added.map((a) => a.file).filter((f) => !(src.files || []).includes(f));
+    const target = dataFile(src);
+    const text = fs.readFileSync(target, 'utf8');
+    if (fresh.length) write(target, appendScalars(text, 'files', fresh, { before: ['status', 'summary', 'notes'] }));
+    verify();
+    for (const a of added) console.log(`${a.existing ? 'al bekend' : 'toegevoegd'}  scans/${a.file}`);
+  },
+
+  person() {
+    const id = rest[0];
+    if (!id || !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(id)) fail('Geef een id als jan-de-vries-1881 (kleine letters, streepjes).');
+    if (D.people[id]) fail(`Persoon ${id} bestaat al.`);
+    need('name', 'sex', 'branch');
+    if (!['M', 'F'].includes(opts.sex)) fail('--sex moet M of F zijn.');
+    if (!D.config.branches?.[opts.branch]) fail(`Tak ${opts.branch} staat niet in branches in data/config.yaml.`);
+    const norm = normalizeName(opts.name);
+    const alike = Object.values(D.people).filter((p) => normalizeName(p.name) === norm);
+    const file = path.join(DATA, 'people', `${id}.yaml`);
+    const doc = {
+      id, name: opts.name, sex: opts.sex, branch: opts.branch, line: opts.line, living: opts.living === undefined ? undefined : opts.living === 'true',
+      aka: opts.aka ? list(opts.aka) : undefined, bio: opts.bio, notes: opts.notes,
+    };
+    write(file, `${schemaHeader(file, 'person')}${emit(doc)}\n`, { created: true });
+    verify();
+    console.log(`${id} aangemaakt: ${rel(file)}`);
+    if (alike.length) console.log(`Let op, zelfde naam: ${alike.map((p) => p.id).join(', ')}. Zet distinct_from als het verschillende personen zijn.`);
+  },
+
+  fact() {
+    const id = rest[0];
+    need('type');
+    const isFam = id?.startsWith('fam-');
+    const doc = isFam ? family(id) : person(id);
+    const types = isFam ? FAMILY_EVENTS : FACT_TYPES;
+    if (!types.includes(opts.type)) fail(`--type moet een van ${types.join(', ')} zijn.`);
+    const item = { type: opts.type, date: opts.date, place: opts.place, ...graded(), note: opts.note };
+    const target = dataFile(doc);
+    write(target, appendToList(fs.readFileSync(target, 'utf8'), isFam ? 'events' : 'facts', item, { before: isFam ? ['children', 'notes'] : ['notes'] }));
+    verify();
+    console.log(`${opts.type} toegevoegd aan ${id}.`);
+  },
+
+  family() {
+    const partners = list(opts.partners);
+    if (partners.length < 1 || partners.length > 2) fail('--partners: een of twee personen.');
+    partners.forEach(person);
+    const key = [...partners].sort().join('|');
+    const existing = Object.values(D.families).find((f) => [...(f.partners || [])].sort().join('|') === key);
+    if (existing) fail(`Dit gezin bestaat al: ${existing.id}.`);
+    const short = (pid) => pid.replace(/-(x?\d{4}|z-.*|v-.*|x-.*)$/, '');
+    const id = opts.id || `fam-${partners.map(short).join('-')}`;
+    if (!/^fam-[a-z0-9-]+$/.test(id)) fail('--id moet beginnen met fam- en alleen kleine letters, cijfers en streepjes bevatten.');
+    if (D.families[id]) fail(`Gezin ${id} bestaat al; geef een ander --id.`);
+    const file = path.join(DATA, 'families', `${id}.yaml`);
+    const doc = { id, partners, union: partners.length === 2 ? { ...graded(), note: opts.note } : undefined, notes: partners.length === 1 ? opts.note : undefined };
+    write(file, `${schemaHeader(file, 'family')}${emit(doc)}\n`, { created: true });
+    verify();
+    console.log(`${id} aangemaakt: ${rel(file)}`);
+  },
+
+  child() {
+    const [famId, pid] = rest;
+    const fam = family(famId);
+    person(pid);
+    if ((fam.partners || []).includes(pid)) fail(`${pid} is partner in ${famId}, niet een kind.`);
+    if ((fam.children || []).some((c) => c.person === pid)) fail(`${pid} staat al als kind in ${famId}.`);
+    const other = Object.values(D.families).find((f) => (f.children || []).some((c) => c.person === pid));
+    const target = dataFile(fam);
+    write(target, appendToList(fs.readFileSync(target, 'utf8'), 'children', { person: pid, ...graded(), note: opts.note }, { before: ['notes'] }));
+    verify();
+    console.log(`${pid} toegevoegd als kind van ${famId}.`);
+    if (other) console.log(`Let op: ${pid} is ook kind in ${other.id}.`);
+  },
+
+  cite() {
+    const id = rest[0];
+    const isFam = id?.startsWith('fam-');
+    const doc = isFam ? family(id) : person(id);
+    const add = sourcesOf(opts.sources);
+    let at;
+    let item;
+    if (opts.union) {
+      at = ['union', 'sources'];
+      item = doc.union;
+    } else if (opts.child) {
+      const i = (doc.children || []).findIndex((c) => c.person === opts.child);
+      if (i < 0) fail(`${opts.child} is geen kind in ${id}.`);
+      at = ['children', i, 'sources'];
+      item = doc.children[i];
+    } else {
+      need('type');
+      const key = isFam ? 'events' : 'facts';
+      const matches = (doc[key] || []).map((f, i) => ({ f, i })).filter(({ f }) => f.type === opts.type && (opts.date === undefined || String(f.date) === opts.date));
+      if (matches.length !== 1) {
+        fail(`${matches.length} ${key} van type ${opts.type}${opts.date ? ` op ${opts.date}` : ''} in ${id}; ${matches.length ? 'geef --date om te kiezen' : 'gebruik add fact'}.\n${(doc[key] || []).map((f) => `  ${f.type} ${f.date ?? ''}`).join('\n')}`);
+      }
+      at = [key, matches[0].i, 'sources'];
+      item = matches[0].f;
+    }
+    if (!item) fail(`Niets gevonden om de bron aan toe te voegen in ${id}.`);
+    const merged = [...new Set([...(item.sources || []), ...add])];
+    if (merged.length === (item.sources || []).length) fail(`${add.join(', ')} staat er al bij.`);
+    const target = dataFile(doc);
+    const text = fs.readFileSync(target, 'utf8');
+    write(target, item.sources ? setFlowList(text, at, merged) : fail('Dit feit heeft nog geen sources-lijst; voeg die met de hand toe.'));
+    verify();
+    console.log(`${at.join('.')} in ${id}: ${merged.join(', ')}`);
+  },
+
+  task() {
+    need('text');
+    const people = list(opts.people);
+    people.forEach(person);
+    const sources = sourcesOf(opts.sources, { required: false });
+    const file = path.join(DATA, 'research', 'todo.yaml');
+    const max = Math.max(0, ...D.research.map((r) => Number((String(r.id || '').match(/^R(\d+)$/) || [])[1] || 0)));
+    const id = `R${String(max + 1).padStart(2, '0')}`;
+    const priority = Number(opts.priority || 2);
+    if (![1, 2, 3].includes(priority)) fail('--priority moet 1, 2 of 3 zijn.');
+    const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const text = raw.replace(/^\s*\[\]\s*$/m, '');
+    const item = { id, priority, status: 'open', text: opts.text, people: people.length ? people : undefined, sources: sources.length ? sources : undefined };
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    write(file, `${text.replace(/\n*$/, text ? '\n' : '')}${emitItem(item, 0)}\n`, { created: !raw });
+    verify();
+    console.log(`${id} toegevoegd aan ${rel(file)}.`);
+  },
+};
+
+if (!COMMANDS[what]) fail(`Onbekend: add ${what}\n\n${USAGE}`);
+await withLock(async () => COMMANDS[what]());

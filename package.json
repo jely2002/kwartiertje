@@ -20,7 +20,9 @@
   "dependencies": {
     "js-yaml": "^4.1.0",
     "leaflet": "^1.9.4",
-    "marked": "^15.0.0"
+    "marked": "^15.0.0",
+    "sharp": "^0.34.5",
+    "yaml": "^2.9.1"
   },
   "bin": {
     "kwartiertje": "bin/kwartiertje.js"

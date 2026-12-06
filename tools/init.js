@@ -75,10 +75,10 @@ write('data/config.yaml', [
 write('data/research/todo.yaml', '[]\n');
 write('data/places.yaml', '# Coördinaten per plaatsnaam voor de kaart. Aangevuld met `kwartiertje geocode` (OpenStreetMap Nominatim).\n# Zet checked: true na controle; corrigeer lat/lon met de hand waar nodig. `aka` zijn andere schrijfwijzen in de data.\n{}\n');
 write('data/unsorted.yaml', '[]\n');
-for (const sub of ['families', 'sources', 'reviews', 'voyages', 'areas']) write(`data/${sub}/.gitkeep`, '');
+for (const sub of ['families', 'sources', 'reviews', 'voyages', 'areas', 'books']) write(`data/${sub}/.gitkeep`, '');
 write('scans/_unsorted/.gitkeep', '');
 write('data/notes/werkwijze.md', fs.readFileSync(path.join(ENGINE, 'templates', 'werkwijze.md'), 'utf8'));
-write('.gitignore', 'node_modules/\nscans/\nreference/\narchive/\nexport/\n.DS_Store\n');
+write('.gitignore', 'node_modules/\nscans/\nreference/\narchive/\nexport/\n.kwartiertje/\n.DS_Store\n');
 
 const agents = path.relative(dir, path.join(ENGINE, 'AGENTS.md')) || 'AGENTS.md';
 write('CLAUDE.md', `# ${opts.title}
@@ -98,7 +98,7 @@ const pkgFile = path.join(dir, 'package.json');
 if (fs.existsSync(pkgFile)) {
   const pkg = JSON.parse(fs.readFileSync(pkgFile, 'utf8'));
   pkg.scripts = pkg.scripts || {};
-  for (const cmd of ['start', 'check', 'find', 'show', 'next-id', 'ask', 'reviews', 'export', 'geocode', 'provenance']) {
+  for (const cmd of ['start', 'check', 'find', 'show', 'next-id', 'add', 'capture', 'search', 'fetch', 'hosts', 'enhance', 'book', 'ask', 'reviews', 'export', 'geocode', 'provenance']) {
     if (!pkg.scripts[cmd] || /no test specified/.test(pkg.scripts[cmd])) pkg.scripts[cmd] = `kwartiertje ${cmd}`;
   }
   fs.writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);

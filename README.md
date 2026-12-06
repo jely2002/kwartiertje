@@ -29,6 +29,13 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje find <words> [year]` | Find people, sources and tasks, tolerant of spelling variants |
 | `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
 | `kwartiertje next-id` | Next free source, task and review number |
+| `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation or task without hand-editing YAML; checks what it changed and undoes it on an error |
+| `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
+| `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link |
+| `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
+| `kwartiertje hosts` | Archive servers cooling down after rate limits or blocks; every request from every process in the folder is spaced per host |
+| `kwartiertje enhance <file>` | Readable crop of a scan: contrast, colour channel, strips; reports the pixel box for `ask --px` |
+| `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
 | `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
 | `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |
 | `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |

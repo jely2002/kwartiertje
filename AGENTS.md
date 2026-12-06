@@ -1,22 +1,32 @@
 # Kwartiertje: graded genealogy research
 
-Genealogy research where every claim is backed by a graded source. The data lives in YAML files under `data/` of the family folder (the nearest folder with `data/config.yaml`, or `KWARTIERTJE_DIR`); Kwartiertje checks it and renders it in a viewer. Commands below are the npm scripts `kwartiertje init` adds; `npx kwartiertje <command>` does the same.
+Genealogy research where every claim is backed by a graded source. The data lives in YAML files under `data/` of the family folder (the nearest folder with `data/config.yaml`, or `KWARTIERTJE_DIR`); Kwartiertje checks it and renders it in a viewer. 
 
 ## Commands
 
+Run them as `npx kwartiertje <command>` from the family folder (`npm run <command> -- …` works too).
+
 ```bash
-npm run find -- <words> [year]   # find people, sources and tasks; tolerant of spelling (Kornelis/Cornelis, ph/f, ij/y)
-npm run show -- <id> [<id> ...]  # one person, family (fam-…), source (Bxx) or review question (Vxx) with its context, ~30 lines
-npm run next-id                  # next free source (Bxx), task (Rxx) and review (Vxx) number
-npm run ask -- <Bxx> "<question>" [--kind reading|crop|identity|other] [--file f] [--px x,y,w,h | --region x,y,w,h] [--reading "…"] [--people a,b] [--priority 1]
-npm run reviews                  # open and answered review questions; close Vxx "<what you did>"; --backfill: provisional readings worth asking about
-npm run check                    # validate everything; --all includes notices. Must end with 0 errors
-npm run export                   # GEDCOM to export/stamboom.ged, (possibly) living people left out
-npm run provenance               # add a checksum + origin row to data/scans.tsv for every new scan; --verify, --import <tsv>
-npm start                        # viewer on http://localhost:4747, reloads on data changes
+npx kwartiertje find <words> [year]   # find people, sources and tasks; tolerant of spelling (Kornelis/Cornelis, ph/f, ij/y)
+npx kwartiertje show <id> [<id> ...]  # one person, family (fam-…), source (Bxx) or review question (Vxx) with its context, ~30 lines
+npx kwartiertje add <what> …          # record a finding without editing YAML by hand (see below); `npx kwartiertje add` lists the options
+npx kwartiertje capture <Bxx> --download [n] --origin <url>   # newest file(s) from ~/Downloads into scans/Bxx/, with their origin
+npx kwartiertje search <name> [--year 1750|1745-1760] [--place] [--type] [--role] [--archive] [--scans]   # Open Archieven index
+npx kwartiertje search --show <archive:id | openarchieven url>   # one record: every person and role, archive reference, scan links
+npx kwartiertje fetch <url> <Bxx>     # download a scan into a source, if the server allows scripts
+npx kwartiertje hosts                 # archive servers cooling down; `hosts cool <host> [min] "<reason>"` after a block in the browser
+npx kwartiertje enhance <file> [--px x,y,w,h] [--channel gray|r|g|b] [--tiles n] [--save Bxx]   # readable crop of a scan
+npx kwartiertje book …                # page map of an unindexed register: image for a date, ranges already read
+npx kwartiertje ask <Bxx> "<question>" [--kind reading|crop|identity|other] [--file f] [--px x,y,w,h] [--reading "…"] [--people a,b]
+npx kwartiertje reviews               # open and answered review questions; close Vxx "<what you did>"; --backfill
+npx kwartiertje check                 # validate everything; --all includes notices. Must end with 0 errors
+npx kwartiertje next-id               # next free source (Bxx), task (Rxx) and review (Vxx) number
+npx kwartiertje export                # GEDCOM to export/stamboom.ged, (possibly) living people left out
+npx kwartiertje provenance            # checksum + origin rows for scans added by hand; --verify, --import <tsv>
+npx kwartiertje start                 # viewer on http://localhost:4747, reloads on data changes
 ```
 
-**Do not read whole folders.** Use `find` and `show` to get what you need; open a YAML file only to edit it. `show` output already includes ids, grades and sources.
+**Do not read whole folders.** Use `find` and `show` to get what you need. **Write with `add`, not with heredocs or scripts:** it picks the next id safely when several agents work at once, files scans with their origin, keeps the rest of each file byte for byte, checks what it changed and undoes the change on an error. Edit YAML by hand only for what `add` does not cover: `bio`, `notes`, a source's `summary`, correcting an existing fact.
 
 ## Data model
 
@@ -31,6 +41,7 @@ npm start                        # viewer on http://localhost:4747, reloads on d
 | `data/voyages/<id>.yaml` | voyage or long move, drawn on the map (`#/plaatsen/<id>`) | `people`, `kind`, `ship`, `rank`, `grade` (was the person on board), `stops` (`place` or `name`+`lat`/`lon`; `via: true` = drawn sea waypoint only; stop `grade` = was the person there) |
 | `data/scans.tsv` | file in `scans/` | `sha256`, `bytes`, `origin` (exact URL the bytes came from), `retrieved`, `method` (download, screenshot, uitsnede, gebruiker, onbekend), `note` |
 | `data/reviews/Vxx.yaml` | question for a human about a scan (`#/controle`) | `kind`, `source`, `file`, `region`, `question`, `reading`, `people`, `status` (open, answered, closed), `answer` (written by the viewer only), `resolution` |
+| `data/books/<id>.yaml` | unindexed register paged by image number (`kwartiertje book`) | `title`, `url`, `images`, `sections`, `anchors` (`image`, `date`), `read` (`from`, `to`, `for`, `found`, `date`) |
 | `data/areas/<id>.geojson` | property shown as parcels on the map (`#/plaatsen/<id>`) | per feature: `name`, `place`, `grade`, `sources`, `note` |
 
 JSON Schemas in `schema/` describe every field. Keys are English, content is Dutch.
@@ -53,7 +64,7 @@ A source's `read` says how the source itself was seen (A, I, S or F). A fact's `
 
 - Person: `<given>-<surname>-<birthyear>`, lowercase, e.g. `jan-de-vries-1881`, `jacoba-van-dam-1829`. Without a known year use a short descriptor: `cornelis-de-vries-x1887` (married 1887), `jan-de-vries-z-pieter-1787` (son of). IDs never change after creation; links depend on them.
 - Family: `fam-<short description>`, e.g. `fam-arie-1881-wiebigje`.
-- Source: `Bxx`, sequential, from `npm run next-id`.
+- Source: `Bxx`, sequential; `add source` picks the next one. Tasks `Rxx` and review questions `Vxx` likewise come from `add task` and `ask`.
 - The id must equal the filename.
 
 ### Dates
@@ -62,13 +73,24 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
 
 ## Workflow for a new finding
 
-1. `npm run find` the people involved. Reuse existing people; never create a second file for someone who exists.
-2. Create the source first: `data/sources/<next id>.yaml`. Put the scan in `scans/<id>/` (move it, keep the filename) and list it in `files:` relative to `scans/`. Record where the file came from with `npm run provenance` (and fix `origin`/`method` in `data/scans.tsv` by hand or with `--import`).
-3. Add facts to people and links to families, each citing the new source with the right grade.
+1. `find` the people involved. Reuse existing people; never create a second file for someone who exists.
+2. Create the source with its scans in one step:
+   `npx kwartiertje add source --title "…" --kind burgerlijke-stand --read A --date 1881-03-04 --place Leiden --archive "…" --reference "…" --url <record page> --download --origin <url the scan came from> --notes "Lezing voorlopig: …"`
+   Use `--file <path>` (repeatable) instead of `--download` for a file elsewhere, with `--method screenshot|uitsnede|gebruiker`. Long `summary` or `notes`: pass them as YAML on stdin with `--stdin`. More files later: `capture <Bxx>`.
+3. Add facts and links, each citing the new source with the right grade:
+   `add person <id> --name --sex --branch`, `add fact <person|fam-id> --type baptism --date --place --grade A --sources B12 --note "…"`, `add family --partners a,b --grade A --sources B12`, `add child <fam-id> <person> --grade A --sources B12`, `add cite <id> --type baptism --sources B12` to back an existing fact with another source.
 4. If the finding contradicts an existing fact, add it as a second fact with its own grade. Do not overwrite or delete the other one.
-5. Update the `bio` of every person the finding touches, so it tells what the new source adds. `npm run check` warns when a bio leaves out a source that the person's facts, partnerships, parent link or voyages cite.
-6. Add or update research tasks in `data/research/todo.yaml`; mark done ones `status: done`.
-7. Run `npm run check` and fix every error. Review warnings.
+5. Update the `bio` of every person the finding touches, so it tells what the new source adds. `add` and `check` warn when a bio leaves out a source that the person's facts, partnerships, parent link or voyages cite.
+6. Research tasks: `add task --text "…" --people a --sources B12`; mark done ones `status: done` in `data/research/todo.yaml`.
+7. Run `npx kwartiertje check` at the end of a batch and fix every error. Review warnings.
+
+## Archives and scans
+
+- **Index first, then the scan.** `search` covers the Open Archieven index (most Dutch and Belgian archives); `search --show` gives the full record with the reference and scan links. An index hit is grade I until the scan is read.
+- **Getting the scan:** try `fetch <scan url> <Bxx>`. If the server refuses scripts, shows a bot wall, or the viewer hides the image URL, use the browser: open the viewer, use its download button (it saves only the page that is open) and run `capture <Bxx> --download --origin <viewer url>`. Never pull API keys or tokens out of pages, cookies or shell history.
+- **Rate limits are shared.** `search` and `fetch` space their requests per host across every process in the folder and stop when a host cools down; exit code 3 means "cooling down, do something else" (another source, another archive), not "retry". When a site blocks or throttles you in the browser, record it with `hosts cool <host> "<reason>"` so other agents stay away too. Page through viewers slowly; do not hammer an image server with fast paging.
+- **Unindexed registers** (Archion, Arkivalieronline, FamilySearch films): keep a page map. `book new <id> --title --url --images n` once, `book <id> anchor <image> <date> [--section Dopen]` for every image whose date you see, `book <id> where <date>` to jump close to a date, and `book <id> read <from>-<to> "<what you looked for>" [--found B12]` after reading a range, also when you found nothing. Check `book <id>` before paging so nobody reads the same images twice.
+- **Reading handwriting:** run `enhance <file> --px …` before reading a hard passage (grey with contrast by default; `--channel b` or `r` for faded or coloured ink; `--tiles n` for a long page). Read the strips, not a downscaled whole page. Every result names its pixel box in the original, which is what `ask --px` needs. Write the source as "lezing voorlopig" and park unsure words that matter with `ask` before you build facts on them.
 
 ## Rules
 
@@ -78,11 +100,11 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
 - **Never merge two people on name alone.** Same name and similar year is a warning, not proof. If they are proven different, add `distinct_from: [other-id]` to one of them with the reason in `notes`.
 - **Keep hypotheses visibly hypothetical.** Use grade H on the link, `line: hypothesis` on people only known through the hypothesis, and explain in `data/notes/`.
 - **Readings of handwriting are provisional.** When you read a scan, say so in the source `notes` ("lezing voorlopig") and quote the uncertain words.
-- **Ask a human when a reading matters and you are unsure.** `npm run ask` parks the question with the scan and the region (`--px` in the file's own pixels is the most accurate; measure on the full-resolution file, not a downscaled copy). Kinds: `reading` (is this what it says), `crop` (need a sharper crop or a better scan from the archive viewer), `identity` (is this the same person), `other`. Use it instead of asking for crops or readings in chat, and say in one line that you did. The human answers in the viewer at `#/controle`.
+- **Ask a human when a reading matters and you are unsure.** `npx kwartiertje ask` parks the question with the scan and the region (`--px` in the file's own pixels is the most accurate; measure on the full-resolution file, not a downscaled copy). Kinds: `reading` (is this what it says), `crop` (need a sharper crop or a better scan from the archive viewer), `identity` (is this the same person), `other`. Use it instead of asking for crops or readings in chat, and say in one line that you did. The human answers in the viewer at `#/controle`.
 - **Never write an `answer` yourself**, and never answer in the viewer: only a person in `reviewers` (`data/config.yaml`) answers. A source shows "✓ gecontroleerd" only from a human answer: `yes`, or `no` with the correction once the review is closed.
-- **Process answered reviews.** `npm run reviews` lists them. For each: apply the answer (fix the fact or the reading in the source `notes`, add uploaded files to the source's `files:`, keep both readings if they conflict), update bios, then `npm run reviews -- close Vxx "<what you changed>"`. A human-confirmed reading is still grade A; it does not change any grade.
+- **Process answered reviews.** `npx kwartiertje reviews` lists them. For each: apply the answer (fix the fact or the reading in the source `notes`, add uploaded files to the source's `files:`, keep both readings if they conflict), update bios, then `npx kwartiertje reviews close Vxx "<what you changed>"`. A human-confirmed reading is still grade A; it does not change any grade.
 - **Branches.** Every person has a `branch`, a key from `branches` in `data/config.yaml`. A child takes the branch of the line it continues: children of a De Vries father are `de-vries`, the siblings and ancestors of a woman who married into the direct line share her branch. A partner who marries in takes their partner's branch, unless their own parents get researched: then they and their ancestors start a new branch named after their surname (add it to `config.yaml`, then move them).
 - **Living people.** `living: true` for people known to be alive. Leave `living` out otherwise: someone born less than 100 years ago without a death fact counts as possibly living and stays out of the export. Set `living: false` only for someone known to be dead without a recorded death date.
 - **Family knowledge** (grade F, sources of kind `familie`) can contain names of living relatives. Do not copy those into other notes unnecessarily.
-- Do not edit `export/` by hand; it is generated. `scans/`, `reference/` and `archive/` are not in git; `archive/moves.tsv` logs file moves.
+- Do not edit `export/` by hand; it is generated. `scans/`, `reference/`, `archive/` and `.kwartiertje/` (locks, host cooldowns, enhanced crops) are not in git; `archive/moves.tsv` logs file moves.
 - In Markdown (`notes`, `data/notes/*.md`) `B12` and `[[person-id]]` become links in the viewer.
