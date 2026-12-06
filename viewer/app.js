@@ -100,7 +100,39 @@ function buildIndex() {
   }
   const fullness = (x) => (x.link.grade === 'H' ? 0 : x.fam.partners.length);
   for (const list of Object.values(parentsOf)) list.sort((a, b) => fullness(b) - fullness(a) || byGrade(a.link, b.link));
-  IX = { parentsOf, partnerIn, cites };
+  IX = { parentsOf, partnerIn, cites, ...looseGroups() };
+}
+
+function looseGroups() {
+  const adj = {};
+  const link = (a, b) => { (adj[a] ??= []).push(b); (adj[b] ??= []).push(a); };
+  for (const fam of Object.values(D.families)) {
+    const ids = [...fam.partners, ...fam.children.map((c) => c.person)].filter((id) => D.people[id]);
+    for (const id of ids.slice(1)) link(ids[0], id);
+  }
+  const groupOf = {};
+  const groups = [];
+  for (const id of Object.keys(D.people)) {
+    if (id in groupOf) continue;
+    const members = [];
+    const stack = [id];
+    groupOf[id] = groups.length;
+    while (stack.length) {
+      const x = stack.pop();
+      members.push(x);
+      for (const y of adj[x] || []) if (!(y in groupOf)) { groupOf[y] = groups.length; stack.push(y); }
+    }
+    groups.push(members);
+  }
+  const main = groupOf[D.config.root];
+  const loose = groups.filter((_, i) => i !== main).map((members) => {
+    members.sort((a, b) => sortKey(birthDate(a)).localeCompare(sortKey(birthDate(b))) || D.people[a].name.localeCompare(D.people[b].name));
+    const years = members.flatMap((id) => D.people[id].facts.map((f) => yearOf(f.date)).filter(Boolean));
+    return { members, start: members[0], from: years.length ? Math.min(...years) : null, to: years.length ? Math.max(...years) : null };
+  }).sort((a, b) => b.members.length - a.members.length || (a.from ?? 9999) - (b.from ?? 9999));
+  const looseOf = {};
+  for (const g of loose) for (const id of g.members) looseOf[id] = g;
+  return { loose, looseOf };
 }
 
 async function loadData() {
@@ -211,6 +243,7 @@ function pageOverview() {
       <div class="card"><div class="big">${open.length}</div><a href="#/onderzoek">open onderzoekstaken</a></div>
       ${openReviews(D).length ? `<div class="card"><div class="big">${openReviews(D).length}</div><a href="#/controle">vragen om te controleren</a></div>` : ''}
       <div class="card"><div class="big">${Object.values(D.people).filter((p) => p.facts.some((f) => f.type === 'occupation')).length}</div><a href="#/beroepen">personen met een beroep</a></div>
+      ${IX.loose.length ? `<div class="card"><div class="big">${IX.loose.length}</div><a href="#/personen">losse groepen (${IX.loose.reduce((n, g) => n + g.members.length, 0)} personen)</a></div>` : ''}
       <div class="card"><div class="big">${D.unsorted.length}</div><a href="#/problemen">bestanden niet gekoppeld</a></div>
       ${errors ? `<div class="card"><div class="big">${errors}</div><a href="#/problemen">fouten in data</a></div>` : ''}
     </div>
@@ -292,6 +325,7 @@ function pagePerson(id) {
   const tags = [
     p.line === 'direct' ? '<span class="tag direct">directe lijn</span>' : '',
     p.line === 'hypothesis' ? '<span class="tag hypothesis">hypothese</span>' : '',
+    IX.looseOf[id] ? `<a class="tag loose" href="#/personen" title="Via geen enkel gezin met ${esc(D.people[D.config.root]?.name || 'de hoofdpersoon')} verbonden">losse groep van ${IX.looseOf[id].members.length}</a>` : '',
     p.living ? '<span class="tag living">levend, niet in export</span>' : p._possiblyLiving ? '<span class="tag living">mogelijk levend, niet in export</span>' : '',
     p.branch ? `<a class="tag" href="#/personen" data-branch="${esc(p.branch)}">tak ${esc(branchLabel(p.branch))}</a>` : '',
   ].join(' ');
@@ -442,6 +476,21 @@ function pageDescendants(id) {
 let personFilter = '';
 let branchFilter = '';
 const branchLabel = (b) => D.config.branches?.[b] || b || '';
+function looseTable() {
+  if (!IX.loose.length) return '';
+  const rootName = D.people[D.config.root]?.name || 'de hoofdpersoon';
+  return `<h2>Losse groepen</h2>
+    <p class="muted small">Deze personen zijn via geen enkel gezin met ${esc(rootName)} verbonden, dus ze staan niet in de stamboom, Verband of de kaarten vanaf de hoofdpersoon.</p>
+    <table class="loose">
+      <tr><th>Groep</th><th class="num">Personen</th><th>Jaren</th><th></th></tr>
+      ${IX.loose.map((g) => `<tr><td>${g.members.slice(0, 4).map((id) => pLink(id, { years: false })).join(', ')}${g.members.length > 4 ? ` <span class="muted">en ${g.members.length - 4} meer</span>` : ''}</td>
+        <td class="num">${g.members.length}</td>
+        <td class="nowrap">${g.from ? (g.from === g.to ? g.from : `${g.from}–${g.to}`) : '<span class="muted">—</span>'}</td>
+        <td class="nowrap"><a href="#/kaart/${g.start}">Persoonskaart</a></td></tr>`).join('')}
+    </table>
+    <h2>Alle personen</h2>`;
+}
+
 function pagePeople() {
   const q = personFilter.toLowerCase();
   const list = Object.values(D.people)
@@ -452,6 +501,7 @@ function pagePeople() {
     <div class="filters"><input type="search" id="pfilter" placeholder="Filter op naam…" value="${esc(personFilter)}">
       <select id="pbranch"><option value="">Alle takken</option>${Object.entries(D.config.branches || {}).map(([k, label]) => `<option value="${esc(k)}" ${branchFilter === k ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select>
       <span class="muted">${list.length} van ${Object.keys(D.people).length}</span></div>
+    ${!q && !branchFilter ? looseTable() : ''}
     <table>
       <tr><th>Naam</th><th>Jaren</th><th>Tak</th><th>Ouders</th><th class="num">Feiten</th></tr>
       ${list.map((p) => {
