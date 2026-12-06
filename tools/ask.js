@@ -9,6 +9,7 @@ const USAGE = `Gebruik: kwartiertje ask <Bxx> "<vraag>" [opties]
   --region x,y,b,h    gebied als fracties van het beeld (0–1)
   --px x,y,b,h        gebied in pixels; wordt omgerekend met de afmetingen van het bestand
   --reading "<tekst>" jouw lezing, onzekere woorden tussen aanhalingstekens
+  --checked "<tekst>" wat je al hebt nagekeken om het zelf op te lossen (verplicht bij reading en identity)
   --people a,b        betrokken personen
   --priority 1|2|3    1 = eerst (standaard 2)
   --by <naam>         wie de vraag stelt (standaard claude)`;
@@ -58,6 +59,14 @@ if (region) {
   if (!file) fail('Een gebied vraagt om een bestand.');
 }
 
+const CROSS_CHECK = `Kijk eerst of andere bronnen het beslissen, en zeg met --checked "…" wat je nagekeken hebt:
+  - dezelfde persoon in andere aktes: geboorte, huwelijk, overlijden, de aktes van kinderen en ouders
+    (npx kwartiertje search "<naam>" en npx kwartiertje find "<naam>");
+  - een patroniem of tweede voornaam als vadersnaam (Grietje "Hiddemij" Bos → Hendriks, als de vader Hendrik heette);
+  - dezelfde naam elders in deze akte (handtekeningen, kantlijn, getuigen) en in de rest van de map.
+Lost dat het op, leg de lezing dan vast met die bron erbij in plaats van te vragen.`;
+if (['reading', 'identity'].includes(kind) && !String(opts.checked || '').trim()) fail(CROSS_CHECK);
+
 const people = opts.people ? opts.people.split(',').map((s) => s.trim()).filter(Boolean) : [];
 for (const pid of people) if (!D.people[pid]) fail(`Persoon ${pid} bestaat niet.`);
 
@@ -67,7 +76,7 @@ if (![1, 2, 3].includes(priority)) fail('--priority moet 1, 2 of 3 zijn.');
 const id = nextReviewId();
 writeReview({
   id, created: today(), asked_by: opts.by || 'claude', priority, kind, source: source.id, file, region,
-  question, reading: opts.reading, people: people.length ? people : undefined, status: 'open',
+  question, reading: opts.reading, checked: opts.checked, people: people.length ? people : undefined, status: 'open',
 });
 console.log(`${id} aangemaakt: data/reviews/${id}.yaml`);
 console.log(`Beantwoorden: http://localhost:${process.env.PORT || 4747}/#/controle/${id}`);

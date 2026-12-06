@@ -17,6 +17,13 @@ Readings are provisional until a person confirms them. Earlier mistakes came fro
 
 5. **Record it.** Put the transcription in the source `notes` starting with "Lezing voorlopig", and the summary in `summary`. If the source does not exist yet, create it with `npx kwartiertje add source … --stdin` (long notes via stdin).
 
-6. **Ask before building on doubt.** When a word that matters (a name, a date, a relationship) is uncertain, park it: `npx kwartiertje ask <Bxx> "<question>" --kind reading --file <file> --px <box from enhance> --reading "<your reading>"`. Use `--kind crop` when only a sharper scan from the archive viewer would settle it. Facts that depend on an open question get grade H or stay out until it is answered. Say in one line that you parked it; do not ask in chat.
+6. **Cross-check before asking.** A name you cannot read is often written plainly somewhere else. Before you ask, look for it:
+   - the same person in other records: their birth, marriage and death, their children's births, their parents' marriage (`npx kwartiertje search "<name>"`, `npx kwartiertje find "<name>"`);
+   - a patronymic or second given name that should match the father's name (`Grietje "Hiddemij" Bos` is Grietje Hendriks Bos when her father was Hendrik);
+   - the same name elsewhere in this deed (signatures, the margin, witnesses) and elsewhere in the folder.
 
-7. **Save a crop the person should see** with `--save <Bxx>` on enhance; it is stored with the source as a crop of the original.
+   If that settles it, record the reading with the other source cited and say how it was settled; do not ask.
+
+7. **Ask before building on doubt.** When a word that matters (a name, a date, a relationship) is still uncertain, park it: `npx kwartiertje ask <Bxx> "<question>" --kind reading --file <file> --px <box from enhance> --reading "<your reading>" --checked "<what you looked at and what it gave>"`. Use `--kind crop` when only a sharper scan from the archive viewer would settle it. Facts that depend on an open question get grade H or stay out until it is answered. Say in one line that you parked it; do not ask in chat.
+
+8. **Save a crop the person should see** with `--save <Bxx>` on enhance; it is stored with the source as a crop of the original.

@@ -136,6 +136,7 @@ function pageDetail(ctx, id) {
       <div class="rv-main">
         ${regionView(r, esc, 'big')}
         ${r.reading ? `<div class="rv-reading"><span class="muted small">Lezing van de agent</span><div>${inline(r.reading)}</div></div>` : ''}
+        ${r.checked ? `<div class="rv-reading rv-checked"><span class="muted small">Al nagekeken</span><div>${inline(r.checked)}</div></div>` : ''}
         ${answerBlock}
         ${form}
       </div>

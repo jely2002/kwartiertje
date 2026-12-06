@@ -25,6 +25,7 @@
     },
     "question": { "type": "string" },
     "reading": { "type": "string", "description": "De lezing van de agent, met onzekere woorden tussen aanhalingstekens" },
+    "checked": { "type": "string", "description": "Wat de agent al heeft nagekeken om het zelf op te lossen (andere aktes, index, patroniem)" },
     "people": { "type": "array", "items": { "type": "string" } },
     "status": { "enum": ["open", "answered", "closed"] },
     "answer": {
