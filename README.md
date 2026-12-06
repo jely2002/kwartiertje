@@ -31,6 +31,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje next-id` | Next free source, task and review number |
 | `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task or branch without hand-editing YAML; checks what it changed and undoes it on an error |
 | `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
+| `kwartiertje remove <person\|fam-id>` | Drop a duplicate person or family once nothing else names it; the file moves to `archive/removed/` |
 | `kwartiertje remove-file <Bxx> <file>` | Take a wrong scan off a source; the file and its origin row move to `archive/removed/` |
 | `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
 | `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link |

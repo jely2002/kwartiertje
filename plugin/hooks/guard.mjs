@@ -70,6 +70,7 @@ if (event === 'PreToolUse') {
     if (writes.length) {
       const w = writes[0];
       if (writes.some((x) => /reviews\//.test(x.target))) deny('Review questions are written only by `kwartiertje ask` and answered only by a person in the viewer. Use `kwartiertje reviews close Vxx "…"` to close one.');
+      if (w.how === 'rm' && /(people|families)\//.test(w.target)) deny(`Do not delete family data from the shell (rm → ${w.target}). For a duplicate person or family, point everything at the right record first, then \`npx kwartiertje remove <id> --reason "…"\`: it refuses while anything still names the id and moves the file to archive/removed/.`);
       deny(`Do not write family data from the shell (${w.how} → ${w.target}): that is where the YAML errors and silent grade changes came from. Use \`npx kwartiertje add …\` (source, person, fact, family, child, cite, task, file, branch), \`npx kwartiertje set <id> <field> <value>\` for one field (grade, read, branch, name, aka), or the Edit tool for bio, notes, summary, config.yaml and places.yaml.`);
     }
     if (engineAlias && new RegExp(`\\$\\{?${engineAlias}\\b`).test(cmd.replace(/^\w+=.*$/m, ''))) deny(`zsh does not split \`$${engineAlias}\` into words, so it runs nothing useful. Write \`npx kwartiertje …\` in full each time.`);

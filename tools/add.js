@@ -28,6 +28,8 @@ Ook:
   kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]
           persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, date, place,
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
+  kwartiertje remove <persoon|fam-id> --reason "…"   dubbele persoon of gezin weghalen (naar archive/removed/);
+          weigert zolang een ander bestand het id nog noemt
   kwartiertje remove-file <Bxx> <bestand> --reason "…"   scan bij een bron weghalen (naar archive/removed/)
 
   --stdin       lees de velden als YAML of JSON van stdin (handig voor lange summary/notes); opties gaan voor
@@ -377,6 +379,36 @@ const COMMANDS = {
     write(target, next);
     verify();
     console.log(`${at.join('.')} in ${doc.id}: ${Array.isArray(v) ? v.join(', ') : v}`);
+  },
+
+  remove() {
+    const [id] = rest;
+    const doc = D.people[id] || D.families[id];
+    if (!doc) fail(`Gebruik: kwartiertje remove <persoon|fam-id> --reason "…"${id ? `\n${id} is geen persoon of gezin.` : ''}`);
+    need('reason');
+    const own = dataFile(doc);
+    const word = new RegExp(`(^|[^\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\w-])`, 'm');
+    const files = fs.readdirSync(DATA, { recursive: true }).map((f) => path.join(DATA, f)).filter((f) => /\.(ya?ml|md|tsv)$/.test(f) && fs.statSync(f).isFile());
+    const hits = files.filter((f) => f !== own && word.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(PROJECT, f));
+    const history = hits.filter((f) => /^data\/(reviews\/|scans\.tsv$)/.test(f));
+    const blocking = hits.filter((f) => !history.includes(f));
+    if (blocking.length) fail(`${id} wordt nog genoemd in:\n${blocking.map((f) => `  ${f}`).join('\n')}\nZet die eerst om naar de juiste persoon of het juiste gezin, en haal dan ${id} weg.`);
+    const errors = () => load().problems.filter((p) => p.level === 'error');
+    const before = errors().length;
+    const rel = path.relative(PROJECT, own);
+    const dest = path.join(PROJECT, 'archive', 'removed', rel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.renameSync(own, dest);
+    const after = errors();
+    if (after.length > before) {
+      fs.renameSync(dest, own);
+      fail(`Weghalen geeft nieuwe fouten; niets veranderd.\n${after.map((p) => `error   ${p.where}: ${p.message}`).join('\n')}`);
+    }
+    const log = path.join(PROJECT, 'archive', 'removed', 'records.tsv');
+    if (!fs.existsSync(log)) fs.writeFileSync(log, 'file\tid\tremoved\treason\n');
+    fs.appendFileSync(log, `${[rel, id, stamp(), opts.reason].map((c) => String(c).replace(/[\t\n]/g, ' ')).join('\t')}\n`);
+    if (history.length) console.log(`Nog genoemd in controlevragen of scans.tsv (geschiedenis, blijft staan): ${history.join(', ')}`);
+    console.log(`${id} weggehaald; het bestand staat nu in archive/removed/${rel}.`);
   },
 
   'remove-file'() {
