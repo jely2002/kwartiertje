@@ -100,7 +100,7 @@ export function mountMap(root, ctx, focusArea) {
       <div class="class-legend" hidden>
         <strong>Beroepsklasse</strong> <span class="muted class-window"></span>
         ${BANDS.map((b) => `<div><i style="background:${b.color}"></i>${b.name}</div>`).join('')}
-        <div class="muted small">Kleur: gemiddelde groep van wie er werkte; grootte: aantal personen. ${jobs.length} van ${jobsTotal} ingedeelde vermeldingen staan op de kaart; zonder plaats in de akte telt de plaats van een ander feit van die persoon binnen tien jaar.</div>
+        <div class="muted small">Kleur: de groep waar de meeste mensen die er werkten in vielen (bij gelijkspel die het dichtst bij het gemiddelde); grootte: aantal personen. ${jobs.length} van ${jobsTotal} ingedeelde vermeldingen staan op de kaart; zonder plaats in de akte telt de plaats van een ander feit van die persoon binnen tien jaar.</div>
       </div>
       <aside class="evidence" hidden></aside>
     </div>`;
@@ -317,10 +317,11 @@ export function mountMap(root, ctx, focusArea) {
       const perPerson = new Map();
       for (const j of list) if (!perPerson.has(j.person) || j.year < perPerson.get(j.person).year) perPerson.set(j.person, j);
       const own = [...perPerson.values()];
-      const mean = own.reduce((n, j) => n + j.band.id, 0) / own.length;
-      const band = BANDS[Math.round(mean) - 1];
       const r = 6 + Math.sqrt(own.length) * 4;
       const split = BANDS.map((b) => [b, own.filter((j) => j.band === b).length]).filter(([, n]) => n);
+      const mean = own.reduce((n, j) => n + j.band.id, 0) / own.length;
+      const top = Math.max(...split.map(([, n]) => n));
+      const band = split.filter(([, n]) => n === top).map(([b]) => b).sort((a, b) => Math.abs(a.id - mean) - Math.abs(b.id - mean))[0];
       L.circleMarker([pl.lat, pl.lon], { radius: r, color: '#24211d', weight: name === selected ? 3 : 1.2, fillColor: band.color, fillOpacity: 0.9 })
         .bindTooltip(`<strong>${esc(name)}</strong> <span class="muted">${own.length} ${own.length === 1 ? 'persoon' : 'personen'}</span><br>${split.map(([b, n]) => `${n} ${b.name.toLowerCase()}`).join(', ')}`, { direction: 'right', offset: [r, 0], className: 'map-label' })
         .on('click', () => { selected = name; selectedArea = null; selectedVoyage = null; openClassPlace(name, list); draw(); })
