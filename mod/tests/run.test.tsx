@@ -142,20 +142,3 @@ test('the pane shows the run and the family status, on terminal and desktop', as
     await ui.unmount()
   }
 })
-
-test('a compaction keeps the run state', async ($, on) => {
-  const { clock } = engine(on)
-  on('tool.call', () => ({ result: {} }))
-  let told = ''
-  on('session.compact', (_: any, e: any) => {
-    told = e.instructions ?? ''
-    return { messages: [{ role: 'user', text: 'summary', toolUses: [] }] }
-  })
-  await $.session.start({ cwd: FAM, surface: 'desktop', isInteractive: true })
-  await $.command.run({ command: 'onderzoek', args: 'Ouders van Jan' } as any)
-  await clock.advance(1)
-  await $.tool.call({ tool: 'mcp__kwartiertje-run__run_progress', kind: 'progress', note: 'dopen 1760 doorgelezen', where: 'hoptrup-kb opname 172' } as any)
-  const done: any = await $.session.compact({ trigger: 'auto', messages: [{ role: 'user', text: 'zoek verder', toolUses: [] }] } as any)
-  expect(told).toMatch(/hoptrup-kb opname 172/)
-  expect(done.messages.at(-1).text).toMatch(/Kwartiertje research run \(running\)/)
-})

@@ -91,11 +91,6 @@ function summary(run: Run) {
   return `doel: ${run.goal}\nbudget: ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen (bovenop de ${run.startSources} bij de start), ${run.budget.turns} beurten\nstand: ${added} nieuwe bronnen, ${run.found} vondsten, ${run.deadEndsInRow} doodlopers op rij (${run.deadEndsTotal} totaal), beurt ${run.turns}\nruimte: ${left}${run.where ? `\nlaatste plek: ${run.where}` : ''}`
 }
 
-function runBlock(run: Run) {
-  const recent = run.events.slice(-12).map((ev) => `- ${hhmm(ev.at)} ${ev.kind}: ${ev.note}${ev.where ? ` (${ev.where})` : ''}`).join('\n')
-  return `# Kwartiertje research run (${run.state})\n${summary(run)}\n\nRecent:\n${recent || '- nog niets'}\n\nReport progress with mcp__${PLUGIN}__${TOOL}. ${run.state === 'paused' ? `Paused: ${run.stopReason ?? ''}. Wait for the person.` : 'Keep going until the budget says stop.'}`
-}
-
 function startPrompt(run: Run) {
   return [
     `Start een onderzoeksrun met de kwartiertje:research skill.`,
@@ -253,16 +248,6 @@ export const register: Register = on => {
     await saveRun($, nextRun)
     void $.prompt.submit({ text: `Ga door met de onderzoeksrun (beurt ${nextRun.turns + 1} van ${nextRun.budget.turns}).\n${summary(nextRun)}` })
     return done
-  })
-
-  on('session.compact', async ($, e, next) => {
-    const run = await read($, runAtom)
-    if (e.agentId !== undefined || !run || run.state === 'finished') return next(e)
-    const block = runBlock(run)
-    const keep = `Keep the active Kwartiertje research run in the summary, word for word:\n${block}`
-    const done = await next({ ...e, instructions: e.instructions ? `${e.instructions}\n\n${keep}` : keep })
-    if (!done.messages || e.trigger === 'precompute') return done
-    return { ...done, messages: [...done.messages, { role: 'user', text: block, toolUses: [] }] } as typeof done
   })
 
   on('tool.call', { tool: NAVIGATE }, async ($, e, next) => {
