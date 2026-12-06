@@ -492,3 +492,8 @@ details.done-tasks > summary { cursor: pointer; color: var(--ink-2); margin-bott
 .chart-wrap .axis-label { font: 12px var(--sans); fill: var(--ink-2); }
 .chart-wrap .axis-label.muted { fill: var(--muted); }
 .chart-tip { position: absolute; pointer-events: none; z-index: 5; max-width: 18rem; padding: .45rem .6rem; font-size: .85rem; line-height: 1.35; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: var(--shadow-lift); }
+
+.class-legend { position: absolute; left: 1rem; bottom: 4.5rem; z-index: 500; width: 15rem; padding: .6rem .75rem; font-size: 13px; line-height: 1.5; background: rgb(255 253 248 / .95); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); }
+.class-legend[hidden] { display: none; }
+.class-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid #24211d; margin-right: .4rem; vertical-align: -1px; }
+.class-legend .small { margin-top: .35rem; line-height: 1.35; }

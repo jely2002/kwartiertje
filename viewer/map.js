@@ -1,4 +1,5 @@
 import * as L from '/vendor/leaflet/leaflet-src.esm.js';
+import { BANDS, classify } from '/viewer/beroepen.js';
 
 const TYPES = {
   birth: { group: 'born', label: 'geboren' },
@@ -14,6 +15,7 @@ const TYPES = {
 const GROUPS = { born: 'Geboren', married: 'Getrouwd', lived: 'Woonde of werkte', died: 'Overleden' };
 const RANK = { A: 0, I: 1, F: 2, S: 3, H: 4 };
 const STATE_KEY = 'map.state';
+const CLASS_WINDOW = 25;
 
 const placeKey = (s) => String(s ?? '').toLowerCase().replace(/,.*$/, '').replace(/\s+/g, ' ').trim();
 
@@ -44,6 +46,27 @@ export function mountMap(root, ctx, focusArea) {
       if (pl) events.push({ place: pl.name, type: e.type, year: yearOf(e.date), date: e.date, grade: e.grade, people: fam.partners.filter((x) => D.people[x]), address: e.address });
     }
   }
+  const jobs = [];
+  let jobsTotal = 0;
+  for (const p of Object.values(D.people)) {
+    for (const f of p.facts) {
+      if (f.type !== 'occupation' || !f.value || f.grade === 'H') continue;
+      const c = classify(f.value, D.config.occupations || {});
+      if (!c?.band) continue;
+      jobsTotal++;
+      const year = yearOf(f.date);
+      if (!year) continue;
+      let pl = f.place && placeOf(f.place);
+      let derived = false;
+      if (!pl) {
+        const near = p.facts
+          .filter((g) => g !== f && g.place && placeOf(g.place) && yearOf(g.date) && Math.abs(yearOf(g.date) - year) <= 10 && g.grade !== 'H')
+          .sort((a, b) => Math.abs(yearOf(a.date) - year) - Math.abs(yearOf(b.date) - year))[0];
+        if (near) { pl = placeOf(near.place); derived = `${TYPES[near.type]?.label || near.type} ${yearOf(near.date)}`; }
+      }
+      if (pl) jobs.push({ place: pl.name, year, person: p.id, value: f.value, band: c.band, hisclass: c.hisclass, grade: f.grade, derived });
+    }
+  }
   const years = events.map((e) => e.year).filter(Boolean);
   const thisYear = new Date().getFullYear();
   const minY = years.length ? Math.min(...years) : thisYear;
@@ -51,7 +74,7 @@ export function mountMap(root, ctx, focusArea) {
   const branches = D.config.branches || {};
 
   const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null');
-  const st = { groups: Object.keys(GROUPS), branch: '', direct: false, until: maxY, route: true, areas: true, voyages: true, ...saved };
+  const st = { groups: Object.keys(GROUPS), branch: '', direct: false, until: maxY, route: true, areas: true, voyages: true, classes: false, ...saved };
   st.until = Math.min(Math.max(st.until, minY), maxY);
   if (focusArea && D.areas?.[focusArea]) st.areas = true;
   const focusVoyage = focusArea && D.voyages?.[focusArea];
@@ -65,6 +88,7 @@ export function mountMap(root, ctx, focusArea) {
         <select class="map-branch"><option value="">Alle takken</option>${Object.entries(branches).map(([k, l]) => `<option value="${esc(k)}" ${st.branch === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <label class="chip"><input type="checkbox" data-opt="direct" ${st.direct ? 'checked' : ''}> Directe lijn</label>
         <label class="chip"><input type="checkbox" data-opt="route" ${st.route ? 'checked' : ''}> Route vaderlijn</label>
+        ${jobs.length ? `<label class="chip"><input type="checkbox" data-opt="classes" ${st.classes ? 'checked' : ''}> Beroepsklasse</label>` : ''}
         ${Object.keys(D.areas || {}).length ? `<label class="chip"><input type="checkbox" data-opt="areas" ${st.areas ? 'checked' : ''}> Percelen</label>` : ''}
         ${Object.keys(D.voyages || {}).length ? `<label class="chip"><input type="checkbox" data-opt="voyages" ${st.voyages ? 'checked' : ''}> Reizen</label>` : ''}
       </div>
@@ -72,6 +96,11 @@ export function mountMap(root, ctx, focusArea) {
         <button class="map-play" title="Afspelen door de tijd">▶</button>
         <input type="range" min="${minY}" max="${maxY}" value="${st.until}" step="1">
         <span class="map-year">t/m ${st.until}</span>
+      </div>
+      <div class="class-legend" hidden>
+        <strong>Beroepsklasse</strong> <span class="muted class-window"></span>
+        ${BANDS.map((b) => `<div><i style="background:${b.color}"></i>${b.name}</div>`).join('')}
+        <div class="muted small">Kleur: gemiddelde groep van wie er werkte; grootte: aantal personen. ${jobs.length} van ${jobsTotal} ingedeelde vermeldingen staan op de kaart; zonder plaats in de akte telt de plaats van een ander feit van die persoon binnen tien jaar.</div>
       </div>
       <aside class="evidence" hidden></aside>
     </div>`;
@@ -87,6 +116,7 @@ export function mountMap(root, ctx, focusArea) {
   const markers = L.layerGroup().addTo(map);
   const routeLayer = L.layerGroup().addTo(map);
   const voyageLayer = L.layerGroup().addTo(map);
+  const legend = root.querySelector('.class-legend');
 
   const inFilter = (e) => {
     if (!st.groups.includes(TYPES[e.type].group)) return false;
@@ -235,8 +265,13 @@ export function mountMap(root, ctx, focusArea) {
     drawVoyages();
     markers.clearLayers();
     routeLayer.clearLayers();
+    legend.hidden = !st.classes;
+    if (st.classes) {
+      drawClasses();
+      yearEl.textContent = `${st.until - CLASS_WINDOW + 1}–${st.until}`;
+    } else yearEl.textContent = `t/m ${st.until}`;
     const byPlace = {};
-    for (const e of events.filter(inFilter)) (byPlace[e.place] = byPlace[e.place] || []).push(e);
+    for (const e of st.classes ? [] : events.filter(inFilter)) (byPlace[e.place] = byPlace[e.place] || []).push(e);
     for (const [name, list] of Object.entries(byPlace)) {
       const pl = D.places[name];
       const direct = list.some((e) => e.people.some((id) => D.people[id]?.line === 'direct'));
@@ -267,6 +302,47 @@ export function mountMap(root, ctx, focusArea) {
     if (selected && byPlace[selected] && !panel.hidden) openPlace(selected, byPlace[selected]);
   }
 
+  function classJobs() {
+    return jobs.filter((j) => j.year > st.until - CLASS_WINDOW && j.year <= st.until)
+      .filter((j) => !st.direct || D.people[j.person]?.line === 'direct')
+      .filter((j) => !st.branch || D.people[j.person]?.branch === st.branch);
+  }
+
+  function drawClasses() {
+    const byPlace = {};
+    for (const j of classJobs()) (byPlace[j.place] = byPlace[j.place] || []).push(j);
+    legend.querySelector('.class-window').textContent = `${st.until - CLASS_WINDOW + 1}–${st.until}`;
+    for (const [name, list] of Object.entries(byPlace)) {
+      const pl = D.places[name];
+      const perPerson = new Map();
+      for (const j of list) if (!perPerson.has(j.person) || j.year < perPerson.get(j.person).year) perPerson.set(j.person, j);
+      const own = [...perPerson.values()];
+      const mean = own.reduce((n, j) => n + j.band.id, 0) / own.length;
+      const band = BANDS[Math.round(mean) - 1];
+      const r = 6 + Math.sqrt(own.length) * 4;
+      const split = BANDS.map((b) => [b, own.filter((j) => j.band === b).length]).filter(([, n]) => n);
+      L.circleMarker([pl.lat, pl.lon], { radius: r, color: '#24211d', weight: name === selected ? 3 : 1.2, fillColor: band.color, fillOpacity: 0.9 })
+        .bindTooltip(`<strong>${esc(name)}</strong> <span class="muted">${own.length} ${own.length === 1 ? 'persoon' : 'personen'}</span><br>${split.map(([b, n]) => `${n} ${b.name.toLowerCase()}`).join(', ')}`, { direction: 'right', offset: [r, 0], className: 'map-label' })
+        .on('click', () => { selected = name; selectedArea = null; selectedVoyage = null; openClassPlace(name, list); draw(); })
+        .addTo(markers);
+    }
+    if (selected && byPlace[selected] && !panel.hidden) openClassPlace(selected, byPlace[selected]);
+  }
+
+  function openClassPlace(name, list) {
+    const items = [...list].sort((a, b) => a.band.id - b.band.id || a.year - b.year);
+    panel.innerHTML = `
+      <header><div><h2>${esc(name)}</h2><div class="ev-years">Beroepen ${st.until - CLASS_WINDOW + 1}–${st.until}</div></div>
+      <button class="close" title="Sluiten (Esc)">×</button></header>
+      <section><ul class="map-events">${items.map((j) => `<li>
+        <span class="me-year">${j.year}</span>
+        <span class="me-who"><a href="#/kaart/${j.person}">${esc(D.people[j.person].name)}</a> <span class="muted">· ${esc(j.value)}</span><div class="muted small">${j.derived ? `plaats afgeleid (${esc(j.derived)}) · ` : ''}<i class="swatch-sq" style="background:${j.band.color}"></i>${j.band.name}, HISCLASS ${j.hisclass}</div></span>
+        <span class="me-grade">${badge(j.grade)}</span></li>`).join('')}</ul>
+      <p class="muted small"><a href="#/beroepen">Alle beroepen →</a></p></section>`;
+    panel.hidden = false;
+    panel.querySelector('.close').addEventListener('click', () => { panel.hidden = true; selected = null; draw(); });
+  }
+
   function openPlace(name, list) {
     const pl = D.places[name];
     const rows = Object.entries(GROUPS).map(([g, label]) => {
@@ -287,17 +363,39 @@ export function mountMap(root, ctx, focusArea) {
     panel.querySelector('.close').addEventListener('click', () => { panel.hidden = true; selected = null; draw(); });
   }
 
+  function busyWindow() {
+    if (classJobs().length) return;
+    let best = st.until;
+    let most = -1;
+    for (let y = minY; y <= maxY; y += 5) {
+      const n = jobs.filter((j) => j.year > y - CLASS_WINDOW && j.year <= y).length;
+      if (n > most) { most = n; best = y; }
+    }
+    st.until = best;
+    root.querySelector('.map-time input').value = best;
+  }
+
+  function fitNL() {
+    const nl = jobs.map((j) => D.places[j.place]).filter((p) => p.lat > 50.7 && p.lat < 53.6 && p.lon > 3.3 && p.lon < 7.3);
+    if (nl.length) map.fitBounds(L.latLngBounds(nl.map((p) => [p.lat, p.lon])), { padding: [80, 80] });
+  }
+
   // ---------- bediening ----------
   root.querySelector('.map-toolbar').addEventListener('change', (e) => {
     const t = e.target;
     if (t.dataset.group) st.groups = [...root.querySelectorAll('[data-group]:checked')].map((x) => x.dataset.group);
     if (t.dataset.opt) st[t.dataset.opt] = t.checked;
+    if (t.dataset.opt === 'classes' && t.checked) {
+      selected = null;
+      busyWindow();
+      fitNL();
+    }
     if (t.classList.contains('map-branch')) st.branch = t.value;
     draw();
   });
   const slider = root.querySelector('.map-time input');
   const yearEl = root.querySelector('.map-year');
-  const setYear = (y) => { st.until = y; slider.value = y; yearEl.textContent = `t/m ${y}`; draw(); };
+  const setYear = (y) => { st.until = y; slider.value = y; draw(); };
   slider.addEventListener('input', () => setYear(Number(slider.value)));
   let timer = null;
   const playBtn = root.querySelector('.map-play');
@@ -317,6 +415,7 @@ export function mountMap(root, ctx, focusArea) {
   document.addEventListener('keydown', onKey);
 
   map.on('zoomend', draw);
+  if (st.classes) busyWindow();
   draw();
   const all = Object.values(D.places).filter((p) => events.some((e) => D.places[e.place] === p));
   const area = focusArea && D.areas?.[focusArea];
@@ -325,5 +424,6 @@ export function mountMap(root, ctx, focusArea) {
     openVoyage(focusVoyage);
   } else if (area) {
     map.fitBounds(L.geoJSON({ type: 'FeatureCollection', features: area.features }).getBounds(), { padding: [60, 60] });
-  } else if (all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lon])), { padding: [60, 60] });
+  } else if (st.classes) fitNL();
+  else if (all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lon])), { padding: [60, 60] });
 }

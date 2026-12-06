@@ -90,7 +90,7 @@ export function mountBeroepen(root, ctx) {
       </div>
       <div class="legend beroepen-legend">${BANDS.map((b) => `<span><i style="background:${b.color}"></i>${b.name} <span class="muted small">${b.sub}</span></span>`).join('')}</div>
       <h2>Klasse door de tijd</h2>
-      <p class="small muted">Elke stip is een vermelding van een beroep. Open stippen hebben geen datum en staan op geboortejaar + 30. Wijs een stip aan voor ouders en kinderen; klik om de persoon te openen.</p>
+      <p class="small muted">Elke stip is een vermelding van een beroep. Open stippen hebben geen datum en staan op geboortejaar + 30. Wijs een stip aan: doorgetrokken lijnen gaan naar ouders en kinderen (hun vermelding die het dichtst bij dat jaar ligt), de stippellijn volgt de loopbaan van de persoon zelf. Klik om de persoon te openen.</p>
       <div class="chart-wrap"><svg class="occ-scatter" viewBox="0 0 1000 400" role="img" aria-label="Beroepen per klasse door de tijd"></svg><div class="chart-tip" hidden></div></div>
       <h2>Verdeling per kwart eeuw</h2>
       <p class="small muted">Aandeel per groep onder de personen met een beroep in die 25 jaar. Vage kolommen tellen minder dan vijf personen.</p>
@@ -207,16 +207,19 @@ export function mountBeroepen(root, ctx) {
     const links = el('g', {}, svg);
     const pos = new Map();
     const tip = tipper(svg);
-    const kin = (id) => {
-      const out = [];
-      for (const { fam } of (IX.parentsOf[id] || []).slice(0, 1)) for (const pid of fam.partners) out.push([pid, id]);
-      for (const fam of IX.partnerIn[id] || []) for (const c of fam.children) out.push([id, c.person]);
-      return out;
-    };
+    const kin = (id) => [
+      ...(IX.parentsOf[id] || []).slice(0, 1).flatMap(({ fam }) => fam.partners),
+      ...(IX.partnerIn[id] || []).flatMap((fam) => fam.children.map((c) => c.person)),
+    ];
     for (const r of dated) {
       const cx = x(r.year); const cy = rowY(r.band) + jitter(r);
       if (!pos.has(r.person.id)) pos.set(r.person.id, []);
-      pos.get(r.person.id).push([cx, cy]);
+      pos.get(r.person.id).push({ cx, cy, year: r.year });
+    }
+    for (const list of pos.values()) list.sort((a, b) => a.year - b.year);
+    const line = (a, b, dashed) => el('line', { x1: a.cx, y1: a.cy, x2: b.cx, y2: b.cy, stroke: '#24211d', 'stroke-width': 2, 'stroke-opacity': 0.7, ...(dashed ? { 'stroke-dasharray': '5 4' } : {}) }, links);
+    for (const r of dated) {
+      const cx = x(r.year); const cy = rowY(r.band) + jitter(r);
       const dot = el('circle', {
         cx, cy, r: 4.5, class: 'occ-dot',
         fill: r.estimated ? '#fffdf8' : r.band.color, stroke: r.estimated ? r.band.color : '#fffdf8', 'stroke-width': r.estimated ? 1.8 : 1.5,
@@ -226,9 +229,14 @@ export function mountBeroepen(root, ctx) {
       hit.addEventListener('mouseenter', (evt) => {
         dot.setAttribute('r', 6.5);
         links.innerHTML = '';
-        for (const [a, b] of kin(r.person.id)) {
-          const pa = pos.get(a)?.[0]; const pb = pos.get(b)?.[0];
-          if (pa && pb) el('line', { x1: pa[0], y1: pa[1], x2: pb[0], y2: pb[1], stroke: '#24211d', 'stroke-width': 2, 'stroke-opacity': 0.7 }, links);
+        const own = pos.get(r.person.id);
+        own.slice(1).forEach((p, i) => line(own[i], p, true));
+        const here = { cx, cy };
+        for (const id of kin(r.person.id)) {
+          const theirs = pos.get(id);
+          if (!theirs) continue;
+          const near = theirs.reduce((best, p) => (Math.abs(p.year - r.year) < Math.abs(best.year - r.year) ? p : best));
+          line(here, near, false);
         }
         tip.show(evt, html);
       });
