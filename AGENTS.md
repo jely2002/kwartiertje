@@ -12,6 +12,7 @@ npx kwartiertje show <id> [<id> ...]  # one person, family (fam-…), source (Bx
 npx kwartiertje add <what> …          # record a finding without editing YAML by hand (see below); `npx kwartiertje add` lists the options
 npx kwartiertje set <id> <field> <value> [--type t | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note
 npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan off a source (moved to archive/removed/)
+npx kwartiertje task done <Rxx> "<result>"   # close a research task; task drop <Rxx> --into <Ryy> folds a duplicate into the fuller one
 npx kwartiertje remove <person|fam-id> --reason "…"   # drop a duplicate after re-pointing everything that names it (moved to archive/removed/)
 npx kwartiertje scans [want|next|done|person|fail]   # queue of scans that need the browser
 npx kwartiertje compare <side> <side>   # two ancestries side by side: same people, deeds, places and times

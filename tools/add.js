@@ -28,6 +28,8 @@ Ook:
   kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]
           persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, date, place,
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
+  kwartiertje task done <Rxx> "<wat eruit kwam>"   taak afronden
+  kwartiertje task drop <Rxx> (--into <Ryy> | --reason "…")   dubbele taak laten opgaan in een andere, of schrappen
   kwartiertje remove <persoon|fam-id> --reason "…"   dubbele persoon of gezin weghalen (naar archive/removed/);
           weigert zolang een ander bestand het id nog noemt
   kwartiertje remove-file <Bxx> <bestand> --reason "…"   scan bij een bron weghalen (naar archive/removed/)
@@ -379,6 +381,54 @@ const COMMANDS = {
     write(target, next);
     verify();
     console.log(`${at.join('.')} in ${doc.id}: ${Array.isArray(v) ? v.join(', ') : v}`);
+  },
+
+  'task-edit'() {
+    const [action, rid, result] = rest;
+    const usage = 'Gebruik: kwartiertje task done <Rxx> "<wat eruit kwam>"\n       kwartiertje task drop <Rxx> --into <Ryy>   dubbele taak opgaan in een andere (personen en bronnen gaan mee)\n       kwartiertje task drop <Rxx> --reason "…"   taak schrappen';
+    if (!['done', 'drop'].includes(action) || !rid) fail(usage);
+    const file = path.join(DATA, 'research', 'todo.yaml');
+    const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const lines = raw.split('\n');
+    const block = (id) => {
+      const start = lines.findIndex((l) => l === `- id: ${id}`);
+      if (start < 0) return null;
+      let end = lines.findIndex((l, i) => i > start && /^- /.test(l));
+      if (end < 0) end = lines.length;
+      while (end > start + 1 && lines[end - 1].trim() === '') end--;
+      return { start, end, item: yaml.load(lines.slice(start, end).join('\n'), { schema: yaml.CORE_SCHEMA })[0] };
+    };
+    const task = block(rid.toUpperCase());
+    if (!task) fail(`Taak ${rid} staat niet in ${rel(file)}.`);
+    const id = task.item.id;
+    if (action === 'done') {
+      if (!result) fail(`Zeg wat eruit kwam: kwartiertje task done ${id} "<resultaat>"`);
+      if (task.item.status === 'done') fail(`${id} is al afgerond.`);
+      lines.splice(task.start, task.end - task.start, emitItem({ ...task.item, status: 'done', result }, 0));
+      write(file, lines.join('\n'));
+      verify();
+      console.log(`${id} afgerond.`);
+      return;
+    }
+    if (!opts.into && !opts.reason) fail(usage);
+    let reason = opts.reason;
+    if (opts.into) {
+      const keep = block(opts.into.toUpperCase());
+      if (!keep) fail(`Taak ${opts.into} staat niet in ${rel(file)}.`);
+      if (keep.item.id === id) fail('Een taak kan niet in zichzelf opgaan.');
+      const merge = (k) => [...new Set([...(keep.item[k] || []), ...(task.item[k] || [])])];
+      const kept = { ...keep.item, priority: Math.min(keep.item.priority ?? 9, task.item.priority ?? 9), people: merge('people'), sources: merge('sources') };
+      lines.splice(keep.start, keep.end - keep.start, emitItem(kept, 0));
+      reason ||= `dubbel van ${keep.item.id}`;
+    }
+    const again = block(id);
+    lines.splice(again.start, again.end - again.start);
+    write(file, lines.join('\n').replace(/\n{3,}/g, '\n\n'));
+    verify();
+    const log = path.join(PROJECT, 'archive', 'removed', 'tasks.yaml');
+    fs.mkdirSync(path.dirname(log), { recursive: true });
+    fs.appendFileSync(log, `${emitItem({ ...task.item, removed: stamp(), reason }, 0)}\n`);
+    console.log(`${id} geschrapt (${reason}); de oude tekst staat in archive/removed/tasks.yaml.`);
   },
 
   remove() {

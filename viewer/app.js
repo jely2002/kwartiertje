@@ -593,7 +593,7 @@ function researchTable(list) {
   if (!list.length) return '<p class="muted">Geen.</p>';
   const LONG = 420;
   const text = (r) => {
-    const link = r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">link</a>` : '';
+    const link = `${r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">link</a>` : ''}${r.result ? `<div class="note"><strong>Resultaat:</strong> ${inline(r.result)}</div>` : ''}`;
     if (r.text.length <= LONG) return `${inline(r.text)}${link}`;
     const cut = r.text.slice(0, LONG).replace(/\s+\S*$/, '');
     return `<details class="longtask"><summary>${inline(cut)} … <span class="more">meer</span></summary>${md(r.text)}</details>${link}`;
