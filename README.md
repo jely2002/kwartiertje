@@ -35,7 +35,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
 | `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link |
 | `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
-| `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Samen |
+| `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Plaatsen → Samen |
 | `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |
 | `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; every request from every process in the folder is spaced per host |
 | `kwartiertje enhance <file>` | Readable crop of a scan: contrast, colour channel, strips; reports the pixel box for `ask --px` |
@@ -45,7 +45,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
 | `kwartiertje geocode` | Look up coordinates for new places (OpenStreetMap Nominatim) |
 | `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv` |
-| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes |
+| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems) |
 
 ## Claude Code plugin
 
@@ -77,4 +77,4 @@ Every fact, couple and parent-child link has its own grade and sources. Conflict
 
 ## Review queue
 
-Readings of old handwriting are provisional. When a reading matters, the agent runs `kwartiertje ask` with the scan and the region in question. In the viewer, under **Controle**, the person sees the crop, the agent's reading and the question, and answers with a click, a correction or a sharper crop (drag, paste or pick a file). Only names listed in `reviewers` in `data/config.yaml` can answer. A confirmed answer marks the source as checked by a person.
+Readings of old handwriting are provisional. When a reading matters, the agent runs `kwartiertje ask` with the scan and the region in question. In the viewer, under **Werk → Controle**, the person sees the crop, the agent's reading and the question, and answers with a click, a correction or a sharper crop (drag, paste or pick a file). Only names listed in `reviewers` in `data/config.yaml` can answer. A confirmed answer marks the source as checked by a person.

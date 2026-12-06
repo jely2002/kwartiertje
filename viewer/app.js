@@ -3,6 +3,7 @@ import { mountFocus } from '/viewer/focus.js';
 import { mountLink } from '/viewer/link.js';
 import { mountMap } from '/viewer/map.js';
 import { mountSamen } from '/viewer/samen.js';
+import { mountBeroepen } from '/viewer/beroepen.js';
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
 import { mountReview, openReviews, checkedMark } from '/viewer/review.js';
 
@@ -108,9 +109,13 @@ async function loadData() {
   const errors = D.problems.filter((p) => p.level === 'error').length;
   const warnings = D.problems.filter((p) => p.level === 'warning').length;
   const nOpen = openReviews(D).length;
-  document.getElementById('review-count').textContent = nOpen ? String(nOpen) : '';
-  document.getElementById('problem-count').textContent = errors || warnings ? `(${errors ? `${errors} fout` : ''}${errors && warnings ? ', ' : ''}${warnings ? `${warnings} waarsch.` : ''})` : '';
+  counts = {
+    reviews: nOpen ? String(nOpen) : '',
+    problems: errors || warnings ? `(${errors ? `${errors} fout` : ''}${errors && warnings ? ', ' : ''}${warnings ? `${warnings} waarsch.` : ''})` : '',
+  };
+  document.getElementById('work-count').textContent = nOpen + errors ? String(nOpen + errors) : '';
 }
+let counts = { reviews: '', problems: '' };
 
 // ---------- pagina's ----------
 function directLine() {
@@ -205,6 +210,7 @@ function pageOverview() {
       <div class="card"><div class="big">${nScans}</div>gekoppelde bestanden</div>
       <div class="card"><div class="big">${open.length}</div><a href="#/onderzoek">open onderzoekstaken</a></div>
       ${openReviews(D).length ? `<div class="card"><div class="big">${openReviews(D).length}</div><a href="#/controle">vragen om te controleren</a></div>` : ''}
+      <div class="card"><div class="big">${Object.values(D.people).filter((p) => p.facts.some((f) => f.type === 'occupation')).length}</div><a href="#/beroepen">personen met een beroep</a></div>
       <div class="card"><div class="big">${D.unsorted.length}</div><a href="#/problemen">bestanden niet gekoppeld</a></div>
       ${errors ? `<div class="card"><div class="big">${errors}</div><a href="#/problemen">fouten in data</a></div>` : ''}
     </div>
@@ -598,11 +604,33 @@ function pageProblems() {
 }
 
 // ---------- router ----------
+const GROUPS = {
+  overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen']],
+  personen: [['personen', 'Lijst'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['verband', 'Verband']],
+  plaatsen: [['plaatsen', 'Kaart'], ['samen', 'Samen']],
+  bronnen: [],
+  werk: [['onderzoek', 'Onderzoek'], ['controle', 'Controle', 'reviews'], ['problemen', 'Problemen', 'problems']],
+};
+const SUB_OF = { persoon: 'personen', nakomelingen: 'stamboom', bron: 'bronnen', notitie: 'onderzoek' };
+const GROUP_OF = { bronnen: 'bronnen' };
+for (const [g, pages] of Object.entries(GROUPS)) for (const [p] of pages) GROUP_OF[p] = g;
+for (const [p, sub] of Object.entries(SUB_OF)) GROUP_OF[p] = GROUP_OF[sub];
+const subnavEl = document.getElementById('subnav');
+function renderSubnav(group, current) {
+  const pages = GROUPS[group] || [];
+  subnavEl.hidden = pages.length < 2;
+  document.body.classList.toggle('has-sub', pages.length >= 2);
+  subnavEl.innerHTML = pages.map(([p, label, count]) => {
+    const c = count === 'reviews' ? `<span class="count">${counts.reviews}</span>` : count === 'problems' ? `<span class="muted-count">${counts.problems}</span>` : '';
+    return `<a href="#/${p}" class="${p === current ? 'active' : ''}">${label}${c}</a>`;
+  }).join('');
+}
 let focusView = null;
 function route() {
   const [, page = '', arg = '', arg2 = ''] = decodeURIComponent(location.hash).split('/');
-  const nav = { '': 'overzicht', kaart: 'kaart', verband: 'verband', plaatsen: 'plaatsen', persoon: 'personen', personen: 'personen', stamboom: 'stamboom', nakomelingen: 'stamboom', bronnen: 'bronnen', bron: 'bronnen', onderzoek: 'onderzoek', notitie: 'onderzoek', problemen: 'problemen', controle: 'controle', samen: 'samen' }[page];
-  document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
+  const group = GROUP_OF[page];
+  document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === group));
+  renderSubnav(group, SUB_OF[page] ?? page);
   app.classList.toggle('wide', page === 'stamboom' || page === 'verband' || page === 'samen');
   const full = page === 'kaart' || page === 'plaatsen';
   app.classList.toggle('full', full);
@@ -625,6 +653,11 @@ function route() {
     mountReview(app, { ...ctx, pLink }, arg);
     const h = app.querySelector('h1')?.textContent;
     document.title = `${arg ? `${arg} · ` : ''}${h && !arg ? h : 'Controle'} · ${site()}`;
+    return;
+  }
+  if (page === 'beroepen') {
+    document.title = `Beroepen · ${site()}`;
+    mountBeroepen(app, { ...ctx, pLink });
     return;
   }
   if (page === 'samen') {

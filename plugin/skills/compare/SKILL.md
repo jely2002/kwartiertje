@@ -27,4 +27,4 @@ With one side it is compared with this folder's root. Options: `--km` (default 1
 3. For every lead worth following, add a research task in this folder: `npx kwartiertje add task --text "<what to check, where, which years>" --people <ids on this side> --priority 2`. Name the other side's people and sources in the text only as needed to find them again.
 4. Report: the three to five best leads with their evidence (source ids, places, years), what would confirm or rule each out, the per-half-century picture in two or three sentences, and the tasks you added.
 
-The viewer shows the same comparison on a map with a time slider: `npx kwartiertje start --with <other folder>`, then Samen.
+The viewer shows the same comparison on a map with a time slider: `npx kwartiertje start --with <other folder>`, then Plaatsen → Samen.

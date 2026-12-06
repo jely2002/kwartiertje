@@ -35,6 +35,20 @@ input[type=search], select {
 input[type=search]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 
 /* ---------- kop ---------- */
+:root { --top: 3.4rem; }
+body.has-sub { --top: 5.6rem; }
+.subnav {
+  position: sticky; top: 3.4rem; z-index: 19;
+  display: flex; gap: .2rem; height: 2.2rem; padding: 0 1.5rem;
+  background: rgb(255 253 248 / .92); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line); font-size: .9rem;
+}
+.subnav a { display: flex; align-items: center; padding: 0 .65rem; color: var(--ink-2); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.subnav a.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.subnav a:hover { text-decoration: none; color: var(--ink); }
+.subnav .count { display: inline-block; min-width: 1.1rem; margin-left: .3rem; padding: 0 .3rem; font-size: .7rem; line-height: 1.1rem; text-align: center; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; }
+.subnav .count:empty { display: none; }
+.subnav .muted-count { font-size: .75rem; color: var(--muted); margin-left: .25rem; }
 .top {
   position: sticky; top: 0; z-index: 20;
   display: flex; align-items: center; gap: 2rem;
@@ -52,7 +66,6 @@ input[type=search]:focus, select:focus { outline: 2px solid var(--accent); outli
 }
 .top nav a.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
 .top nav a:hover { text-decoration: none; color: var(--ink); }
-#problem-count { font-size: .75rem; color: var(--muted); margin-left: .25rem; }
 #search { margin-left: auto; flex: 0 1 18rem; min-width: 9rem; }
 @media (max-width: 1350px) { .top { gap: 1rem; } .top nav a { padding: 0 .45rem; } }
 @media (max-width: 1200px) { .brand { display: none; } .top nav a { padding: 0 .35rem; } #search { min-width: 6rem; } }
@@ -163,7 +176,7 @@ ul.desc li { margin: .3rem 0; }
 
 /* ---------- kaart ---------- */
 .board {
-  position: relative; height: calc(100vh - 3.4rem); overflow: hidden; outline: none;
+  position: relative; height: calc(100vh - var(--top)); overflow: hidden; outline: none;
   user-select: none;
   background-color: var(--bg);
   background-image: radial-gradient(rgb(87 81 74 / .16) 1px, transparent 1px);
@@ -331,7 +344,7 @@ ul.desc li { margin: .3rem 0; }
 .lsteps .note { font-size: .84rem; color: var(--ink-2); margin-top: .2rem; }
 
 /* ---------- plaatsen ---------- */
-.mapview { position: relative; height: calc(100vh - 3.4rem); }
+.mapview { position: relative; height: calc(100vh - var(--top)); }
 .mapview .map { position: absolute; inset: 0; background: var(--bg); }
 .map-toolbar { flex-wrap: wrap; max-width: calc(100% - 6rem); left: 4rem; }
 .mapview:has(.evidence:not([hidden])) .map-toolbar { max-width: calc(100% - 440px - 6rem); }
@@ -459,7 +472,7 @@ details.done-tasks > summary { cursor: pointer; color: var(--ink-2); margin-bott
 .swatch.a { background: #1d2f4a; border-color: #1d2f4a; }
 .swatch.b { background: #f3c25b; border-color: #5c4300; }
 .samen-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.2rem; align-items: start; }
-.samen-mapcol { position: sticky; top: 4rem; }
+.samen-mapcol { position: sticky; top: calc(var(--top) + .6rem); }
 .samen-map { height: 68vh; border: 1px solid var(--line, #ddd5c6); border-radius: 6px; }
 .samen-time { display: flex; gap: .8rem; align-items: center; margin-top: .5rem; }
 .samen-time input[type=range] { flex: 1; }
@@ -470,3 +483,12 @@ details.done-tasks > summary { cursor: pointer; color: var(--ink-2); margin-bott
 .lead-mogelijk { font-weight: 600; color: var(--ink-2); }
 .lead-zwak { color: var(--muted); }
 @media (max-width: 900px) { .samen-grid { grid-template-columns: 1fr; } .samen-mapcol { position: static; } .samen-map { height: 50vh; } }
+
+/* ---------- beroepen ---------- */
+.beroepen-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin-top: 1rem; }
+.beroepen-legend i, .swatch-sq { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .35rem; vertical-align: -1px; }
+.chart-wrap { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .6rem; }
+.chart-wrap svg { display: block; width: 100%; height: auto; }
+.chart-wrap .axis-label { font: 12px var(--sans); fill: var(--ink-2); }
+.chart-wrap .axis-label.muted { fill: var(--muted); }
+.chart-tip { position: absolute; pointer-events: none; z-index: 5; max-width: 18rem; padding: .45rem .6rem; font-size: .85rem; line-height: 1.35; background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; box-shadow: var(--shadow-lift); }
