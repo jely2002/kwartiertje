@@ -1,0 +1,6 @@
+{
+  "name": "kwartiertje",
+  "version": "0.1.0",
+  "description": "Genealogy research with Kwartiertje: research sessions with a budget, parallel line researchers, scan reading that keeps images out of context, book paging, and guards for data writes and archive rate limits.",
+  "author": { "name": "Jelle Glebbeek" }
+}

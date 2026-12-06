@@ -43,6 +43,21 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv` |
 | `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes |
 
+## Claude Code plugin
+
+`plugin/` holds a Claude Code plugin for research with an agent; this repository is also its marketplace.
+
+```
+/plugin marketplace add jely2002/kwartiertje
+/plugin install kwartiertje@kwartiertje
+```
+
+From a local checkout: `claude plugin marketplace add ../kwartiertje --scope local`, then `claude plugin install kwartiertje@kwartiertje --scope local`, in the family folder.
+
+- **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents), `read-scan`, `page-book`, `process-reviews`.
+- **Agents:** `line-researcher` (one branch each, in parallel, archive APIs only, writes with `kwartiertje add`) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
+- **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down are refused.
+
 ## Evidence grades
 
 | Grade | Meaning |

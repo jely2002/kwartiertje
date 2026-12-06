@@ -1,0 +1,22 @@
+---
+name: read-scan
+description: Read a handwritten or printed archive scan (civil registry, church book, notarial deed, register page) in a Kwartiertje family folder and record the reading. Use when a scan needs transcribing, a name or date on a scan is unclear, or a source still says "lezing voorlopig". Enhances the image, reads it in strips, and parks unsure words for a human with ask before facts are built on them.
+---
+
+# Reading a scan
+
+Readings are provisional until a person confirms them. Earlier mistakes came from reading a downscaled whole page ("Jens" that was "Jacob", "Tiernes" that was "Ternes"). So:
+
+1. **Prefer the kwartiertje:scan-reader agent** for anything longer than a few lines or more than one page. Give it the file(s), what to look for (names, dates, the people involved) and the source id. It returns text, not images, which keeps your context small.
+
+2. **Work on the full-resolution file**, never on a screenshot of a viewer when the original can be had (`fetch`, or the viewer's download button and `capture`).
+
+3. **Enhance before reading.** `npx kwartiertje enhance <file> --px x,y,w,h` (grey, contrast stretched, local contrast, sharpened). Faded brown ink: try `--channel b`; red or stained paper: `--channel r`; very pale: `--invert`. For a full page use `--tiles 4` (or more) and read strip by strip. Each output reports the pixel box it shows in the original.
+
+4. **Transcribe literally**, in the original language and spelling, line by line. Mark doubt where it is: `"Hilletia(?)"`, `"R...rup"`, `[onleesbaar]`. Do not normalise names in the transcription; normalise only in the person's `name`/`aka`.
+
+5. **Record it.** Put the transcription in the source `notes` starting with "Lezing voorlopig", and the summary in `summary`. If the source does not exist yet, create it with `npx kwartiertje add source … --stdin` (long notes via stdin).
+
+6. **Ask before building on doubt.** When a word that matters (a name, a date, a relationship) is uncertain, park it: `npx kwartiertje ask <Bxx> "<question>" --kind reading --file <file> --px <box from enhance> --reading "<your reading>"`. Use `--kind crop` when only a sharper scan from the archive viewer would settle it. Facts that depend on an open question get grade H or stay out until it is answered. Say in one line that you parked it; do not ask in chat.
+
+7. **Save a crop the person should see** with `--save <Bxx>` on enhance; it is stored with the source as a crop of the original.

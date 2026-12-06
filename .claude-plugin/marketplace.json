@@ -1,0 +1,12 @@
+{
+  "name": "kwartiertje",
+  "owner": { "name": "Jelle Glebbeek" },
+  "description": "Kwartiertje: graded genealogy research with Claude Code.",
+  "plugins": [
+    {
+      "name": "kwartiertje",
+      "source": "./plugin",
+      "description": "Claude Code plugin for genealogy research with Kwartiertje."
+    }
+  ]
+}

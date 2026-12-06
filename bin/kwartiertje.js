@@ -22,6 +22,7 @@ const COMMANDS = {
   hosts: 'tools/hosts.js',
   enhance: 'tools/enhance.js',
   book: 'tools/book.js',
+  status: 'tools/status.js',
 };
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -30,7 +31,8 @@ if (!COMMANDS[cmd]) {
 
   init        nieuwe stamboommap opzetten in de huidige map
   start       viewer op http://localhost:4747
-  check       alles controleren (--all toont ook meldingen)
+  check       alles controleren (--all toont ook meldingen; --only <bestand>… alleen die bestanden)
+  status      kort overzicht: fouten, controlevragen, taken, afkoelende hosts
   find        personen, bronnen en taken zoeken
   show        persoon, gezin, bron (Bxx) of vraag (Vxx) tonen
   next-id     volgende vrije nummers
