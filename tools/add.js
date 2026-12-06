@@ -16,7 +16,8 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
           Maakt de volgende Bxx aan, verplaatst de bestanden naar scans/Bxx/ en legt hun herkomst vast.
   file    <Bxx> [--file <pad>]... [--download [n]] --origin <url> [--method]   bestanden bij een bestaande bron
   person  <id> --name --sex M|F --branch <tak> [--line direct|hypothesis] [--aka "a, b"] [--living true|false]
-  fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--date --place --note]
+  fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--value --date --place --note]
+          --value: wat het feit zegt (bij occupation het beroep zoals in de bron, verplicht)
   family  --partners a[,b] --grade --sources B1 [--id fam-…] [--note]
   child   <fam-id> <persoon> --grade --sources B1 [--note]
   cite    <persoon|fam-id> (--type <type> [--date d] | --union | --child <persoon>) --sources B1   bron toevoegen aan een bestaand feit
@@ -26,7 +27,7 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
 Ook:
   kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]
           persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, date, place,
-          archive, reference, url; feit of gezin (met --type/--union/--child): grade, date, place, note
+          archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
   kwartiertje remove-file <Bxx> <bestand> --reason "…"   scan bij een bron weghalen (naar archive/removed/)
 
   --stdin       lees de velden als YAML of JSON van stdin (handig voor lange summary/notes); opties gaan voor
@@ -238,7 +239,8 @@ const COMMANDS = {
     const doc = isFam ? family(id) : person(id);
     const types = isFam ? FAMILY_EVENTS : FACT_TYPES;
     if (!types.includes(opts.type)) fail(`--type moet een van ${types.join(', ')} zijn.`);
-    const item = { type: opts.type, date: opts.date, place: opts.place, ...graded(), note: opts.note };
+    if (opts.type === 'occupation' && !opts.value) fail('Een beroep hoort in --value, zoals het in de bron staat (--value "arbeider"); --note is voor de omstandigheden.');
+    const item = { type: opts.type, value: opts.value, date: opts.date, place: opts.place, ...graded(), note: opts.note };
     const target = dataFile(doc);
     write(target, appendToList(fs.readFileSync(target, 'utf8'), isFam ? 'events' : 'facts', item, { before: isFam ? ['children', 'notes'] : ['notes'] }));
     verify();
@@ -331,7 +333,7 @@ const COMMANDS = {
     if (!id || !field || !valueParts.length) fail(`Gebruik: kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]\n\n${USAGE}`);
     const PERSON = ['name', 'aka', 'branch', 'line', 'living', 'sex'];
     const SOURCE = ['read', 'status', 'title', 'kind', 'date', 'place', 'archive', 'reference', 'url'];
-    const ITEM = ['grade', 'date', 'place', 'note'];
+    const ITEM = ['value', 'grade', 'date', 'place', 'note'];
     let doc;
     let at;
     let v = value;

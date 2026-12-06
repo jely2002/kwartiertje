@@ -17,14 +17,14 @@ const RULES = [
   [/zonder beroep|geen beroep|^z\.?b\.?$/, null],
   [/software|ingenieur|engineer|arts\b|dokter|notaris|advocaat|predikant|dominee|pastoor|priester/, 2],
   [/havenmeester|opzichter van|directeur|gezagvoerder|kapitein/, 3],
-  [/leraar|docent|onderwijzer|schoolmeester|deurwaarder|commissionair|winkelier|koopman|wehmutter|vroedvrouw|verloskundige/, 4],
+  [/leraar|docent|onderwijzer|schoolmeester|deurwaarder|commissionair|winkelier|koopman|herbergier|kastelein|tapper|wehmutter|vroedvrouw|verloskundige/, 4],
   [/beambte|klerk|kantoor|boekhouder|schrijver|gerechtsdienaar|politie|veldwachter/, 5],
   [/meester\b|magazijnmeester|wachtmeester|kwartiermeester|bootsman|ploegbaas|voorman|baas\b/, 6],
   [/knecht|knegt|meid|dienstbode|dienstbaar|huishoudster|bediende|untermüller|bosschieter/, 9],
   [/landarbeider|dagloner|daglooner|daglønner|polderwerker|vervener|arbeid|werkman|werkster|handlanger|wegwerker|gaswerker|bootwerker|sloepman|poetser/, 11],
-  [/landbouw|bouwman|boer|veehouder|landbol|warmoezier|tuinier|bloemist|visser|visscher|kweker/, 8],
-  [/schoenmaker|metselaar|timmerman|drukker|bakker|glazenmaker|smid|werktuig|draaier|kleermaker|kleermaak|naaister|verver|zeilmaker|molenaar|reparateur|schipper|schilder|kuiper|wever|slager|chauffeur/, 7],
-  [/matroos|zeeman|soldaat|stoker|remmer|wisselwachter|brugop|koetsier|voerman|tuinman|bewerker|bezorger|kramer|uitdrager|verkoper|verkoopster|melkboer/, 9],
+  [/landbouw|bouwman|boer|veehouder|landbol|warmoez|tuinier|bloemist|visser|visscher|kweker/, 8],
+  [/schoenmaker|metselaar|timmerman|drukker|bakker|vleeschhouwer|sigarenmaker|jachtopziener|boswachter|glazenmaker|smid|werktuig|draaier|kleermaker|kleermaak|naaister|verver|zeilmaker|molenaar|reparateur|schipper|schilder|kuiper|wever|slager|chauffeur/, 7],
+  [/matroos|zeeman|soldaat|stoker|remmer|wisselwachter|brugop|koetsier|voerman|vrachtrijder|tuinman|bewerker|bezorger|kramer|slijter|uitdrager|verkoper|verkoopster|melkboer/, 9],
 ];
 
 export function classify(value, overrides = {}) {
