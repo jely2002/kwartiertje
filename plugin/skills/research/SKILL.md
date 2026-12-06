@@ -14,6 +14,8 @@ Before the first search, state in one or two lines:
 - **Goal**: which people or open ends (for example "parents of the 8 open ends in generation 7 of the de Vries branch").
 - **Budget**: when to stop. Default when the person gave none: stop after **3 dead ends in a row**, after **40 new sources**, or when the goal is met, whichever comes first. A dead end is an open end for which every reasonable search (spelling variants, neighbouring places, ±10 years, the partner's name) came up empty.
 
+If the session has the tool `mcp__kwartiertje-run__run_progress` (a run started with `/onderzoek`), report every finding (`found`), dead end (`dead_end`), move to a new book, archive or page (`progress`, with `where`), anything only the person can do (`needs_person`) and the end (`done`) with it: the run keeps the score, continues after each turn by itself and stops when the budget is used up.
+
 Then work until the budget says stop. **Do not stop after each finding to ask "shall I continue?"**. Report progress in a short line at natural points and keep going. Stop early only for something only the person can do: a captcha or login, a paid download that needs a yes, a choice between two equally strong hypotheses that changes what to research next, or a host cooling down with nothing else left to do.
 
 ## 2. Plan the open ends

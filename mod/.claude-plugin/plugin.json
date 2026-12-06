@@ -1,0 +1,9 @@
+{
+  "name": "kwartiertje-run",
+  "version": "0.1.0",
+  "description": "Kwartiertje research runs that continue on their own within a budget, a status pane, and a cooldown guard for browser navigation",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Jelle Glebbeek"
+  }
+}

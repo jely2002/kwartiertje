@@ -56,6 +56,7 @@ From a local checkout: `claude plugin marketplace add ../kwartiertje --scope loc
 
 - **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents), `read-scan`, `page-book`, `process-reviews`.
 - **Agents:** `line-researcher` (one branch each, in parallel, archive APIs only, writes with `kwartiertje add`) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
+- **Mod** (`mod/`, installed separately as `kwartiertje-run@kwartiertje`): `/onderzoek <goal> [--dead-ends 3 --sources 40 --turns 25]` starts a research run that continues after every turn until the budget is used up, pauses when it is interrupted, stalls or needs you, and keeps its state through a compaction; `/kwartiertje` opens a pane with the run, review questions, tasks and cooling archives. Browser navigation to a cooling host is refused. Test with `claude plugin test mod`.
 - **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down are refused.
 
 ## Evidence grades
