@@ -337,6 +337,11 @@ export const register: Register = on => {
               {status.reviews.open.length} open
             </Text>
             <Text>taken: {status.tasks.open} open ({status.tasks.priority1} prio 1)</Text>
+            {status.scans && (status.scans.waiting > 0 || status.scans.person > 0) && (
+              <Text>
+                scans: {status.scans.waiting} te halen{status.scans.person ? `, ${status.scans.person} wachten op jou` : ''}
+              </Text>
+            )}
             {status.cooling.length === 0 && <Text dimColor>geen archief koelt af</Text>}
             {status.cooling.map((c) => (
               <Text>

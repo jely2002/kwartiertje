@@ -35,6 +35,8 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
 | `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link |
 | `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
+| `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Samen |
+| `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |
 | `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; every request from every process in the folder is spaced per host |
 | `kwartiertje enhance <file>` | Readable crop of a scan: contrast, colour channel, strips; reports the pixel box for `ask --px` |
 | `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
@@ -56,7 +58,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 
 From a local checkout: `claude plugin marketplace add ../kwartiertje --scope local`, then `claude plugin install kwartiertje@kwartiertje --scope local`, in the family folder.
 
-- **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents), `read-scan`, `page-book`, `process-reviews`.
+- **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents), `read-scan`, `page-book`, `process-reviews`, `compare` (overlap between two ancestries, turned into research tasks).
 - **Agents:** `line-researcher` (one branch each, in parallel, archive indexes only, writes with `kwartiertje add`), `scan-fetcher` (gets scans from archives that block scripts, in a browser tab of its own) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
 - **Mod** (`mod/`, installed separately as `kwartiertje-run@kwartiertje`): `/onderzoek <goal> [--dead-ends 3 --sources 40 --turns 25]` starts a research run that continues after every turn until the budget is used up, pauses when it is interrupted, stalls or needs you, and keeps its state through a compaction; `/kwartiertje` opens a pane with the run, review questions, tasks and cooling archives. Browser navigation to a cooling host is refused. Test with `claude plugin test mod`.
 - **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down or only works in the browser are refused.

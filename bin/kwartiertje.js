@@ -21,6 +21,8 @@ const COMMANDS = {
   capture: 'tools/add.js',
   search: 'tools/search.js',
   fetch: 'tools/fetch.js',
+  scans: 'tools/scans.js',
+  compare: 'tools/compare.js',
   hosts: 'tools/hosts.js',
   enhance: 'tools/enhance.js',
   book: 'tools/book.js',
@@ -48,6 +50,8 @@ if (!COMMANDS[cmd]) {
   capture     bestanden bij een bron zetten (= add file)
   search      zoeken in de index van Open Archieven (--show voor één akte)
   fetch       scan van een url ophalen en bij een bron zetten
+  scans       wachtrij van scans die via de browser moeten
+  compare     twee kwartierstaten naast elkaar: zelfde personen, aktes, plaatsen en tijden
   hosts       welke archiefservers afkoelen na te veel verzoeken
   enhance     leesbare uitsnede van een scan (contrast, kanaal, stroken)
   book        boeken zonder index: opname bij datum, en wat er al doorgelezen is
@@ -57,7 +61,7 @@ Elk commando heeft --help. De stamboommap is de dichtstbijzijnde map met data/co
   process.exit(cmd ? 2 : 0);
 }
 const HELP = {
-  start: 'Gebruik: kwartiertje start          viewer op http://localhost:4747 (PORT=… voor een andere poort)',
+  start: 'Gebruik: kwartiertje start [--with <andere stamboommap>]…   viewer op http://localhost:4747 (PORT=… voor een andere poort); --with maakt die map vergelijkbaar in Samen (alleen lezen)',
   check: `Gebruik: kwartiertje check [--all] [--only <pad>[,<pad>]…]
   --all    ook de meldingen (info) tonen
   --only   alleen problemen in deze bestanden (data/people/x.yaml, ook met komma's); exit 1 bij fouten`,
@@ -72,6 +76,8 @@ const HELP = {
   provenance: 'Gebruik: kwartiertje provenance [--verify]   herkomstregels in data/scans.tsv aanvullen; --verify controleert de checksums',
   init: null,
   hosts: null,
+  scans: null,
+  compare: null,
   book: null,
 };
 if (rest.includes('--help') || rest.includes('-h')) {

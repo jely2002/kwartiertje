@@ -37,6 +37,7 @@ export type Status = {
   tasks: { open: number; priority1: number }
   cooling: { host: string; until: string; reason: string }[]
   books: { id: string; title: string; ranges: number }[]
+  scans?: { waiting: number; person: number }
 }
 
 declare module 'claude-code' {

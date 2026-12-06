@@ -6,6 +6,7 @@ import { ENGINE } from '../lib/paths.js';
 import { normalizeName } from '../lib/describe.js';
 import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, addMapEntry, removeScalar, nextFreeId, withLock } from '../lib/edit.js';
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
+import { settleForSource } from '../lib/queue.js';
 import { importFiles, recentDownloads, METHODS, stamp } from '../lib/scans.js';
 
 const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
@@ -193,7 +194,7 @@ const COMMANDS = {
     console.log(`id: ${id}`);
   },
 
-  file() {
+  async file() {
     const src = D.sources[(rest[0] || '').toUpperCase()];
     if (!src) fail('Gebruik: kwartiertje add file <Bxx> --file <pad> | --download [n] --origin <url>');
     const specs = fileSpecs();
@@ -205,6 +206,8 @@ const COMMANDS = {
     if (fresh.length) write(target, appendScalars(text, 'files', fresh, { before: ['status', 'summary', 'notes'] }));
     verify();
     for (const a of added) console.log(`${a.existing ? 'al bekend' : 'toegevoegd'}  scans/${a.file}`);
+    const settled = await settleForSource(src.id, added.map((a) => a.file));
+    if (settled.length) console.log(`Wachtrij: ${settled.join(', ')} klaar.`);
   },
 
   person() {

@@ -6,8 +6,40 @@ import { DATA, SCANS, load } from './lib/load.js';
 import { ENGINE, REFERENCE, vendor } from './lib/paths.js';
 import { readReview, writeReview, today, VERDICTS } from './lib/reviews.js';
 import { appendManifestRow } from './lib/manifest.js';
+import { loadSide, compare } from './lib/compare.js';
 
 const PORT = Number(process.env.PORT || 4747);
+
+// Other family folders the Samen view may compare with; only these, read-only.
+const WITH = [];
+for (let i = 2; i < process.argv.length; i++) {
+  if (process.argv[i] !== '--with') continue;
+  const dir = path.resolve(process.argv[++i] || '');
+  if (!fs.existsSync(path.join(dir, 'data', 'config.yaml'))) {
+    console.error(`--with ${dir}: geen stamboommap (data/config.yaml ontbreekt).`);
+    process.exit(2);
+  }
+  WITH.push(dir);
+}
+
+function sideOf(spec) {
+  const m = String(spec || '').match(/^with:(\d+)(?::([a-z0-9-]+))?$/);
+  if (m) {
+    if (!WITH[Number(m[1])]) throw Object.assign(new Error('Onbekende map.'), { status: 400 });
+    return { dir: WITH[Number(m[1])], person: m[2] || null };
+  }
+  if (spec && !/^[a-z0-9-]+$/.test(spec)) throw Object.assign(new Error('Ongeldige persoon.'), { status: 400 });
+  return { dir: null, person: spec || null };
+}
+
+function compareApi(params) {
+  const A = loadSide(sideOf(params.get('a')));
+  const B = loadSide(sideOf(params.get('b')));
+  const num = (k, d) => (Number.isFinite(Number(params.get(k))) && params.get(k) !== null ? Number(params.get(k)) : d);
+  const r = compare(A, B, { maxKm: num('km', 10), maxYears: num('years', 15), limit: num('limit', 60) });
+  const pts = (side) => side.points.filter((pt) => pt.at && pt.years).map((pt) => ({ person: pt.person, name: side.D.people[pt.person].name, gen: side.people.find((x) => x.id === pt.person)?.gen, type: pt.type, date: pt.date, years: pt.years, place: pt.place, at: pt.at, sources: pt.sources }));
+  return { ...r, pointsA: pts(A), pointsB: pts(B), together: r.together.map((t) => ({ ...t, pointA: { ...t.pointA }, pointB: { ...t.pointB } })) };
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -136,6 +168,20 @@ const server = http.createServer((req, res) => {
     return res.end(body);
   }
 
+
+  if (pathname === '/api/compare/sides') {
+    return json(res, 200, WITH.map((dir, i) => {
+      const D = load(dir);
+      return { id: `with:${i}`, label: D.config.title || path.basename(dir), root: D.config.root, rootName: D.people[D.config.root]?.name };
+    }));
+  }
+  if (pathname === '/api/compare') {
+    try {
+      return json(res, 200, compareApi(url.searchParams));
+    } catch (e) {
+      return json(res, e.status || 500, { error: e.message });
+    }
+  }
 
   const api = pathname.match(/^\/api\/reviews\/(V\d+)\/(answer|upload)$/);
   if (api) {

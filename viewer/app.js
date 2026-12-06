@@ -2,6 +2,7 @@ import { marked } from '/vendor/marked/marked.esm.js';
 import { mountFocus } from '/viewer/focus.js';
 import { mountLink } from '/viewer/link.js';
 import { mountMap } from '/viewer/map.js';
+import { mountSamen } from '/viewer/samen.js';
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
 import { mountReview, openReviews, checkedMark } from '/viewer/review.js';
 
@@ -600,9 +601,9 @@ function pageProblems() {
 let focusView = null;
 function route() {
   const [, page = '', arg = '', arg2 = ''] = decodeURIComponent(location.hash).split('/');
-  const nav = { '': 'overzicht', kaart: 'kaart', verband: 'verband', plaatsen: 'plaatsen', persoon: 'personen', personen: 'personen', stamboom: 'stamboom', nakomelingen: 'stamboom', bronnen: 'bronnen', bron: 'bronnen', onderzoek: 'onderzoek', notitie: 'onderzoek', problemen: 'problemen', controle: 'controle' }[page];
+  const nav = { '': 'overzicht', kaart: 'kaart', verband: 'verband', plaatsen: 'plaatsen', persoon: 'personen', personen: 'personen', stamboom: 'stamboom', nakomelingen: 'stamboom', bronnen: 'bronnen', bron: 'bronnen', onderzoek: 'onderzoek', notitie: 'onderzoek', problemen: 'problemen', controle: 'controle', samen: 'samen' }[page];
   document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav));
-  app.classList.toggle('wide', page === 'stamboom' || page === 'verband');
+  app.classList.toggle('wide', page === 'stamboom' || page === 'verband' || page === 'samen');
   const full = page === 'kaart' || page === 'plaatsen';
   app.classList.toggle('full', full);
   document.body.classList.toggle('on-board', full);
@@ -624,6 +625,11 @@ function route() {
     mountReview(app, { ...ctx, pLink }, arg);
     const h = app.querySelector('h1')?.textContent;
     document.title = `${arg ? `${arg} · ` : ''}${h && !arg ? h : 'Controle'} · ${site()}`;
+    return;
+  }
+  if (page === 'samen') {
+    document.title = `Samen · ${site()}`;
+    mountSamen(app, ctx);
     return;
   }
   if (page === 'verband') {

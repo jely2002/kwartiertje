@@ -104,7 +104,7 @@ if (event === 'SessionStart') {
   const state = hostState();
   const browserHosts = [...Object.keys(knownBrowserOnly()), ...Object.entries(state).filter(([, e]) => e.browser).map(([h]) => h)];
   const lines = [
-    'This is a Kwartiertje family folder (genealogy). Skills: kwartiertje:research (index pass, then scan pass; budget, no "shall I continue?"), kwartiertje:read-scan, kwartiertje:page-book, kwartiertje:process-reviews. Agents: kwartiertje:line-researcher (one per branch, in parallel, indexes only), kwartiertje:scan-fetcher (gets scans in the browser, one archive at a time), kwartiertje:scan-reader (keeps scan images out of the main context).',
+    'This is a Kwartiertje family folder (genealogy). Skills: kwartiertje:research (index pass, then scan pass; budget, no "shall I continue?"), kwartiertje:read-scan, kwartiertje:page-book, kwartiertje:process-reviews, kwartiertje:compare (overlap between two ancestries). Agents: kwartiertje:line-researcher (one per branch, in parallel, indexes only), kwartiertje:scan-fetcher (gets scans in the browser, one archive at a time), kwartiertje:scan-reader (keeps scan images out of the main context).',
     res.ok ? res.out.trim() : `kwartiertje status failed: ${res.out.trim().split('\n')[0]}`,
   ];
   if (browserHosts.length) lines.push(`Scans from these hosts only via the browser (blocks are expected, do not probe them with curl or WebFetch): ${browserHosts.join(', ')}.`);

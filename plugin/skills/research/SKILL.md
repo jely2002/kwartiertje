@@ -32,15 +32,15 @@ For more than ~4 independent open ends, spawn **kwartiertje:line-researcher** ag
 - its share of the budget, counted in **new** sources (the run budget is new sources on top of what the folder had at the start; `run_progress` and the run's continue message say how many are left),
 - what it may not do: indexes and APIs only, no browser; it does not touch people outside its brief.
 
-They write with `kwartiertje add` and `set` (safe in parallel) and report what they added, what is a dead end, and **which scans need the browser**. While they run, wait for their reports: do not start the same searches yourself, and do not cut them short because of a budget guess; the run tells you what is left.
+They write with `kwartiertje add` and `set` (safe in parallel), put every scan they cannot fetch on the scan queue (`kwartiertje scans want`), and report what they added and what is a dead end. While they run, wait for their reports: do not start the same searches yourself, and do not cut them short because of a budget guess; the run tells you what is left.
 
 ## 4. Pass two: the scans
 
 The scans are the valuable part: they confirm the index, correct it, and often name parents, ages and witnesses the index leaves out. Do this pass every session, not "if there is time".
 
-- Collect the "needs the browser" lists of all researchers, plus your own sources with `read: I` that have a scan.
+- The scan queue (`npx kwartiertje scans`) holds what the researchers could not fetch; add your own sources with `read: I` that have a scan with `scans want`. It survives between sessions: leftovers from an earlier run are part of this pass.
 - Scans from IIIF and Memorix servers: `npx kwartiertje fetch <url> <Bxx>` (no browser needed).
-- Everything else goes through the browser, and blocks there are expected. `npx kwartiertje hosts` lists the browser-only hosts; do not try curl or WebFetch on them first. Hand the list to one **kwartiertje:scan-fetcher** agent (it works in a tab of its own, host by host), or do it yourself one site at a time. Only one browser agent at a time: clicks and screenshots go to the visible tab, so two would get in each other's way.
+- Everything else goes through the browser, and blocks there are expected. `npx kwartiertje hosts` lists the browser-only hosts; do not try curl or WebFetch on them first. Start one **kwartiertje:scan-fetcher** agent on the queue (it works in a tab of its own, host by host), or work the queue yourself with `scans next`. Only one browser agent at a time: clicks and screenshots go to the visible tab, so two would get in each other's way.
 - Then hand the files to a **kwartiertje:scan-reader** agent (several in parallel is fine), record what it read (notes "Lezing voorlopig: …"), and raise grades only where the reading supports it, one fact at a time with `set … grade A --type …`. Never change grades in bulk.
 
 ## 5. Searching
@@ -59,7 +59,7 @@ When the budget stops you: wait for running agents to report, run `npx kwartiert
 
 - per open end: what is now known (new people and sources, with grades);
 - dead ends and what was searched;
-- **still needs the browser**: every item from every researcher and the scan pass that was not fetched, with source id and URL;
+- **still on the scan queue**: what `npx kwartiertje scans` lists as waiting or waiting for the person, with the reason;
 - **open warnings** from `check` that need the person, such as "possibly living" people (to set `living`) and facts without a source;
 - review questions parked with `ask`;
 - the next steps, merged from all researchers, best first.
