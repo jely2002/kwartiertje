@@ -6,7 +6,7 @@ import { mountSamen } from '/viewer/samen.js';
 import { mountBeroepen } from '/viewer/beroepen.js';
 import { mountReligie } from '/viewer/religie.js';
 import { featuresOf } from '/viewer/features.js';
-import { religionEvidence } from '/viewer/denominations.js';
+import { religionEvidence, SEARCH_NL, DENOM } from '/viewer/denominations.js';
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
 import { mountReview, openReviews, checkedMark } from '/viewer/review.js';
 
@@ -295,6 +295,13 @@ function eventsList(fam) {
   return `<ul>${fam.events.map((e) => `<li>${esc(EVENT_NL[e.type] || e.type)} ${esc(fmtDate(e.date))}${e.place ? `, ${esc([e.address, e.place].filter(Boolean).join(', '))}` : ''} ${evidence(e)}${e.note ? `<div class="note">${inline(e.note)}</div>` : ''}</li>`).join('')}</ul>`;
 }
 
+
+function searchedList(doc, own = false) {
+  if (!doc.searched?.length) return '';
+  const items = doc.searched.map((s) => `<li>${esc(SEARCH_NL[s.for] || s.for)} in ${esc(s.where).replace(/\bB\d+\b/g, (b) => sLink(b))}${s.denomination ? ` (${esc(DENOM[s.denomination]?.name || s.denomination)})` : ''}${s.years ? `, ${esc(s.years)}` : ''}${s.via ? ` <span class="muted">via ${esc(s.via)}</span>` : ''}: niets gevonden <span class="muted small">${esc(s.date)}</span>${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ''}</li>`).join('');
+  return own ? `<ul>${items}</ul>` : `<div class="fam-meta">Gezocht zonder resultaat:<ul>${items}</ul></div>`;
+}
+
 function childrenList(fam, skip) {
   const kids = [...fam.children].sort((a, b) => sortKey(birthDate(a.person)).localeCompare(sortKey(birthDate(b.person))));
   if (!kids.length) return '<p class="muted small">Geen kinderen vastgelegd.</p>';
@@ -379,6 +386,7 @@ function pagePerson(id) {
             ${fam.union ? `<div class="fam-meta">Paar: ${evidence(fam.union)}</div>` : ''}
             ${eventsList(fam)}
             ${fam.notes ? `<div class="note">${md(fam.notes)}</div>` : ''}
+            ${searchedList(fam)}
             <h3>Kinderen</h3>
             ${childrenList(fam)}
           </div>`;
@@ -387,6 +395,7 @@ function pagePerson(id) {
     </div>
 
     ${p.notes ? `<h2>Notities</h2>${md(p.notes)}` : ''}
+    ${p.searched?.length ? `<h2>Gezocht zonder resultaat</h2>${searchedList(p, true)}` : ''}
     ${research.length ? `<h2>Onderzoek</h2>${researchTable(research)}` : ''}
 
     <h2>Bronnen</h2>

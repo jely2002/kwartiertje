@@ -1,5 +1,6 @@
 import { load } from '../lib/load.js';
 import { FACT_NL, EVENT_NL, lifespan } from '../lib/describe.js';
+const searchedLines = (doc, pad) => (doc.searched || []).map((s) => `${pad}gezocht, niets: ${s.for} in ${s.where}${s.denomination ? ` (${s.denomination})` : ''}${s.years ? `, ${s.years}` : ''}${s.via ? ` via ${s.via}` : ''} [${s.date}]${s.note ? ` – ${s.note}` : ''}`);
 import { REVIEW_KINDS, REVIEW_STATUS, VERDICTS } from '../lib/reviews.js';
 
 const ids = process.argv.slice(2).filter((a) => a !== '--help' && a !== '-h');
@@ -59,8 +60,10 @@ function showPerson(p) {
     for (const e of fam.events) out.push(`    ${EVENT_NL[e.type] || e.type} ${e.date ?? ''}${e.place ? `, ${[e.address, e.place].filter(Boolean).join(', ')}` : ''} ${ev(e)}${note(e.note)}`);
     for (const c of fam.children) out.push(`    kind: ${who(c.person)} ${ev(c)}${note(c.note)}`);
     if (fam.notes) out.push(`    notitie: ${fam.notes.replace(/\s+/g, ' ')}`);
+    out.push(...searchedLines(fam, '    '));
   }
   if (p.notes) out.push('', `Notities: ${p.notes.replace(/\s+/g, ' ')}`);
+  if (p.searched?.length) out.push('', ...searchedLines(p, ''));
   const tasks = D.research.filter((r) => (r.people || []).includes(p.id));
   if (tasks.length) out.push('', 'Onderzoek:', ...tasks.map((r) => `  ${r.id} (prio ${r.priority}, ${r.status}): ${r.text}`));
   const used = new Set();
@@ -77,6 +80,7 @@ function showFamily(fam) {
   if (!fam.children.length) out.push('  (geen)');
   for (const c of fam.children) out.push(`  ${who(c.person)} ${ev(c)}${note(c.note)}`);
   if (fam.notes) out.push('', `Notities: ${fam.notes.replace(/\s+/g, ' ')}`);
+  if (fam.searched?.length) out.push('', ...searchedLines(fam, ''));
 }
 
 function showSource(s) {

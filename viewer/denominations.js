@@ -115,3 +115,35 @@ export function mixedMarriages(D, ev) {
   }
   return rows.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
 }
+
+export const UNKNOWN = {
+  untagged: { name: 'Kerkboek zonder kerk', sub: 'wel in een kerkboek, maar dat boek heeft nog geen kerk', color: '#b9b1a3' },
+  none: { name: 'Niet in een kerkboek gevonden', sub: 'nog niet gezocht, of een kerk die lastiger te vinden is (joods, doopsgezind, een kleine lutherse gemeente)', color: '#ebe6dc' },
+};
+export const CIVIL_START = 1811;
+export const SEARCH_NL = { baptism: 'doop', marriage: 'huwelijk', burial: 'begraven', children: 'dopen kinderen', membership: 'lidmaatschap', other: 'anders' };
+
+// People without church evidence, living people left out: either they are in a church register that has no
+// denomination yet, or in no church register at all.
+export function unknownReligion(D, ev) {
+  const out = [];
+  const famsOf = {};
+  for (const fam of Object.values(D.families)) for (const pid of fam.partners) (famsOf[pid] ??= []).push(fam);
+  for (const p of Object.values(D.people)) {
+    if (ev[p.id] || p.living || p._possiblyLiving) continue;
+    const cited = [
+      ...p.facts.flatMap((f) => f.sources || []),
+      ...(famsOf[p.id] || []).flatMap((fam) => [...fam.events.flatMap((e) => e.sources || []), ...(fam.union?.sources || [])]),
+    ];
+    const books = [...new Set(cited)].filter((s) => D.sources[s]?.kind === 'kerkregister' && !D.sources[s].denomination);
+    const birth = p.facts.filter((f) => ['birth', 'baptism'].includes(f.type)).map((f) => yearOf(f.date)).find(Boolean);
+    const year = birth ?? Math.min(...p.facts.map((f) => yearOf(f.date)).filter(Boolean), 9999);
+    const family = (famsOf[p.id] || []).flatMap((fam) => [
+      ...fam.events.map((e) => ({ year: yearOf(e.date), what: e.type === 'banns' ? 'ondertrouw' : 'huwelijk' })),
+      ...fam.children.flatMap((c) => (D.people[c.person]?.facts || []).filter((f) => ['birth', 'baptism'].includes(f.type)).map((f) => ({ year: yearOf(f.date), what: 'kind geboren', child: c.person }))),
+    ]).filter((e) => e.year).sort((a, b) => a.year - b.year);
+    const searched = [...(p.searched || []).map((s) => ({ ...s, on: p.id })), ...(famsOf[p.id] || []).flatMap((fam) => (fam.searched || []).map((s) => ({ ...s, on: fam.id })))];
+    out.push({ id: p.id, kind: books.length ? 'untagged' : 'none', books, year: year === 9999 ? null : year, birth: !!birth, early: family[0]?.year < CIVIL_START ? family[0] : null, searched });
+  }
+  return out.sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999));
+}

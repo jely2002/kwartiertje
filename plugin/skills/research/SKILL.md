@@ -20,7 +20,7 @@ Then work until the budget says stop. **Do not stop after each finding to ask "s
 
 ## 2. Plan the open ends
 
-`npx kwartiertje status`, then `find`/`show` the people at the frontier. List the open ends with what is known (name, year, place, spouse) and where to look. Check `npx kwartiertje book` for registers already paged, and `data/notes/` for searches that came up empty before. Do not repeat a logged negative result unless you have a new angle.
+`npx kwartiertje status`, then `find`/`show` the people at the frontier. List the open ends with what is known (name, year, place, spouse) and where to look. Check `npx kwartiertje book` for registers already paged, the people's `searched` lists (`show <id>`) and `data/notes/` for searches that came up empty before. Do not repeat a logged negative result unless you have a new angle.
 
 ## 3. Pass one: the line from indexes
 
@@ -52,7 +52,7 @@ The scans are the valuable part: they confirm the index, correct it, and often n
 
 ## 6. Recording
 
-Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, the person's `notes` for a failed index search ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
+Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, `add searched <person|fam-id> --for baptism|marriage|burial|children --where … --years …` for a baptism, marriage, burial or children's baptisms that is not there, the person's `notes` for other failed searches ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
 
 ## 7. Report once
 

@@ -148,6 +148,56 @@
           "description": "CSS object-position voor de uitsnede, bv. '50% 40%'"
         }
       }
+    },
+    "searched": {
+      "type": "array",
+      "description": "Zoekacties die niets opleverden, zodat niemand ze herhaalt en een ontbrekende inschrijving iets zegt. Vastleggen met kwartiertje add searched.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "for",
+          "where",
+          "date"
+        ],
+        "properties": {
+          "for": {
+            "enum": [
+              "baptism",
+              "marriage",
+              "burial",
+              "children",
+              "membership",
+              "other"
+            ],
+            "description": "waarnaar gezocht: doop, huwelijk of ondertrouw, begraven, dopen van de kinderen, lidmaatschap"
+          },
+          "where": {
+            "type": "string",
+            "description": "welk boek of register, of welke plaatsen; een bron-id (Bxx) mag"
+          },
+          "denomination": {
+            "type": "string",
+            "description": "van welke kerk het doorzochte boek was"
+          },
+          "years": {
+            "type": "string",
+            "pattern": "^\\d{4}(-\\d{4})?$"
+          },
+          "via": {
+            "type": "string",
+            "description": "index, website of boek-id (openarch, wiewaswie, archion-…)"
+          },
+          "date": {
+            "type": "string",
+            "description": "wanneer gezocht (YYYY-MM-DD)"
+          },
+          "note": {
+            "type": "string",
+            "description": "spellingen, naburige plaatsen, wat verder"
+          }
+        }
+      }
     }
   }
 }

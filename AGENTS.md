@@ -13,6 +13,7 @@ npx kwartiertje add <what> …          # record a finding without editing YAML 
 npx kwartiertje set <id> <field> <value> [--type t | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note
 npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan off a source (moved to archive/removed/)
 npx kwartiertje task done <Rxx> "<result>"   # close a research task; task drop <Rxx> --into <Ryy> folds a duplicate into the fuller one
+npx kwartiertje add searched <person|fam-id> --for baptism|marriage|burial|children --where "B12 or register/places" --years 1740-1770 [--via openarch]   # a search that found nothing
 npx kwartiertje remove <person|fam-id> --reason "…"   # drop a duplicate after re-pointing everything that names it (moved to archive/removed/)
 npx kwartiertje scans [want|next|done|person|fail]   # queue of scans that need the browser
 npx kwartiertje compare <side> <side>   # two ancestries side by side: same people, deeds, places and times
@@ -101,7 +102,7 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
 
 ## Rules
 
-- **Bio and notes.** `bio` is the life story in plain Dutch sentences, in order, for people with enough material (check lists people with 6 or more sources and no bio as a notice). Every sentence names its sources (`B12`); hypotheses and uncertain readings say so in the text ("vermoedelijk", "volgens familieoverlevering"). Living relatives from family knowledge stay out of a bio. `notes` keeps the research reasoning: why two records are the same person, what was searched without result.
+- **Bio and notes.** `bio` is the life story in plain Dutch sentences, in order, for people with enough material (check lists people with 6 or more sources and no bio as a notice). Every sentence names its sources (`B12`); hypotheses and uncertain readings say so in the text ("vermoedelijk", "volgens familieoverlevering"). Living relatives from family knowledge stay out of a bio. `notes` keeps the research reasoning: why two records are the same person. A search for a baptism, marriage, burial or the children's baptisms that found nothing goes in with `add searched` (on the family when it is about the couple or their children), so nobody repeats it and the viewer can tell "not searched" from "searched, not there".
 
 - **Never upgrade a grade without new evidence.** S stays S until the original is read. An index is I, not A.
 - **Never merge two people on name alone.** Same name and similar year is a warning, not proof. If they are proven different, add `distinct_from: [other-id]` to one of them with the reason in `notes`.
@@ -118,6 +119,7 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
   - **A church register gets its church**: `add source … --kind kerkregister --denomination <kerk>`, or `set Bxx denomination <kerk>` later. Take it from the archive's inventory (DTB Hervormd, RK parochie, Lutherse gemeente), never from place or period. Everyone baptised, married or buried in that book counts for that church, and so do the parents of a child baptised there.
   - **A person's own statement** (a population register's kerkgenootschap column, a membership, "acatholica") is a `religion` fact: `add fact <id> --type religion --value <kerk> --date … --sources …`. Spellings are mapped (N.H., R.K., Isr., Ned. Geref.); "gereformeerd" before 1834 means the public church and is stored as `hervormd`.
   - **Use it to search.** A family's church says which book to open: a Catholic family's baptisms are in the RK parish book, not the hervormd DTB. For mixed couples (Overzicht → Religie lists them), search both churches' books for the children and the marriage.
+  - **Not in any church book.** A parent whose marriage or children fall before 1811 belongs in a church book. Once the books of the place have been searched without result (`add searched … --where Bxx`, which takes the book's church), the Religie page lists them as a signal: try the churches that are harder to find (doopsgezind, joods, luthers, a neighbouring parish) before concluding anything.
 - **Living people.** `living: true` for people known to be alive. Leave `living` out otherwise: someone born less than 100 years ago without a death fact counts as possibly living and stays out of the export. Set `living: false` only for someone known to be dead without a recorded death date.
 - **Family knowledge** (grade F, sources of kind `familie`) can contain names of living relatives. Do not copy those into other notes unnecessarily.
 - Do not edit `export/` by hand; it is generated. `scans/`, `reference/`, `archive/` and `.kwartiertje/` (locks, host cooldowns, enhanced crops) are not in git; `archive/moves.tsv` logs file moves.

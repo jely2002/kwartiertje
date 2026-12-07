@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { load, FACT_TYPES, FAMILY_EVENTS, GRADES, DATA, PROJECT } from '../lib/load.js';
+import { load, FACT_TYPES, FAMILY_EVENTS, SEARCH_FOR, GRADES, DATA, PROJECT } from '../lib/load.js';
 import { ENGINE } from '../lib/paths.js';
 import { normalizeName } from '../lib/describe.js';
 import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, addMapEntry, removeScalar, nextFreeId, withLock } from '../lib/edit.js';
@@ -24,6 +24,9 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
   family  --partners a[,b] --grade --sources B1 [--id fam-…] [--note]
   child   <fam-id> <persoon> --grade --sources B1 [--note]
   cite    <persoon|fam-id> (--type <type> [--date d] | --union | --child <persoon>) --sources B1   bron toevoegen aan een bestaand feit
+  searched <persoon|fam-id> --for ${SEARCH_FOR.join('|')} --where "<boek Bxx, register of plaatsen>" [--years 1740-1770]
+          [--denomination <kerk van dat boek>] [--via openarch|wiewaswie|archion-…] [--note "spellingen, buurplaatsen"]
+          zoektocht zonder resultaat; bij een gezin geldt hij voor beide partners
   task    --text "…" [--priority 1|2|3] [--people a,b] [--sources B1]
   branch  <sleutel> "<Naam>"   tak toevoegen aan data/config.yaml
 
@@ -316,6 +319,23 @@ const COMMANDS = {
     write(target, item.sources ? setFlowList(text, at, merged) : fail('Dit feit heeft nog geen sources-lijst; voeg die met de hand toe.'));
     verify();
     console.log(`${at.join('.')} in ${id}: ${merged.join(', ')}`);
+  },
+
+  searched() {
+    const id = rest[0];
+    const isFam = id?.startsWith('fam-');
+    const doc = isFam ? family(id) : person(id ?? fail('Geef een persoon of gezin (fam-…).'));
+    need('for', 'where');
+    if (!SEARCH_FOR.includes(opts.for)) fail(`--for moet een van ${SEARCH_FOR.join(', ')} zijn.`);
+    if (opts.years !== undefined && !/^\d{4}(-\d{4})?$/.test(String(opts.years))) fail('--years: 1740 of 1740-1770.');
+    for (const b of String(opts.where).match(/\bB\d+\b/g) || []) if (!D.sources[b]) fail(`Bron ${b} bestaat niet.`);
+    const book = (String(opts.where).match(/\bB\d+\b/g) || []).map((b) => D.sources[b]).find((s) => s.denomination);
+    const denom = opts.denomination ? denomination(opts.denomination, yearIn(opts.years)) : book?.denomination;
+    const item = { for: opts.for, where: opts.where, denomination: denom, years: opts.years === undefined ? undefined : String(opts.years), via: opts.via, date: new Date().toISOString().slice(0, 10), note: opts.note };
+    const target = dataFile(doc);
+    write(target, appendToList(fs.readFileSync(target, 'utf8'), 'searched', item, { before: ['notes'] }));
+    verify();
+    console.log(`Zoektocht vastgelegd bij ${id}: ${opts.for} in ${opts.where}${opts.years ? `, ${opts.years}` : ''}, niets gevonden.`);
   },
 
   task() {
