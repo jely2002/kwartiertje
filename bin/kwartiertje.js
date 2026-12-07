@@ -77,7 +77,7 @@ const HELP = {
   export: 'Gebruik: kwartiertje export [--out <bestand.ged>] [--include-living]   GEDCOM-export',
   geocode: `Gebruik: kwartiertje geocode                 coördinaten opzoeken voor plaatsen die nog niet in data/places.yaml staan, en toevoegen
        kwartiertje geocode "<plaats>" […]    alleen opzoeken en tonen, schrijft niets`,
-  provenance: 'Gebruik: kwartiertje provenance [--verify]   herkomstregels in data/scans.tsv aanvullen; --verify controleert de checksums',
+  provenance: 'Gebruik: kwartiertje provenance [--verify]   herkomstregels in data/scans.tsv aanvullen; --verify controleert de checksums\n       kwartiertje provenance --origin <bestand> <url>   verkeerd overgetikte origin van één bestand verbeteren',
   init: null,
   hosts: null,
   scans: null,

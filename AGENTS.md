@@ -29,7 +29,7 @@ npx kwartiertje reviews               # open and answered review questions; clos
 npx kwartiertje check                 # validate everything; --all includes notices. Must end with 0 errors
 npx kwartiertje next-id               # next free source (Bxx), task (Rxx) and review (Vxx) number
 npx kwartiertje export                # GEDCOM to export/stamboom.ged, (possibly) living people left out
-npx kwartiertje provenance            # checksum + origin rows for scans added by hand; --verify, --import <tsv>
+npx kwartiertje provenance            # checksum + origin rows for scans added by hand; --verify, --import <tsv>, --origin <Bxx/file> <url> to fix a mistyped origin
 npx kwartiertje start                 # viewer on http://localhost:4747, reloads on data changes
 ```
 

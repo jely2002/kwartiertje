@@ -8,6 +8,7 @@ import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
 // kwartiertje provenance                 add a row for every scan without one (checksum, size, file date, origin guessed from the source)
 // kwartiertje provenance --import f   take rows from a TSV (file, origin, retrieved, method, note) for files that have no known origin yet
 // kwartiertje provenance --verify     recompute every checksum and report changed or missing files
+// kwartiertje provenance --origin <file> <url>   correct the origin of one row (a mistyped URL), in place
 
 const FILE = path.join(DATA, 'scans.tsv');
 const HEADER = '# Herkomst van de bestanden in scans/. Een regel per bestand; checksum en grootte maken wijzigingen zichtbaar (kwartiertje provenance --verify).\n# method: download, screenshot (schermafdruk uit een viewer), uitsnede, gebruiker (door de onderzoeker aangeleverd), onbekend. retrieved zonder tijd met "(bestandsdatum)" is de wijzigingsdatum van het bestand, niet de downloaddatum.\n';
@@ -43,6 +44,24 @@ function write() {
   const body = [...rows.values()].sort((a, b) => a.file.localeCompare(b.file, 'nl', { numeric: true }))
     .map((r) => MANIFEST_COLUMNS.map((c) => String(r[c] ?? '').replace(/[\t\n]/g, ' ')).join('\t'));
   fs.writeFileSync(FILE, HEADER + MANIFEST_COLUMNS.join('\t') + '\n' + body.join('\n') + '\n');
+}
+
+if (args[0] === '--origin') {
+  const [, file, url] = args;
+  if (!file || !url) { console.error('Gebruik: kwartiertje provenance --origin <bestand onder scans/, bv. B12/foto.jpg> <url>'); process.exit(1); }
+  if (!/^https?:\/\/\S+$/.test(url)) { console.error(`"${url}" is geen URL.`); process.exit(1); }
+  const key = file.replace(/^scans\//, '');
+  const row = rows.get(key);
+  if (!row) { console.error(`Geen regel voor ${key} in data/scans.tsv.`); process.exit(1); }
+  if (row.origin === url) { console.log(`${key} heeft deze origin al.`); process.exit(0); }
+  const today = new Date().toISOString().slice(0, 10);
+  const fixed = { ...row, origin: url, note: [row.note, `origin verbeterd ${today}`].filter(Boolean).join('; ') };
+  const lines = fs.readFileSync(FILE, 'utf8').split('\n');
+  const i = lines.findIndex((l) => l.split('\t')[0] === key);
+  lines[i] = MANIFEST_COLUMNS.map((c) => String(fixed[c] ?? '').replace(/[\t\n]/g, ' ')).join('\t');
+  fs.writeFileSync(FILE, lines.join('\n'));
+  console.log(`${key}\n  was:  ${row.origin}\n  nu:   ${url}`);
+  process.exit(0);
 }
 
 const files = (function list(dir) {
