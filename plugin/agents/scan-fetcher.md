@@ -18,18 +18,18 @@ You fetch archive scans through the person's browser for a genealogy project tha
 
 ## Per item
 
-1. Open the record or viewer URL. Find the scan of **the deed itself**, not the first image of the inventory number (Mais/proxy.archieven.nl downloads often give the title page). Check the image shows the names and date you expect before saving it.
+1. Open the record or viewer URL. Find the scan of **the deed itself**, not the first image of the inventory number (Mais/proxy.archieven.nl downloads often give the title page: file names ending `_0001`). Open the inventory view, read the act numbers on one image and jump by image number (see `node_modules/kwartiertje/plugin/skills/research/archives.md` for the routes per site). Check the image shows the names and date you expect before saving it, and get both images when an act runs over two.
 2. Get the full-resolution file, in this order of preference:
    - the viewer's own download button (the file lands in ~/Downloads);
    - an image URL from the page (`read_page`/`find`) that `npx kwartiertje fetch <url> <Bxx>` can get, only if the host is not browser-only (`npx kwartiertje hosts check <url>` exits 0);
    - if the page shows the image but offers no download, save it from inside the page: with `javascript_tool`, `fetch()` the image URL the page itself uses and trigger a download of the blob (an `<a download>` click), so it lands in ~/Downloads. Never read cookies, tokens or keys from the page.
-   - a screenshot only as a last resort (method screenshot), and say so.
-3. Attach it: `npx kwartiertje capture <Bxx> --download --origin <record or viewer URL>` (add `--file-note "akte 123, opname 45"` when useful). That marks the queue item done. It refuses while a download is still in progress; wait and retry once.
+   - a screenshot when the viewer offers no download: zoomed in, one page or act per file, attached with `--file <png> --method screenshot`.
+3. Attach it: `npx kwartiertje capture <Bxx> --download --origin <record or viewer URL>` (add `--file-note "akte 123, opname 45"` when useful). That marks the queue item done. It refuses while a download is still in progress; wait and retry once. When other sessions may be downloading into the same folder, attach by exact path instead (`capture <Bxx> --file ~/Downloads/<name> --origin <url> --method download`) so you do not take someone else's newest file. PDFs (Archion, some regional archives) are fine as they are: `enhance` and `ask` read the image inside.
 4. No scan online, or only the wrong deed: `npx kwartiertje scans fail <Qn> "<why>"`.
 
 ## Stop and hand over
 
-- **Captcha, login, cookie wall, or a paid or limited download** (Archion: ask before every download): `npx kwartiertje scans person <Qn> "<what is needed>"` for that item, then move to another host. Do not solve captchas or log in.
+- **Captcha, login, cookie wall, or a paid or limited download** (Archion: ask before every download): `npx kwartiertje scans person <Qn> "<what is needed>"` for that item, then move to another host. Do not solve captchas or log in. Free downloads need no yes per file: the queue you were given is the approved batch.
 - **Block or rate limit** in the browser (HTTP 429 page, "too many requests"): `npx kwartiertje hosts cool <host> "<what happened>"` and move to the next host; `scans next` skips cooling hosts.
 - Do not record readings, facts or grades. Reading is the scan-reader's job; recording is the caller's.
 

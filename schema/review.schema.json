@@ -14,7 +14,7 @@
       "enum": ["reading", "crop", "identity", "other"],
       "description": "reading: klopt deze lezing; crop: graag een betere uitsnede; identity: is dit dezelfde persoon; other: overige vraag"
     },
-    "source": { "type": "string", "pattern": "^B\\d{2,3}$" },
+    "source": { "type": "string", "pattern": "^B\\d{2,}$" },
     "file": { "type": "string", "description": "Pad relatief aan scans/, uit files: van de bron. Mag weg als de bron één bestand heeft." },
     "region": {
       "type": "array",

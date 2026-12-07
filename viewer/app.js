@@ -297,6 +297,7 @@ function eventsList(fam) {
 }
 
 
+const NEEDS_NL = { visit: 'studiezaal', request: 'opvragen', paid: 'betaald' };
 const depthTag = (s) => (s.depth === 'register' ? '<span class="tag ok">register doorgelezen</span>' : '<span class="tag hint">alleen index</span>');
 
 function searchedList(doc, own = false) {
@@ -618,7 +619,7 @@ function researchTable(list) {
     ${list.map((r) => `<tr>
       <td class="nowrap muted small">${esc(r.id || '')}</td>
       <td class="num">${esc(r.priority)}</td>
-      <td>${text(r)}</td>
+      <td>${r.needs ? `<span class="tag hint">${esc(NEEDS_NL[r.needs] || r.needs)}</span> ` : ''}${text(r)}</td>
       <td>${(r.people || []).map((x) => pLink(x, { years: false })).join('<br>')}</td>
       <td>${srcs(r.sources)}</td>
     </tr>`).join('')}</table>`;

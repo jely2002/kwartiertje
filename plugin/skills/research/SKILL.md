@@ -11,7 +11,7 @@ The rules in AGENTS.md (grades, never merge on name alone, keep conflicting evid
 
 Before the first search, state in one or two lines:
 
-- **Goal**: which people or open ends (for example "parents of the 8 open ends in generation 7 of the de Vries branch").
+- **Goal**: which people or open ends (for example "parents of the 8 open ends in generation 7 on the mother's side").
 - **Budget**: when to stop. Default when the person gave none: stop after **3 dead ends in a row**, after **40 new sources**, or when the goal is met, whichever comes first. A dead end is an open end for which every reasonable search (spelling variants, neighbouring places, ±10 years, the partner's name) came up empty.
 
 If the session has the tool `mcp__kwartiertje-run__run_progress` (a run started with `/onderzoek`), report every finding (`found`), dead end (`dead_end`), move to a new book, archive or page (`progress`, with `where`), anything only the person can do (`needs_person`) and the end (`done`) with it: the run keeps the score, continues after each turn by itself and stops when the budget is used up.
@@ -29,10 +29,10 @@ Build the line fast from indexes first: births, marriages and deaths from `npx k
 For more than ~4 independent open ends, spawn **kwartiertje:line-researcher** agents in parallel, one per branch or family group (never two on the same people). Give each a brief with:
 
 - the open ends it owns (person ids and what is known),
-- its share of the budget, counted in **new** sources (the run budget is new sources on top of what the folder had at the start; `run_progress` and the run's continue message say how many are left),
+- its share of the budget, counted in **new** sources: divide what is left between the agents, do not give each the whole budget (the run budget is new sources on top of what the folder had at the start; `run_progress` and the run's continue message say how many are left),
 - what it may not do: indexes and APIs only, no browser; it does not touch people outside its brief.
 
-They write with `kwartiertje add` and `set` (safe in parallel), put every scan they cannot fetch on the scan queue (`kwartiertje scans want`), and report what they added and what is a dead end. While they run, wait for their reports: do not start the same searches yourself, and do not cut them short because of a budget guess; the run tells you what is left.
+They write with `kwartiertje add` and `set` (safe in parallel), put every scan they cannot fetch on the scan queue (`kwartiertje scans want`), and report what they added and what is a dead end. While they run, wait for their reports: do not start the same searches yourself, and do not cut them short because of a budget guess; the run tells you what is left. When they report, check the claims your next step builds on: open the record (`search --show`) and check names, roles and date before you send another agent further up that line.
 
 ## 4. Pass two: the scans
 
@@ -49,6 +49,8 @@ The scans are the valuable part: they confirm the index, correct it, and often n
 - A host that is cooling down (exit code 3) means: work on something else. Exit code 4 means browser-only: put it on the scan list. Never loop or sleep-retry.
 - With the `religion` feature on, check the family's church first (Overzicht → Religie, or the `denomination` of the books their other records are in) and search that church's register; for a mixed couple, search both. A baptism missing from the hervormd book is often in the RK, Lutheran or Mennonite one.
 - Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found.
+- How to get through specific archive websites (Open Archieven filters, archieven.nl parameters, FamilySearch catalogue, Archion, Arkivalieronline, Memorix and IIIF scans): [archives.md](archives.md).
+- When the usual searches find nothing (partner role, women under another name, index traps, the documents list of a marriage act, children born outside marriage, foreign origins, record groups that are easy to forget), and for checking the direct line: [methods.md](methods.md).
 
 ## 5a. Before 1811
 
@@ -71,6 +73,7 @@ Keep it narrow. Every side-line search answers one question about one open end; 
 - **A record still closed by law**: Dutch civil records are public after 100 years for births, 75 for marriages and 50 for deaths; other countries have their own periods (Germany: 110, 80 and 30 years). When the record you need is inside that period, name the record, its year and the archive, and ask: the person can request it as a relative or knows someone who can.
 
 
+## 6. Recording
 
 Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, `add searched <person|fam-id> --for baptism|marriage|burial|children --where … --years … --depth index|register` for a baptism, marriage, burial or children's baptisms that is not there, the person's `notes` for other failed searches ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
 
@@ -82,6 +85,6 @@ When the budget stops you: wait for running agents to report, run `npx kwartiert
 - dead ends and what was searched;
 - **still on the scan queue**: what `npx kwartiertje scans` lists as waiting or waiting for the person, with the reason;
 - **open warnings** from `check` that need the person, such as "possibly living" people (to set `living`) and facts without a source;
-- review questions parked with `ask`;
+- review questions parked with `ask` (run `npx kwartiertje reviews` first: do not call a reading unconfirmed that the person already answered);
 - people who may be alive and records still closed by law that need the person (5b);
 - the next steps, merged from all researchers, best first.

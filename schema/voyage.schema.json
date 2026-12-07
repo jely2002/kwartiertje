@@ -7,7 +7,7 @@
   "required": ["id", "title", "people", "kind", "grade", "stops"],
   "definitions": {
     "grade": { "enum": ["A", "I", "S", "F", "H"] },
-    "sources": { "type": "array", "items": { "type": "string", "pattern": "^B\\d{2,3}$" } },
+    "sources": { "type": "array", "items": { "type": "string", "pattern": "^B\\d{2,}$" } },
     "date": { "type": ["string", "integer"], "description": "1784-11-28, 1784-11, 1784, ca. 1881, vóór 1786-04-27" }
   },
   "properties": {

@@ -47,7 +47,7 @@ const status = {
   errors: count('error'),
   warnings: count('warning'),
   reviews: { answered, open },
-  tasks: { open: tasks.length, priority1: tasks.filter((t) => t.priority === 1).length },
+  tasks: { open: tasks.length, priority1: tasks.filter((t) => t.priority === 1).length, offline: tasks.filter((t) => t.needs).length },
   cooling: cool,
   scans,
   books,
@@ -70,7 +70,7 @@ if (genWanted) {
     `${status.people} personen, ${status.sources} bronnen. check: ${status.errors} fouten, ${status.warnings} waarschuwingen.`,
     answered.length ? `Beantwoorde controlevragen om te verwerken: ${answered.join(', ')} (kwartiertje reviews).` : null,
     open.length ? `Open controlevragen: ${open.length}.` : null,
-    `Open taken: ${status.tasks.open} (${status.tasks.priority1} met prioriteit 1).`,
+    `Open taken: ${status.tasks.open} (${status.tasks.priority1} met prioriteit 1${status.tasks.offline ? `; ${status.tasks.offline} niet online te doen` : ''}).`,
     scans.waiting || scans.person ? `Scanwachtrij: ${scans.waiting} te halen${scans.person ? `, ${scans.person} wachten op jou` : ''} (kwartiertje scans).` : null,
     ...cool.map((c) => `Koelt af: ${c.host} tot ${new Date(c.until).toTimeString().slice(0, 5)} (${c.reason}).`),
     gens.length ? `Voorouders per generatie (gevonden van mogelijk):\n${gens.map((g) => {

@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { load, FACT_TYPES, FAMILY_EVENTS, SEARCH_FOR, SEARCH_DEPTH, GRADES, DATA, PROJECT } from '../lib/load.js';
+import { load, FACT_TYPES, FAMILY_EVENTS, SEARCH_FOR, SEARCH_DEPTH, TASK_NEEDS, GRADES, DATA, PROJECT } from '../lib/load.js';
 import { ENGINE } from '../lib/paths.js';
 import { normalizeName } from '../lib/describe.js';
-import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, addMapEntry, removeScalar, nextFreeId, withLock } from '../lib/edit.js';
+import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, addMapEntry, removeScalar, nextFreeId, withLock } from '../lib/edit.js';
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
 import { settleForSource } from '../lib/queue.js';
 import { importFiles, recentDownloads, METHODS, stamp } from '../lib/scans.js';
@@ -27,7 +27,9 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
   searched <persoon|fam-id> --for ${SEARCH_FOR.join('|')} --where "<boek Bxx, register of plaatsen>" [--years 1740-1770]
           [--denomination <kerk van dat boek>] --depth index|register [--via openarch|wiewaswie|archion-…] [--note "spellingen, buurplaatsen"]
           zoektocht zonder resultaat; bij een gezin geldt hij voor beide partners
-  task    --text "…" [--priority 1|2|3] [--people a,b] [--sources B1]
+  task    --text "…" [--priority 1|2|3] [--people a,b] [--sources B1] [--needs visit|request|paid]
+          --needs: kan niet thuis online: visit (studiezaal), request (opvragen bij het archief), paid (betaalde bron)
+  portrait <persoon> --source Bxx --file <bestand> [--position "50% 40%"]   portretfoto uit een bron; position = wat in beeld blijft
   branch  <sleutel> "<Naam>"   tak toevoegen aan data/config.yaml
 
 Ook:
@@ -36,6 +38,7 @@ Ook:
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
   kwartiertje task done <Rxx> "<wat eruit kwam>"   taak afronden
   kwartiertje task drop <Rxx> (--into <Ryy> | --reason "…")   dubbele taak laten opgaan in een andere, of schrappen
+  kwartiertje task needs <Rxx> visit|request|paid|online   wat een taak nodig heeft buiten een online sessie
   kwartiertje remove <persoon|fam-id> --reason "…"   dubbele persoon of gezin weghalen (naar archive/removed/);
           weigert zolang een ander bestand het id nog noemt
   kwartiertje rename <persoon|fam-id> <nieuw-id> [--reason "…"]   id veranderen (bijvoorbeeld een verkeerd geboortejaar);
@@ -353,13 +356,30 @@ const COMMANDS = {
     if (![1, 2, 3].includes(priority)) fail('--priority moet 1, 2 of 3 zijn.');
     const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     const text = raw.replace(/^\s*\[\]\s*$/m, '');
-    const item = { id, priority, status: 'open', text: opts.text, people: people.length ? people : undefined, sources: sources.length ? sources : undefined };
+    if (opts.needs !== undefined && !TASK_NEEDS.includes(opts.needs)) fail(`--needs moet een van ${TASK_NEEDS.join(', ')} zijn.`);
+    const item = { id, priority, status: 'open', needs: opts.needs, text: opts.text, people: people.length ? people : undefined, sources: sources.length ? sources : undefined };
     fs.mkdirSync(path.dirname(file), { recursive: true });
     write(file, `${text.replace(/\n*$/, text ? '\n' : '')}${emitItem(item, 0)}\n`, { created: !raw });
     verify();
     console.log(`${id} toegevoegd aan ${rel(file)}.`);
     console.log(`id: ${id}`);
   },
+  portrait() {
+    const id = rest[0];
+    const p = person(id ?? fail('Gebruik: kwartiertje add portrait <persoon> --source Bxx --file <bestand> [--position "50% 40%"]'));
+    need('source', 'file');
+    const [sid] = sourcesOf(opts.source);
+    const src = D.sources[sid];
+    const bare = String(opts.file).replace(/^scans\//, '');
+    const file = (src.files || []).find((f) => f === bare || f.endsWith(`/${bare}`));
+    if (!file) fail(`${opts.file} hoort niet bij ${sid}. Zet de foto eerst bij de bron (kwartiertje capture ${sid} --file …). Bestanden: ${(src.files || []).join(', ') || 'geen'}`);
+    if (opts.position !== undefined && !/^\d{1,3}% \d{1,3}%$/.test(String(opts.position))) fail('--position: "x% y%", het punt in de foto dat in beeld moet blijven, bijvoorbeeld "50% 40%".');
+    const target = dataFile(p);
+    write(target, setBlockMap(fs.readFileSync(target, 'utf8'), 'portrait', { source: sid, file, position: opts.position }, ['bio', 'facts', 'searched', 'notes']));
+    verify();
+    console.log(`Portret van ${id}: ${file}${opts.position ? ` (${opts.position})` : ''}.`);
+  },
+
   branch() {
     const [key, label] = rest;
     if (!key || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) fail('Gebruik: kwartiertje add branch <sleutel> "<Naam>" (sleutel in kleine letters met streepjes, bijvoorbeeld van-ess).');
@@ -427,8 +447,8 @@ const COMMANDS = {
 
   'task-edit'() {
     const [action, rid, result] = rest;
-    const usage = 'Gebruik: kwartiertje task done <Rxx> "<wat eruit kwam>"\n       kwartiertje task drop <Rxx> --into <Ryy>   dubbele taak opgaan in een andere (personen en bronnen gaan mee)\n       kwartiertje task drop <Rxx> --reason "…"   taak schrappen';
-    if (!['done', 'drop'].includes(action) || !rid) fail(usage);
+    const usage = 'Gebruik: kwartiertje task done <Rxx> "<wat eruit kwam>"\n       kwartiertje task needs <Rxx> visit|request|paid|online   studiezaal, opvragen, betaald, of weer online\n       kwartiertje task drop <Rxx> --into <Ryy>   dubbele taak opgaan in een andere (personen en bronnen gaan mee)\n       kwartiertje task drop <Rxx> --reason "…"   taak schrappen';
+    if (!['done', 'drop', 'needs'].includes(action) || !rid) fail(usage);
     const file = path.join(DATA, 'research', 'todo.yaml');
     const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
     const lines = raw.split('\n');
@@ -443,6 +463,17 @@ const COMMANDS = {
     const task = block(rid.toUpperCase());
     if (!task) fail(`Taak ${rid} staat niet in ${rel(file)}.`);
     const id = task.item.id;
+    if (action === 'needs') {
+      const value = result;
+      if (![...TASK_NEEDS, 'online'].includes(value)) fail(`Gebruik: kwartiertje task needs ${id} ${[...TASK_NEEDS, 'online'].join('|')}`);
+      const { needs, ...rest } = task.item;
+      const next = value === 'online' ? rest : { id: rest.id, priority: rest.priority, status: rest.status, needs: value, ...rest };
+      lines.splice(task.start, task.end - task.start, emitItem(next, 0));
+      write(file, lines.join('\n'));
+      verify();
+      console.log(value === 'online' ? `${id} kan weer online.` : `${id} vraagt: ${value}.`);
+      return;
+    }
     if (action === 'done') {
       if (!result) fail(`Zeg wat eruit kwam: kwartiertje task done ${id} "<resultaat>"`);
       if (task.item.status === 'done') fail(`${id} is al afgerond.`);

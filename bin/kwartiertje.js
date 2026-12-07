@@ -78,7 +78,12 @@ const HELP = {
        kwartiertje reviews --backfill [n]              voorlopige lezingen die het vragen waard zijn`,
   export: 'Gebruik: kwartiertje export [--out <bestand.ged>] [--include-living]   GEDCOM-export',
   geocode: `Gebruik: kwartiertje geocode                 coördinaten opzoeken voor plaatsen die nog niet in data/places.yaml staan, en toevoegen
-       kwartiertje geocode "<plaats>" […]    alleen opzoeken en tonen, schrijft niets`,
+       kwartiertje geocode "<plaats>" […]    alleen opzoeken en tonen, schrijft niets
+       --country nl,de,dk,be                 landen om in te zoeken (standaard nl)
+
+Zoekt in Nederland, tenzij --country anders zegt: een buitenlandse plaats landt anders op een Nederlandse straat met
+dezelfde naam. Controleer elk resultaat met "geen plaatsknoop", oude gemeenten en namen die in meer provincies
+voorkomen, en zet daarna checked: true.`,
   provenance: 'Gebruik: kwartiertje provenance [--verify]   herkomstregels in data/scans.tsv aanvullen; --verify controleert de checksums\n       kwartiertje provenance --origin <bestand> <url>   verkeerd overgetikte origin van één bestand verbeteren',
   init: null,
   hosts: null,

@@ -7,13 +7,14 @@ const USAGE = `Gebruik: kwartiertje search <naam> [opties]      zoeken in de ind
   --place <plaats>          plaats van de gebeurtenis
   --type <type>             soort gebeurtenis, bijvoorbeeld Doop, Huwelijk, Overlijden, Begraven
   --role <rol>              rol van de persoon, bijvoorbeeld Dopeling, Bruidegom, Vader
+  --source-type <soort>     soort bron, zoals in de resultaten: "BS Overlijden", "DTB Dopen", "Bevolkingsregister"
   --archive <code>          alleen dit archief (code uit eerdere resultaten, zoals elo of saa)
   --scans                   alleen akten met scans
   --limit <n>               aantal resultaten (standaard 20, max 100)
   --page <n>                volgende pagina
   --json                    ruwe JSON
 
-Namen: "Jan Jansen", "Jan *sen", "~Glebek" (fonetisch), "Jan Jansen & Grietje" (twee personen in één akte).
+Namen: "Jan Jansen", "Jan *sen", "~Smid" (fonetisch), "Pieter* 1770-1794" (periode in de naam), "Jan Jansen & Grietje" (twee personen in één akte).
 Verzoeken naar één host worden over alle processen in deze map gespreid; na een blokkade koelt de host af (kwartiertje hosts).`;
 
 const API = 'https://api.openarch.nl/1.0/records';
@@ -46,6 +47,7 @@ async function search(name) {
   if (opts.place) params.set('eventplace', opts.place);
   if (opts.type) params.set('eventtype', opts.type);
   if (opts.role) params.set('relationtype', opts.role);
+  if (opts['source-type']) params.set('sourcetype', opts['source-type']);
   if (opts.archive) params.set('archive', opts.archive);
   if (opts.scans) params.set('only_results_with_scans', 'true');
   const data = await politeFetch(`${API}/search.json?${params}`);

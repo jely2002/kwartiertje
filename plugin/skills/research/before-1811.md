@@ -40,7 +40,7 @@ Before 1811 the same name turns up again and again, surnames change or are missi
 ## 5. Names before 1811
 
 - **Patronymics**: Jan Pietersz. (zoon), Grietje Pietersdr. (dochter) is a child of a Pieter. In Friesland, Groningen and Drenthe they were the norm until 1811; elsewhere in the countryside often too. The patronymic is evidence about the father, not a surname.
-- **Surnames shift**: spelling (Bosman, Bosma, van den Bosch), a place or farm name taken on marriage or a move (in the east: a farm name, "genaamd", "alias"), or one adopted only in 1811. Search on first names and patronymic as well as the surname; `~phonetic` helps.
+- **Surnames shift**: spelling (Smit, Smidt, de Smit), a place or farm name taken on marriage or a move (in the east: a farm name, "genaamd", "alias"), or one adopted only in 1811. Search on first names and patronymic as well as the surname; `~phonetic` helps.
 - **Catholic registers are in Latin** and give Latin first names: Joannes (Jan), Petrus (Pieter), Wilhelmus (Willem), Henricus (Hendrik), Gerardus (Gerrit), Maria, Joanna (Johanna, Jannetje), Catharina (Trijntje). A surname may appear in the genitive.
 - **Women** keep their own name in the records; look for both partners.
 

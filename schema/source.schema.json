@@ -10,7 +10,7 @@
   "properties": {
     "id": {
       "type": "string",
-      "pattern": "^B\\d{2,3}$"
+      "pattern": "^B\\d{2,}$"
     },
     "title": {
       "type": "string"

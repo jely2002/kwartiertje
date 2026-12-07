@@ -11,7 +11,7 @@ Readings are provisional until a person confirms them. Earlier mistakes came fro
 
 2. **Work on the full-resolution file**, never on a screenshot of a viewer when the original can be had (`fetch`, or the viewer's download button and `capture`).
 
-3. **Enhance before reading.** `npx kwartiertje enhance <file> --px x,y,w,h` (grey, contrast stretched, local contrast, sharpened). Faded brown ink: try `--channel b`; red or stained paper: `--channel r`; very pale: `--invert`. For a full page use `--tiles 4` (or more) and read strip by strip. Each output reports the pixel box it shows in the original.
+3. **Enhance before reading.** `npx kwartiertje enhance <file> --px x,y,w,h` (grey, contrast stretched, local contrast, sharpened). Faded brown ink: try `--channel b`; red or stained paper: `--channel r`; very pale: `--invert`; a page scanned sideways: `--rotate 90`. For a full page use `--tiles 4` (or more) and read strip by strip. Try these yourself before deciding a word needs a better scan. PDFs from archive viewers work directly. Each output reports the pixel box it shows in the original.
 
 4. **Transcribe literally**, in the original language and spelling, line by line. Mark doubt where it is: `"Hilletia(?)"`, `"R...rup"`, `[onleesbaar]`. Do not normalise names in the transcription; normalise only in the person's `name`/`aka`.
 
@@ -24,6 +24,6 @@ Readings are provisional until a person confirms them. Earlier mistakes came fro
 
    If that settles it, record the reading with the other source cited and say how it was settled; do not ask.
 
-7. **Ask before building on doubt.** When a word that matters (a name, a date, a relationship) is still uncertain, park it: `npx kwartiertje ask <Bxx> "<question>" --kind reading --file <file> --px <box from enhance> --reading "<your reading>" --checked "<what you looked at and what it gave>"`. Use `--kind crop` when only a sharper scan from the archive viewer would settle it. Facts that depend on an open question get grade H or stay out until it is answered. Say in one line that you parked it; do not ask in chat.
+7. **Ask before building on doubt.** When a word that matters (a name, a date, a relationship) is still uncertain, park it: `npx kwartiertje ask <Bxx> "<question>" --kind reading --file <file> --px <box from enhance> --reading "<your reading>" --checked "<what you looked at and what it gave>"`. Use `--kind crop` when only a sharper scan from the archive viewer would settle it. Facts that depend on an open question get grade H or stay out until it is answered. Say in one line that you parked it; do not ask in chat, also not when the person is in the session: readings and crops always go through `ask`, so the answer stays with the scan.
 
 8. **Save a crop the person should see** with `--save <Bxx>` on enhance; it is stored with the source as a crop of the original.

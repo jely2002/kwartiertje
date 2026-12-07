@@ -19,8 +19,8 @@ const round = (n) => Number(Number(n).toFixed(4));
 
 // Nominatim often answers a town name with its municipality boundary, whose centroid can lie in a lake or polder.
 // Prefer the town's own place node: a direct place hit, or the node linked to a boundary.
-async function locate(q) {
-  const hits = await getJson(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, countrycodes: 'nl', format: 'jsonv2', limit: '10', dedupe: '0' })}`);
+async function locate(q, countries = 'nl') {
+  const hits = await getJson(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ q, countrycodes: countries, format: 'jsonv2', limit: '10', dedupe: '0' })}`);
   if (!hits?.length) return null;
   const base = q.split(',')[0].trim();
   for (const hit of hits) {
@@ -43,10 +43,17 @@ async function locate(q) {
 
 const query = (name) => name.replace(/,.*$/, '').replace(/\s*\bNH\b/, ', Noord-Holland');
 
-const lookups = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const ci = argv.indexOf('--country');
+const countries = ci > -1 ? argv[ci + 1] : 'nl';
+if (ci > -1 && !/^[a-z]{2}(,[a-z]{2})*$/.test(countries || '')) {
+  console.error('--country: landcodes als nl of nl,de,dk.');
+  process.exit(2);
+}
+const lookups = argv.filter((a, i) => i !== ci && i !== ci + 1);
 if (lookups.length) {
   for (const name of lookups) {
-    const hit = await locate(query(name));
+    const hit = await locate(query(name), countries);
     console.log(hit ? `${name} → ${hit.lat}, ${hit.lon}  ${hit.found}` : `${name} → niet gevonden`);
   }
   process.exit(0);
@@ -62,8 +69,10 @@ Object.values(D.families).forEach((f) => f.events.forEach((e) => e.place && used
 const missing = [...used].filter((p) => !known.has(placeKey(p)));
 if (!missing.length) { console.log('Alle plaatsen hebben coördinaten.'); process.exit(0); }
 
+const doubtful = [];
 for (const name of missing) {
-  const hit = await locate(query(name));
+  const hit = await locate(query(name), countries);
+  if (hit && /geen plaatsknoop/.test(hit.found)) doubtful.push(name);
   if (hit) {
     places[name] = { ...hit, checked: false };
     console.log(`${name} → ${hit.lat}, ${hit.lon}  ${hit.found}`);
@@ -74,3 +83,4 @@ for (const name of missing) {
 const sorted = Object.fromEntries(Object.keys(places).sort((a, b) => a.localeCompare(b, 'nl')).map((k) => [k, places[k]]));
 fs.writeFileSync(FILE, HEADER + yaml.dump(sorted, { lineWidth: 140 }));
 console.log(`\n${missing.length} opgezocht; zie data/places.yaml.`);
+if (doubtful.length) console.log(`Geen plaats gevonden, maar een straat, gebouw of gebied; controleer met de hand: ${doubtful.join(', ')}. Een buitenlandse plaats: kwartiertje geocode --country de "<plaats>".`);

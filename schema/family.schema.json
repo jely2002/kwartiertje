@@ -42,7 +42,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "pattern": "^B\\d{2,3}$"
+            "pattern": "^B\\d{2,}$"
           }
         },
         "note": {
@@ -101,7 +101,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^B\\d{2,3}$"
+              "pattern": "^B\\d{2,}$"
             }
           },
           "note": {
@@ -138,7 +138,7 @@
             "type": "array",
             "items": {
               "type": "string",
-              "pattern": "^B\\d{2,3}$"
+              "pattern": "^B\\d{2,}$"
             }
           },
           "note": {

@@ -37,25 +37,26 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje find <words> [year]` | Find people, sources and tasks, tolerant of spelling variants |
 | `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
 | `kwartiertje next-id` | Next free source, task and review number |
-| `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task or branch without hand-editing YAML; checks what it changed and undoes it on an error |
+| `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task, branch or portrait without hand-editing YAML; checks what it changed and undoes it on an error |
 | `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
 | `kwartiertje task done\|drop <Rxx>` | Close a research task with its result, or fold a duplicate into another task (`--into`) |
+| `kwartiertje task needs <Rxx> visit\|request\|paid\|online` | Mark a task that cannot be done online; the viewer tags it and `status` counts them |
 | `kwartiertje add searched <person\|fam-id>` | Record a search that found nothing (what, which book or places, which years, and whether only an index or the register itself was searched), so it isn't repeated and the Religie page can flag parents before 1811 who are in no church book |
 | `kwartiertje remove <person\|fam-id>` | Drop a duplicate person or family once nothing else names it; the file moves to `archive/removed/` |
 | `kwartiertje rename <person\|fam-id> <new-id>` | Change an id, for example when the year in it turns out wrong; every reference in `data/` follows, review questions and `scans.tsv` keep the old id as history, and the change is logged in `archive/renamed.tsv` |
 | `kwartiertje remove-file <Bxx> <file>` | Take a wrong scan off a source; the file and its origin row move to `archive/removed/` |
 | `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
-| `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link |
+| `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link; filters on place, event, role and source type |
 | `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
 | `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Plaatsen → Samen |
 | `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |
 | `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; every request from every process in the folder is spaced per host |
-| `kwartiertje enhance <file>` | Readable crop of a scan: contrast, colour channel, strips; reports the pixel box for `ask --px` |
+| `kwartiertje enhance <file>` | Readable crop of a scan (also from a PDF): contrast, colour channel, strips, rotation; reports the pixel box for `ask --px` |
 | `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
 | `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
 | `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |
 | `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
-| `kwartiertje geocode` | Look up coordinates for new places (OpenStreetMap Nominatim) |
+| `kwartiertje geocode [--country nl,de]` | Look up coordinates for new places (OpenStreetMap Nominatim) and list doubtful results to check |
 | `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv`; `--origin <Bxx/file> <url>` corrects a mistyped origin |
 | `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen and Religie, per feature, and Namen: first names over time, naming after grandparents, names given twice in one family), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems) |
 
@@ -70,7 +71,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 
 From a local checkout: `claude plugin marketplace add ../kwartiertje --scope local`, then `claude plugin install kwartiertje@kwartiertje --scope local`, in the family folder.
 
-- **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents), `read-scan`, `page-book`, `process-reviews`, `compare` (overlap between two ancestries, turned into research tasks).
+- **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents; its reference pages cover the time before 1811, routes through archive websites and search methods), `read-scan`, `page-book`, `process-reviews`, `compare` (overlap between two ancestries, turned into research tasks).
 - **Agents:** `line-researcher` (one branch each, in parallel, archive indexes only, writes with `kwartiertje add`), `scan-fetcher` (gets scans from archives that block scripts, in a browser tab of its own) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
 - **Mod** (`mod/`, installed separately as `kwartiertje-run@kwartiertje`): `/onderzoek <goal> [--dead-ends 3 --sources 40 --turns 25]` starts a research run that continues after every turn until the budget is used up, pauses when it is interrupted, stalls or needs you, and its state comes back after a compaction through the plugin's session start; `/kwartiertje` opens a pane with the run, review questions, tasks and cooling archives. Browser navigation to a cooling host is refused. Test with `claude plugin test mod`.
 - **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down or only works in the browser are refused.
