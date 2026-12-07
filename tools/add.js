@@ -8,10 +8,13 @@ import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList,
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
 import { settleForSource } from '../lib/queue.js';
 import { importFiles, recentDownloads, METHODS, stamp } from '../lib/scans.js';
+import { featuresOf } from '../viewer/features.js';
+import { DENOMS, normalizeDenom } from '../viewer/denominations.js';
 
 const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
 
-  source  --title --kind --read A|I|S|F [--date --place --archive --reference --url --status --summary --notes]
+  source  --title --kind --read A|I|S|F [--denomination <kerk> --date --place --archive --reference --url --status --summary --notes]
+          --denomination: van welke kerk een kerkboek is (hervormd, rooms-katholiek, luthers, …)
           [--file <pad>]... [--download [n]] [--origin <url>]... [--method ${METHODS.join('|')}] [--file-note] [--keep]
           Maakt de volgende Bxx aan, verplaatst de bestanden naar scans/Bxx/ en legt hun herkomst vast.
   file    <Bxx> [--file <pad>]... [--download [n]] --origin <url> [--method]   bestanden bij een bestaande bron
@@ -26,7 +29,7 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
 
 Ook:
   kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]
-          persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, date, place,
+          persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, denomination, date, place,
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
   kwartiertje task done <Rxx> "<wat eruit kwam>"   taak afronden
   kwartiertje task drop <Rxx> (--into <Ryy> | --reason "…")   dubbele taak laten opgaan in een andere, of schrappen
@@ -83,6 +86,14 @@ if (opts.stdin) {
 }
 
 const D = load();
+const FEAT = featuresOf(D.config);
+const DENOM_LIST = DENOMS.map((d) => d.id).join(', ');
+const yearIn = (d) => Number(String(d ?? '').match(/\d{4}/)?.[0]) || null;
+function denomination(value, year) {
+  const id = normalizeDenom(value, year);
+  if (!id) fail(`"${value}" is geen bekend kerkgenootschap. Kies uit: ${DENOM_LIST}.`);
+  return id;
+}
 const list = (v) => (Array.isArray(v) ? v : String(v ?? '').split(',')).map((s) => String(s).trim()).filter(Boolean);
 const need = (...keys) => { for (const k of keys) if (opts[k] === undefined || opts[k] === '') fail(`--${k} is verplicht.\n\n${USAGE}`); };
 const schemaEnum = (schema, field) => JSON.parse(fs.readFileSync(path.join(ENGINE, 'schema', `${schema}.schema.json`), 'utf8')).properties[field].enum;
@@ -190,7 +201,7 @@ const COMMANDS = {
       fail(e.message);
     }
     const doc = {
-      id, title: opts.title, kind: opts.kind, date: opts.date, place: opts.place, read: opts.read, archive: opts.archive,
+      id, title: opts.title, kind: opts.kind, denomination: opts.denomination ? denomination(opts.denomination, yearIn(opts.date)) : undefined, date: opts.date, place: opts.place, read: opts.read, archive: opts.archive,
       reference: opts.reference, url: opts.url, status: opts.status, files, summary: opts.summary, notes: opts.notes,
     };
     fs.writeFileSync(file, `${schemaHeader(file, 'source')}${emit(doc)}\n`);
@@ -243,8 +254,14 @@ const COMMANDS = {
     const doc = isFam ? family(id) : person(id);
     const types = isFam ? FAMILY_EVENTS : FACT_TYPES;
     if (!types.includes(opts.type)) fail(`--type moet een van ${types.join(', ')} zijn.`);
-    if (opts.type === 'occupation' && !opts.value) fail('Een beroep hoort in --value, zoals het in de bron staat (--value "arbeider"); --note is voor de omstandigheden.');
-    const item = { type: opts.type, value: opts.value, date: opts.date, place: opts.place, ...graded(), note: opts.note };
+    if (FEAT.has('occupations') && opts.type === 'occupation' && !opts.value) fail('Een beroep hoort in --value, zoals het in de bron staat (--value "arbeider"); --note is voor de omstandigheden.');
+    let value = opts.value;
+    if (FEAT.has('religion') && opts.type === 'religion') {
+      if (!value) fail(`Een kerkgenootschap hoort in --value; kies uit: ${DENOM_LIST}.`);
+      value = denomination(value, yearIn(opts.date));
+      if (value !== String(opts.value).toLowerCase().trim()) opts.note = [opts.note, `In de bron: “${opts.value}”.`].filter(Boolean).join(' ');
+    }
+    const item = { type: opts.type, value, date: opts.date, place: opts.place, ...graded(), note: opts.note };
     const target = dataFile(doc);
     write(target, appendToList(fs.readFileSync(target, 'utf8'), isFam ? 'events' : 'facts', item, { before: isFam ? ['children', 'notes'] : ['notes'] }));
     verify();
@@ -336,7 +353,7 @@ const COMMANDS = {
     const value = valueParts.join(' ');
     if (!id || !field || !valueParts.length) fail(`Gebruik: kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]\n\n${USAGE}`);
     const PERSON = ['name', 'aka', 'branch', 'line', 'living', 'sex'];
-    const SOURCE = ['read', 'status', 'title', 'kind', 'date', 'place', 'archive', 'reference', 'url'];
+    const SOURCE = ['read', 'status', 'title', 'kind', 'denomination', 'date', 'place', 'archive', 'reference', 'url'];
     const ITEM = ['value', 'grade', 'date', 'place', 'note'];
     let doc;
     let at;
@@ -347,6 +364,7 @@ const COMMANDS = {
       if (!SOURCE.includes(field)) fail(`Bij een bron kan: ${SOURCE.join(', ')}. Lange tekst (summary, notes): de Edit-tool.`);
       if (field === 'read' && !['A', 'I', 'S', 'F'].includes(v)) fail('read moet A, I, S of F zijn.');
       if (field === 'kind' && !schemaEnum('source', 'kind').includes(v)) fail(`kind moet een van ${schemaEnum('source', 'kind').join(', ')} zijn.`);
+      if (field === 'denomination') v = denomination(v, yearIn(doc.date));
       at = [field];
     } else {
       const isFam = id.startsWith('fam-');
@@ -356,6 +374,7 @@ const COMMANDS = {
         const sel = selectItem(doc, id);
         if (!sel.item) fail(`Niets gevonden in ${id}.`);
         if (field === 'grade') grade(v);
+        if (field === 'value' && FEAT.has('religion') && sel.item.type === 'religion') v = denomination(v, yearIn(sel.item.date));
         at = [...sel.at, field];
       } else if (!isFam && PERSON.includes(field)) {
         if (field === 'branch' && !D.config.branches?.[v]) fail(`Tak ${v} staat niet in data/config.yaml. Voeg hem toe met: kwartiertje add branch ${v} "<Naam>"`);

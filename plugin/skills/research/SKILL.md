@@ -47,11 +47,12 @@ The scans are the valuable part: they confirm the index, correct it, and often n
 
 - Index first: `npx kwartiertje search "<name>" --year a-b --place …`, then `search --show archive:id` for the full record. Try spelling variants (`~name` is phonetic; patronymics; Latin or German forms of given names).
 - A host that is cooling down (exit code 3) means: work on something else. Exit code 4 means browser-only: put it on the scan list. Never loop or sleep-retry.
+- With the `religion` feature on, check the family's church first (Overzicht → Religie, or the `denomination` of the books their other records are in) and search that church's register; for a mixed couple, search both. A baptism missing from the hervormd book is often in the RK, Lutheran or Mennonite one.
 - Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found.
 
 ## 6. Recording
 
-Every finding goes in through `npx kwartiertje add` (source with scan and origin first, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, the person's `notes` for a failed index search ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
+Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, the person's `notes` for a failed index search ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
 
 ## 7. Report once
 

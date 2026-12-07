@@ -4,6 +4,9 @@ import { mountLink } from '/viewer/link.js';
 import { mountMap } from '/viewer/map.js';
 import { mountSamen } from '/viewer/samen.js';
 import { mountBeroepen } from '/viewer/beroepen.js';
+import { mountReligie } from '/viewer/religie.js';
+import { featuresOf } from '/viewer/features.js';
+import { religionEvidence } from '/viewer/denominations.js';
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
 import { mountReview, openReviews, checkedMark } from '/viewer/review.js';
 
@@ -242,7 +245,8 @@ function pageOverview() {
       <div class="card"><div class="big">${nScans}</div>gekoppelde bestanden</div>
       <div class="card"><div class="big">${open.length}</div><a href="#/onderzoek">open onderzoekstaken</a></div>
       ${openReviews(D).length ? `<div class="card"><div class="big">${openReviews(D).length}</div><a href="#/controle">vragen om te controleren</a></div>` : ''}
-      <div class="card"><div class="big">${Object.values(D.people).filter((p) => p.facts.some((f) => f.type === 'occupation')).length}</div><a href="#/beroepen">personen met een beroep</a></div>
+      ${pageOn('beroepen') ? `<div class="card"><div class="big">${Object.values(D.people).filter((p) => p.facts.some((f) => f.type === 'occupation')).length}</div><a href="#/beroepen">personen met een beroep</a></div>` : ''}
+      ${pageOn('religie') ? `<div class="card"><div class="big">${Object.keys(religionEvidence(D)).length}</div><a href="#/religie">personen met een kerk</a></div>` : ''}
       ${IX.loose.length ? `<div class="card"><div class="big">${IX.loose.length}</div><a href="#/personen">losse groepen (${IX.loose.reduce((n, g) => n + g.members.length, 0)} personen)</a></div>` : ''}
       <div class="card"><div class="big">${D.unsorted.length}</div><a href="#/problemen">bestanden niet gekoppeld</a></div>
       ${errors ? `<div class="card"><div class="big">${errors}</div><a href="#/problemen">fouten in data</a></div>` : ''}
@@ -655,7 +659,7 @@ function pageProblems() {
 
 // ---------- router ----------
 const GROUPS = {
-  overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen']],
+  overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen'], ['religie', 'Religie']],
   personen: [['personen', 'Lijst'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['verband', 'Verband']],
   plaatsen: [['plaatsen', 'Kaart'], ['samen', 'Samen']],
   bronnen: [],
@@ -668,8 +672,10 @@ for (const [p, sub] of Object.entries(SUB_OF)) GROUP_OF[p] = GROUP_OF[sub];
 const subnavEl = document.getElementById('subnav');
 const PERSON_PAGES = new Set(['persoon', 'kaart', 'stamboom', 'nakomelingen']);
 const withPerson = (p, id) => (!id ? p : p === 'personen' ? p : p === 'verband' ? `verband/${D.config.root}/${id}` : `${p}/${id}`);
+const FEATURE_OF = { beroepen: 'occupations', religie: 'religion' };
+const pageOn = (p) => !FEATURE_OF[p] || featuresOf(D.config).has(FEATURE_OF[p]);
 function renderSubnav(group, current, person) {
-  const pages = GROUPS[group] || [];
+  const pages = (GROUPS[group] || []).filter(([p]) => pageOn(p));
   subnavEl.hidden = pages.length < 2;
   document.body.classList.toggle('has-sub', pages.length >= 2);
   subnavEl.innerHTML = pages.map(([p, label, count]) => {
@@ -706,6 +712,16 @@ function route() {
     mountReview(app, { ...ctx, pLink }, arg);
     const h = app.querySelector('h1')?.textContent;
     document.title = `${arg ? `${arg} · ` : ''}${h && !arg ? h : 'Controle'} · ${site()}`;
+    return;
+  }
+  if (FEATURE_OF[page] && !pageOn(page)) {
+    app.innerHTML = `<h1>Niet ingeschakeld</h1><p>Deze stamboom houdt ${page === 'beroepen' ? 'beroepen' : 'kerkgenootschappen'} niet gestructureerd bij. Zet <code>${FEATURE_OF[page]}</code> in <code>features</code> in data/config.yaml om dat aan te zetten.</p>`;
+    document.title = site();
+    return;
+  }
+  if (page === 'religie') {
+    document.title = `Religie · ${site()}`;
+    mountReligie(app, { ...ctx, pLink });
     return;
   }
   if (page === 'beroepen') {

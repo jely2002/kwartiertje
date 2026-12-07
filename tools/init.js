@@ -3,12 +3,16 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { ENGINE } from '../lib/paths.js';
 
+import { FEATURES } from '../viewer/features.js';
+
 const USAGE = `Gebruik: kwartiertje init [map] --title "Familie De Vries" [opties]
 
   --root "<volledige naam>"   startpersoon (meestal jijzelf); wordt als levend vastgelegd
   --born <jaar>               geboortejaar van de startpersoon (voor het id)
   --sex M|F                   geslacht van de startpersoon
-  --reviewer <naam>           wie controlevragen beantwoordt (standaard de voornaam van --root)`;
+  --reviewer <naam>           wie controlevragen beantwoordt (standaard de voornaam van --root)
+  --features a,b              wat er extra gestructureerd wordt bijgehouden (standaard niets):
+${Object.entries(FEATURES).map(([k, v]) => `                                ${k}: ${v}`).join('\n')}`;
 
 const args = process.argv.slice(2);
 const opts = {};
@@ -61,12 +65,19 @@ if (opts.root) {
   write(`data/people/${rootId}.yaml`, dump(person));
 }
 
+const features = String(opts.features || '').split(',').map((s) => s.trim()).filter(Boolean);
+for (const f of features) if (!FEATURES[f]) {
+  console.error(`Onbekende feature "${f}". Kies uit: ${Object.keys(FEATURES).join(', ')}.`);
+  process.exit(2);
+}
 const reviewer = opts.reviewer || (opts.root ? opts.root.split(/\s+/)[0] : null);
 write('data/config.yaml', [
   `root: ${rootId || ''}`,
   `title: ${JSON.stringify(opts.title)}`,
   '# Wie controlevragen (data/reviews/) mag beantwoorden in de viewer.',
   `reviewers: [${reviewer ? JSON.stringify(reviewer) : ''}]`,
+  `# Wat er extra wordt bijgehouden: ${Object.keys(FEATURES).join(', ')}. Een lege lijst: geen van beide.`,
+  `features: [${features.join(', ')}]`,
   '# Takken voor filteren in de viewer. Volgorde = volgorde in de keuzelijst.',
   'branches:',
   branch ? `  ${branch.key}: ${JSON.stringify(branch.label)}` : '  hoofdtak: Hoofdtak',

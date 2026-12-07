@@ -15,6 +15,10 @@
     "title": {
       "type": "string"
     },
+    "denomination": {
+      "enum": ["hervormd", "rooms-katholiek", "gereformeerd", "luthers", "doopsgezind", "remonstrants", "waals", "joods", "protestants", "evangelisch", "anders", "geen"],
+      "description": "Van welke kerk een kerkboek is"
+    },
     "kind": {
       "enum": [
         "burgerlijke-stand",

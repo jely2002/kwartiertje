@@ -12,12 +12,19 @@ Built to be worked on together with an AI agent: compact commands to find and sh
 mkdir familie-de-vries && cd familie-de-vries
 npm init -y
 npm install github:<account>/kwartiertje
-npx kwartiertje init --title "Familie De Vries" --root "Anna de Vries" --born 1996 --sex F
+npx kwartiertje init --title "Familie De Vries" --root "Anna de Vries" --born 1996 --sex F --features occupations,religion
 npm run check
 npm start            # http://localhost:4747
 ```
 
 `init` creates `data/` with the root person, `config.yaml`, a `.gitignore` that keeps scans and archive material out of git, npm scripts for every command, and a `CLAUDE.md` that imports the agent rules from `AGENTS.md`.
+
+`--features` picks what is tracked as structured data, and can be changed later in `features:` in `config.yaml`:
+
+- `occupations`: occupations in a fact's `value`, grouped by HISCLASS on Overzicht → Beroepen and as a map layer.
+- `religion`: the church of each church register (`denomination`) and `religion` facts, with Overzicht → Religie (churches over time, mixed marriages, registers still without a church) and a map layer.
+
+Without `--features`, init tracks neither. A folder whose `config.yaml` has no `features:` at all (made before this setting) keeps occupations on.
 
 Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` points at another one.
 
@@ -47,7 +54,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
 | `kwartiertje geocode` | Look up coordinates for new places (OpenStreetMap Nominatim) |
 | `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv` |
-| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems) |
+| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen and Religie, per feature), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems) |
 
 ## Claude Code plugin
 
