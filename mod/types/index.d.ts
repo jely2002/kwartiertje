@@ -26,6 +26,7 @@ export type Run = {
   stopReason?: string
   waitingOn?: number
   budgetNoticeSent?: boolean
+  startGenerations?: { gen: number; known: number; open: number }[]
 }
 
 export type Status = {
@@ -38,7 +39,10 @@ export type Status = {
   cooling: { host: string; until: string; reason: string }[]
   books: { id: string; title: string; ranges: number }[]
   scans?: { waiting: number; person: number }
+  generations?: Generation[]
 }
+
+export type Generation = { gen: number; known: number; of: number; hypothesis: number; noParents: string[]; oneParent: string[] }
 
 declare module 'claude-code' {
   interface PluginState {

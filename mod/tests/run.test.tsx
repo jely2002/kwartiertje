@@ -2,7 +2,7 @@ import { expect, mock, test } from 'claude-code/testing'
 
 const FAM = '/fam'
 
-function engine(on: any, opts: { sources?: number[]; hosts?: string } = {}) {
+function engine(on: any, opts: { sources?: number[]; hosts?: string; generations?: any[]; warnings?: number } = {}) {
   const sources = [...(opts.sources ?? [100])]
   const submitted: string[] = []
   const files: Record<string, string> = {}
@@ -20,7 +20,7 @@ function engine(on: any, opts: { sources?: number[]; hosts?: string } = {}) {
   })
   on('process.run', () => {
     const n = sources.length > 1 ? sources.shift()! : sources[0]!
-    const status = { people: 10, sources: n, errors: 0, warnings: 0, reviews: { answered: [], open: [] }, tasks: { open: 1, priority1: 0 }, cooling: [], books: [] }
+    const status = { people: 10, sources: n, errors: 0, warnings: opts.warnings ?? 0, reviews: { answered: [], open: [] }, tasks: { open: 1, priority1: 0 }, cooling: [], books: [], generations: opts.generations ?? [] }
     return { value: { exitCode: 0, stdout: JSON.stringify(status), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('prompt.submit', (_: any, e: any) => {
@@ -138,7 +138,35 @@ test('the pane shows the run and the family status, on terminal and desktop', as
       props: { title: 'Kwartiertje', isFocused: false, bodyColumns: 50, placement: 'dock', scroll: { offset: 0, bodyRows: 30 }, view: {} },
     } as any)
     expect((await ui.find({ type: 'Text', text: /Ouders van Jan/ }))?.text).toBe('Ouders van Jan')
-    expect((await ui.find({ type: 'Text', text: /personen/ }))?.text).toMatch(/10 personen, 100 bronnen, check schoon/)
+    expect((await ui.find({ type: 'Text', text: /personen/ }))?.text).toBe('10 personen')
+    expect((await ui.find({ type: 'Text', text: /^\d+ bronnen$/ }))?.text).toBe('100 bronnen')
+    expect((await ui.find({ type: 'Text', text: /check/ }))?.text).toBe('check schoon')
+    await ui.unmount()
+  }
+})
+
+test('the pane shows progress on the frontier generation, on every surface', async ($, on) => {
+  const gens = (open7: number, known8: number) => [
+    { gen: 7, known: 123, of: 128, hypothesis: 0, noParents: Array.from({ length: open7 }, (_, i) => `p${i}`), oneParent: [] },
+    { gen: 8, known: known8, of: 256, hypothesis: 0, noParents: [], oneParent: [] },
+  ]
+  const current = gens(111, 23)
+  const { clock } = engine(on, { sources: [561], warnings: 1, generations: current })
+  on('tool.call', () => ({ result: {} }))
+  await $.session.start({ cwd: FAM, surface: 'desktop', isInteractive: true })
+  await $.command.run({ command: 'onderzoek', args: 'Ouders vinden voor generatie 7. Eerst de burgerlijke stand. --sources 120' } as any)
+  await clock.advance(1)
+  current.splice(0, current.length, ...gens(100, 30))
+  await $.tool.call({ tool: 'mcp__kwartiertje-run__run_progress', kind: 'found', note: 'overlijden gevonden', where: 'B700' } as any)
+  await clock.advance(61_000)
+
+  for (const surface of ['terminal', 'desktop', 'mobile'] as const) {
+    const ui = await $.ui.mount({ plugin: 'kwartiertje-run', component: 'Pane', requestId: 'kwartiertje', surface, props: { title: 'Kwartiertje', isFocused: false, bodyColumns: 50, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} } } as any)
+    expect((await ui.find({ type: 'Text', text: /^Ouders vinden voor generatie 7\.$/ }))?.text).toBeTruthy()
+    expect((await ui.find({ type: 'Text', text: /11 van 111 ouders/ }))?.text).toBeTruthy()
+    expect((await ui.find({ type: 'Text', text: /30\/256 \(\+7\)/ }))?.text).toBeTruthy()
+    expect((await ui.find({ type: 'Text', text: /^1 waarschuwing$/ }))?.text).toBeTruthy()
+    expect((await ui.find({ type: 'Text', text: /overlijden gevonden/ }))?.text).toBeTruthy()
     await ui.unmount()
   }
 })

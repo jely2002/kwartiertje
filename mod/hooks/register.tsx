@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Budget, Run, RunEvent, RunEventKind, Status } from '../types'
+import type { Budget, Generation, Run, RunEvent, RunEventKind, Status } from '../types'
 
 const PLUGIN = 'kwartiertje-run'
 const PANE = 'kwartiertje'
@@ -169,6 +169,7 @@ export const register: Register = on => {
     const fresh: Run = {
       goal, budget, startedAt: now(), startSources: status?.sources ?? 0, sourcesNow: status?.sources ?? 0,
       deadEndsInRow: 0, deadEndsTotal: 0, found: 0, turns: 0, quietTurns: 0, events: [], state: 'running',
+      startGenerations: (status?.generations ?? []).map((g) => ({ gen: g.gen, known: g.known, open: g.noParents.length + g.oneParent.length })),
     }
     await saveRun($, fresh)
     void $.ui.open({ id: PANE, title: 'Kwartiertje' })
@@ -278,63 +279,128 @@ export const register: Register = on => {
     const status = await read($, statusAtom)
     const project = await read($, projectAtom)
     if (!project) return <Text dimColor>Geen Kwartiertje-map in deze sessie.</Text>
+    const terminal = e.surface === 'terminal'
+    const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+    const Meter = ({ value, max, mark }: { value: number; max: number; mark?: boolean }) => {
+      const f = Math.max(0, Math.min(1, value / Math.max(1, max)))
+      if (terminal) return <Text>{'█'.repeat(Math.round(f * 12))}{'░'.repeat(12 - Math.round(f * 12))}</Text>
+      return (
+        <Box flexGrow={1} height={6} backgroundColor="promptBorder" overflow="hidden">
+          <Box width={`${Math.round(f * 100)}%`} height={6} backgroundColor={mark ? 'warning' : 'claude'} />
+        </Box>
+      )
+    }
+    const Row = ({ label, value, max, text, mark }: { label: string; value: number; max: number; text: string; mark?: boolean }) => (
+      <Box flexDirection="row" alignItems="center" gap="sm">
+        <Box width={terminal ? 11 : 84}><Text size="footnote" dimColor>{label}</Text></Box>
+        <Meter value={value} max={max} mark={mark} />
+        <Box width={terminal ? 14 : 118} justifyContent="flex-end"><Text size="footnote" tabular>{text}</Text></Box>
+      </Box>
+    )
+    const Section = ({ title, children }: { title: string; children: unknown }) => (
+      <Box flexDirection="column" gap="xs" marginTop="md">
+        <Text size="caption" weight="semibold" dimColor>{title.toUpperCase()}</Text>
+        {children}
+      </Box>
+    )
+    const Chip = ({ text, strong }: { text: string; strong?: boolean }) => (
+      <Box paddingX="sm" borderStyle="round" borderColor={strong ? 'warning' : 'promptBorder'}>
+        <Text size="footnote" weight={strong ? 'semibold' : 'regular'}>{text}</Text>
+      </Box>
+    )
+
+    const stateText = !run ? '' : run.state === 'running' ? (run.waitingOn ? `wacht op ${plural(run.waitingOn, 'agent', 'agents')}` : 'loopt') : run.state === 'paused' ? 'gepauzeerd' : 'klaar'
+    const [lead, ...restGoal] = (run?.goal ?? '').split(/(?<=[.!?])\s+/)
     const added = run ? run.sourcesNow - run.startSources : 0
-    const bar = (n: number, max: number) => `${'█'.repeat(Math.min(10, Math.round((n / Math.max(1, max)) * 10)))}${'░'.repeat(Math.max(0, 10 - Math.round((n / Math.max(1, max)) * 10)))} ${n}/${max}`
-    const room = Math.max(3, (e.viewport?.rows ?? 30) - 22)
+
+    // The frontier: the generation with the most open ends, and the one above it.
+    const gens: Generation[] = status?.generations ?? []
+    const open = (g: Generation) => g.noParents.length + g.oneParent.length
+    const frontier = gens.reduce<Generation | null>((best, g) => (!best || open(g) > open(best) ? g : best), null)
+    const above = frontier && gens.find((g) => g.gen === frontier.gen + 1)
+    const startOf = (gen: number) => run?.startGenerations?.find((g) => g.gen === gen)
+
+    const icon: Record<RunEventKind, string> = { found: '+', dead_end: '×', progress: '·', needs_person: '!', done: '✓' }
+    const room = Math.max(4, (e.viewport?.rows ?? 30) - 26)
+
     return (
-      <Box flexDirection="column">
-        <Text bold>Onderzoeksrun</Text>
+      <Box flexDirection="column" padding={terminal ? 0 : 'sm'}>
+        <Box flexDirection="row" justifyContent="space-between" alignItems="center">
+          <Text size="heading" weight="semibold">Onderzoeksrun</Text>
+          {run && <Chip text={stateText} strong={run.state === 'paused'} />}
+        </Box>
         {!run && <Text dimColor>Geen run. Start met /onderzoek &lt;doel&gt;.</Text>}
         {run && (
-          <Box flexDirection="column">
-            <Text>{run.goal}</Text>
-            <Text dimColor>
-              {run.state === 'running' ? (run.waitingOn ? `wacht op ${run.waitingOn} agent(s)` : 'loopt') : run.state === 'paused' ? 'gepauzeerd' : 'klaar'}
-              {run.stopReason ? `: ${run.stopReason}` : ''}
+          <Box flexDirection="column" gap="xs" marginTop="xs">
+            <Text weight="medium">{lead}</Text>
+            {restGoal.length > 0 && <Text size="footnote" dimColor>{restGoal.join(' ')}</Text>}
+            <Text size="caption" dimColor>
+              gestart {hhmm(run.startedAt)}{run.where ? ` · bij ${run.where}` : ''}{run.stopReason ? ` · ${run.stopReason}` : ''}
             </Text>
-            <Text>bronnen     {bar(added, run.budget.sources)}</Text>
-            <Text>doodlopers  {bar(run.deadEndsInRow, run.budget.deadEnds)} op rij ({run.deadEndsTotal} totaal)</Text>
-            <Text>beurten     {bar(run.turns, run.budget.turns)}</Text>
-            <Text>vondsten    {run.found}</Text>
-            {run.where && <Text dimColor>bij: {run.where}</Text>}
-            <Box>
-              {run.state === 'running' && <Button key="pause" label="Pauze" onPress={async () => { const r = await read($, runAtom); if (r) await saveRun($, { ...r, state: 'paused', stopReason: 'gepauzeerd door jou' }) }} />}
-              {run.state !== 'finished' && <Button key="stop" label="Stop" onPress={async () => { const r = await read($, runAtom); if (r) await saveRun($, { ...r, state: 'finished', stopReason: 'gestopt door jou' }) }} />}
-            </Box>
-            {run.events.slice(-room).map((ev) => (
-              <Text dimColor={ev.kind === 'progress'}>
-                {hhmm(ev.at)} {ev.kind === 'found' ? '+' : ev.kind === 'dead_end' ? '×' : ev.kind === 'needs_person' ? '!' : ev.kind === 'done' ? '✓' : '·'} {ev.note}
-              </Text>
-            ))}
           </Box>
         )}
-        <Text> </Text>
-        <Text bold>Stamboom</Text>
-        {!status && <Text dimColor>Status niet beschikbaar (kwartiertje status).</Text>}
-        {status && (
-          <Box flexDirection="column">
-            <Text>
-              {status.people} personen, {status.sources} bronnen, {status.errors ? `${status.errors} fouten` : 'check schoon'}
-              {status.warnings ? `, ${status.warnings} waarschuwingen` : ''}
-            </Text>
-            <Text>
-              controle: {status.reviews.answered.length ? `${status.reviews.answered.join(', ')} beantwoord, ` : ''}
-              {status.reviews.open.length} open
-            </Text>
-            <Text>taken: {status.tasks.open} open ({status.tasks.priority1} prio 1)</Text>
-            {status.scans && (status.scans.waiting > 0 || status.scans.person > 0) && (
-              <Text>
-                scans: {status.scans.waiting} te halen{status.scans.person ? `, ${status.scans.person} wachten op jou` : ''}
-              </Text>
+
+        {run && frontier && (
+          <Section title="Voortgang">
+            {(() => {
+              const s = startOf(frontier.gen)
+              if (!s) return <Row label={`gen ${frontier.gen}`} value={frontier.known - open(frontier)} max={frontier.known} text={`${open(frontier)} zonder ouders`} />
+              const solved = Math.max(0, s.open - open(frontier))
+              return <Row label={`gen ${frontier.gen}`} value={solved} max={s.open} text={`${solved} van ${s.open} ouders`} />
+            })()}
+            {above && (() => {
+              const s = startOf(above.gen)
+              const delta = s ? above.known - s.known : 0
+              return <Row label={`gen ${above.gen}`} value={above.known} max={above.of} text={`${above.known}/${above.of}${delta ? ` (+${delta})` : ''}`} />
+            })()}
+            <Text size="caption" dimColor>{run.found} {run.found === 1 ? 'vondst' : 'vondsten'} gemeld{run.startGenerations ? '' : ' · vergelijking met de start volgt bij de volgende run'}</Text>
+          </Section>
+        )}
+
+        {run && (
+          <Section title="Budget">
+            <Row label="bronnen" value={added} max={run.budget.sources} text={`${added} / ${run.budget.sources}`} />
+            <Row label="beurten" value={run.turns} max={run.budget.turns} text={`${run.turns} / ${run.budget.turns}`} />
+            <Row label="doodlopers" value={run.deadEndsInRow} max={run.budget.deadEnds} mark={run.deadEndsInRow >= run.budget.deadEnds - 1} text={`${run.deadEndsInRow} / ${run.budget.deadEnds} op rij`} />
+            {run.state !== 'finished' && (
+              <Box flexDirection="row" gap="sm" marginTop="xs">
+                {run.state === 'running' && <Button key="pause" label="Pauze" onPress={async () => { const r = await read($, runAtom); if (r) await saveRun($, { ...r, state: 'paused', stopReason: 'gepauzeerd door jou' }) }} />}
+                <Button key="stop" label="Stop" onPress={async () => { const r = await read($, runAtom); if (r) await saveRun($, { ...r, state: 'finished', stopReason: 'gestopt door jou' }) }} />
+              </Box>
             )}
-            {status.cooling.length === 0 && <Text dimColor>geen archief koelt af</Text>}
-            {status.cooling.map((c) => (
-              <Text>
-                koelt af: {c.host} tot {hhmm(c.until)} ({c.reason})
-              </Text>
-            ))}
-          </Box>
+          </Section>
         )}
+
+        {run && run.events.length > 0 && (
+          <Section title="Logboek">
+            {run.events.slice(-room).reverse().map((ev, i) => (
+              <Box key={`${ev.at}-${i}`} flexDirection="row" gap="sm">
+                <Box width={terminal ? 5 : 38}><Text size="footnote" tabular dimColor>{hhmm(ev.at)}</Text></Box>
+                <Box width={terminal ? 1 : 12}><Text size="footnote" weight="semibold" color={ev.kind === 'needs_person' ? 'warning' : undefined}>{icon[ev.kind]}</Text></Box>
+                <Box flexShrink={1}><Text size="footnote" dimColor={ev.kind === 'progress'} weight={ev.kind === 'found' || ev.kind === 'needs_person' ? 'medium' : 'regular'}>{ev.note}</Text></Box>
+              </Box>
+            ))}
+          </Section>
+        )}
+
+        <Section title="Stamboom">
+          {!status && <Text size="footnote" dimColor>Status niet beschikbaar (kwartiertje status).</Text>}
+          {status && (
+            <Box flexDirection="row" flexWrap="wrap" gap="xs">
+              <Chip text={`${status.people} personen`} />
+              <Chip text={`${status.sources} bronnen`} />
+              <Chip text={status.errors ? plural(status.errors, 'fout', 'fouten') : 'check schoon'} strong={status.errors > 0} />
+              {status.warnings > 0 && <Chip text={plural(status.warnings, 'waarschuwing', 'waarschuwingen')} />}
+              {status.reviews.answered.length > 0 && <Chip strong text={`${status.reviews.answered.length} beantwoord: ${status.reviews.answered.join(', ')}`} />}
+              {status.reviews.open.length > 0 && <Chip text={plural(status.reviews.open.length, 'controlevraag', 'controlevragen')} />}
+              <Chip text={`${plural(status.tasks.open, 'taak', 'taken')}${status.tasks.priority1 ? ` · ${status.tasks.priority1} prio 1` : ''}`} />
+              {status.scans && status.scans.waiting > 0 && <Chip text={`${status.scans.waiting} scans te halen`} />}
+              {status.scans && status.scans.person > 0 && <Chip strong text={plural(status.scans.person, 'scan wacht op jou', 'scans wachten op jou')} />}
+              {status.cooling.map((c) => <Chip key={c.host} strong text={`${c.host} koelt af tot ${hhmm(c.until)}`} />)}
+            </Box>
+          )}
+        </Section>
       </Box>
     )
   })
