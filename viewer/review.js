@@ -11,7 +11,8 @@ const CHOICES = {
 
 const drafts = {};
 const encPath = (p) => p.split('/').map(encodeURIComponent).join('/');
-const isImage = (f) => /\.(jpe?g|png|webp|gif)$/i.test(f || '');
+const isImage = (f) => /\.(jpe?g|png|webp|gif|pdf)$/i.test(f || '');
+const imageUrl = (f) => `/scans/${encPath(f)}${/\.pdf$/i.test(f) ? '?jpeg' : ''}`;
 const byPriority = (a, b) => (a.priority || 2) - (b.priority || 2) || a.id.localeCompare(b.id, 'en', { numeric: true });
 
 export function openReviews(D) {
@@ -25,8 +26,8 @@ export function checkedMark(s, esc) {
 }
 
 function regionView(r, esc, cls = '') {
-  if (!r.file || !isImage(r.file)) return r.file ? `<p><a href="/scans/${encPath(r.file)}" target="_blank">${esc(r.file)}</a> openen</p>` : '';
-  const url = `/scans/${encPath(r.file)}`;
+  if (!r.file || !isImage(r.file)) return r.file ? `<p>${esc(r.file)}</p>` : '';
+  const url = imageUrl(r.file);
   return `<div class="rv-crop ${cls}" data-region="${esc(JSON.stringify(r.region || null))}"><img src="${url}" alt="Uitsnede uit ${esc(r.file)}"></div>`;
 }
 
@@ -144,7 +145,7 @@ function pageDetail(ctx, id) {
         <h3>Bron</h3>
         <p>${sLink(r.source)} ${ctx.badge(s?.read)} ${esc(s?.title || '')} ${checkedMark(s, esc)}</p>
         ${r.people.length ? `<h3>Personen</h3><ul>${r.people.map((p) => `<li>${pLink(p)}</li>`).join('')}</ul>` : ''}
-        ${fullUrl && isImage(r.file) ? `<h3>Hele scan</h3><a class="rv-full" href="${fullUrl}" target="_blank" title="Openen op ware grootte"><img src="${fullUrl}" alt="">${r.region ? `<span class="rv-box" style="left:${r.region[0] * 100}%;top:${r.region[1] * 100}%;width:${r.region[2] * 100}%;height:${r.region[3] * 100}%"></span>` : ''}</a><p class="muted small">${esc(r.file)}</p>` : ''}
+        ${fullUrl && isImage(r.file) ? `<h3>Hele scan</h3><a class="rv-full" href="${fullUrl}" target="_blank" title="Openen op ware grootte"><img src="${imageUrl(r.file)}" alt="">${r.region ? `<span class="rv-box" style="left:${r.region[0] * 100}%;top:${r.region[1] * 100}%;width:${r.region[2] * 100}%;height:${r.region[3] * 100}%"></span>` : ''}</a><p class="muted small">${esc(r.file)}</p>` : ''}
       </aside>
     </div>`;
 }

@@ -6,6 +6,7 @@ import { DATA, SCANS, load } from './lib/load.js';
 import { ENGINE, REFERENCE, vendor } from './lib/paths.js';
 import { readReview, writeReview, today, VERDICTS } from './lib/reviews.js';
 import { appendManifestRow } from './lib/manifest.js';
+import { pdfJpeg } from './lib/pdfimage.js';
 import { loadSide, compare } from './lib/compare.js';
 
 const PORT = Number(process.env.PORT || 4747);
@@ -206,6 +207,11 @@ const server = http.createServer((req, res) => {
     if (!pathname.startsWith(prefix)) continue;
     const file = path.resolve(dir, '.' + pathname.slice(prefix.length - 1));
     if (!file.startsWith(dir + path.sep)) return res.writeHead(403).end();
+    if (prefix === '/scans/' && url.searchParams.has('jpeg') && /\.pdf$/i.test(file)) {
+      const jpeg = fs.existsSync(file) && pdfJpeg(file);
+      if (!jpeg) return res.writeHead(404).end('Geen afbeelding in deze PDF');
+      return res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Content-Length': jpeg.length, 'Cache-Control': 'max-age=300' }).end(jpeg);
+    }
     return sendFile(res, file);
   }
 
