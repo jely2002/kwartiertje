@@ -32,7 +32,7 @@ export function mountNamen(root, ctx) {
 
     const heat = groups.length ? `
       <div class="heat-wrap"><table class="heat">
-        <tr><th></th>${full.map((c) => `<th class="heat-col"><span>${c}</span><span class="muted small">n=${colN[c]}</span></th>`).join('')}<th class="muted small">totaal</th></tr>
+        <tr><th class="heat-namecol"></th>${full.map((c) => `<th class="heat-col"><span>${c}</span><span class="muted small">n=${colN[c]}</span></th>`).join('')}<th class="muted small heat-totalcol">totaal</th></tr>
         ${groups.map((g) => `<tr><th class="heat-name" title="${esc(spellings(g).join(', '))}">${esc(g)}${spellings(g).length ? ` <span class="muted small">+${spellings(g).length}</span>` : ''}</th>${full.map((c) => {
           const n = cellOf(g, c).length;
           if (!n) return '<td class="heat-cell empty"></td>';

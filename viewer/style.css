@@ -505,13 +505,16 @@ details.done-tasks > summary { cursor: pointer; color: var(--ink-2); margin-bott
 .heat-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .4rem; }
 .heat-controls .chips { display: inline-flex; gap: .2rem; }
 .heat-wrap { overflow-x: auto; }
-table.heat { border-collapse: separate; border-spacing: 2px; width: auto; }
+table.heat { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
+table.heat th, table.heat td { vertical-align: middle; }
+.heat-namecol { width: 9rem; }
+.heat-totalcol { width: 3.5rem; }
 table.heat th, table.heat td { border: none; padding: 0; }
 table.heat th { text-transform: none; letter-spacing: 0; background: none; color: var(--ink); }
-.heat-col { font-weight: 500; font-size: 12px; text-align: center; min-width: 2.6rem; }
+.heat-col { font-weight: 500; font-size: 12px; text-align: center !important; }
 .heat-col span { display: block; }
 .heat-name { text-align: right; padding-right: .6rem !important; font-weight: 500; white-space: nowrap; }
-.heat-cell { width: 2.6rem; height: 1.7rem; text-align: center; font-size: 12px; border-radius: 3px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.heat-cell { height: 1.9rem; text-align: center !important; line-height: 1; font-size: 12px; border-radius: 3px; cursor: pointer; font-variant-numeric: tabular-nums; }
 .heat-cell.empty { background: var(--mark, #f3efe6); cursor: default; }
 .heat-cell:not(.empty):hover, .heat-cell.on { outline: 2px solid var(--ink); outline-offset: -1px; }
 .heat-total { padding-left: .6rem !important; }
