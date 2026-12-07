@@ -28,6 +28,7 @@ npx kwartiertje book …                # page map of an unindexed register: ima
 npx kwartiertje ask <Bxx> "<question>" [--kind reading|crop|identity|other] [--file f] [--px x,y,w,h] [--reading "…"] [--checked "…"] [--people a,b]
 npx kwartiertje reviews               # open and answered review questions; close Vxx "<what you did>"; --backfill
 npx kwartiertje check                 # validate everything; --all includes notices. Must end with 0 errors
+npx kwartiertje status --gen <n>      # ancestors in generation n without (both) parents: the open ends
 npx kwartiertje next-id               # next free source (Bxx), task (Rxx) and review (Vxx) number
 npx kwartiertje export                # GEDCOM to export/stamboom.ged, (possibly) living people left out
 npx kwartiertje provenance            # checksum + origin rows for scans added by hand; --verify, --import <tsv>, --origin <Bxx/file> <url> to fix a mistyped origin
@@ -122,6 +123,7 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
   - **Use it to search.** A family's church says which book to open: a Catholic family's baptisms are in the RK parish book, not the hervormd DTB. For mixed couples (Overzicht → Religie lists them), search both churches' books for the children and the marriage.
   - **Not in any church book.** A parent whose marriage or children fall before 1811 belongs in a church book. Once the books of the place have been searched without result (`add searched … --where Bxx`, which takes the book's church), the Religie page lists them as a signal: try the churches that are harder to find (doopsgezind, joods, luthers, a neighbouring parish) before concluding anything.
 - **Names as a lead.** Overzicht → Namen predicts the first name of an unknown grandparent from the Dutch naming custom (first son after the father's father, first daughter after the mother's mother) and lists names given twice in one family (the elder child usually died first: look for that burial). Use these to search, never as evidence.
+- **Side lines.** When an ancestor's own records are exhausted, research the siblings, the parents' burials and estates, and the godparents and witnesses for that one question; record only the relatives the question needs. Someone who may be alive, or a record still inside its legal waiting period (Dutch civil records: births 100, marriages 75, deaths 50 years), goes to the person as a question, not into the data.
 - **Living people.** `living: true` for people known to be alive. Leave `living` out otherwise: someone born less than 100 years ago without a death fact counts as possibly living and stays out of the export. Set `living: false` only for someone known to be dead without a recorded death date.
 - **Family knowledge** (grade F, sources of kind `familie`) can contain names of living relatives. Do not copy those into other notes unnecessarily.
 - Do not edit `export/` by hand; it is generated. `scans/`, `reference/`, `archive/` and `.kwartiertje/` (locks, host cooldowns, enhanced crops) are not in git; `archive/moves.tsv` logs file moves.

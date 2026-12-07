@@ -33,6 +33,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | Command | What it does |
 |---|---|
 | `kwartiertje check` | Validate all data; `--all` includes notices |
+| `kwartiertje status` | Errors, open reviews and tasks, cooling hosts, and per generation how many ancestors are found and how many still have no parents; `--gen <n>` names them |
 | `kwartiertje find <words> [year]` | Find people, sources and tasks, tolerant of spelling variants |
 | `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
 | `kwartiertje next-id` | Next free source, task and review number |

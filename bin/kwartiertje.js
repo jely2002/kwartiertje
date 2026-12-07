@@ -71,7 +71,7 @@ const HELP = {
   check: `Gebruik: kwartiertje check [--all] [--only <pad>[,<pad>]…]
   --all    ook de meldingen (info) tonen
   --only   alleen problemen in deze bestanden (data/people/x.yaml, ook met komma's); exit 1 bij fouten`,
-  status: 'Gebruik: kwartiertje status [--json]   personen, bronnen, fouten, controlevragen, taken, afkoelende hosts',
+  status: 'Gebruik: kwartiertje status [--json]   personen, bronnen, fouten, controlevragen, taken, afkoelende hosts, voorouders per generatie\n       kwartiertje status --gen <n>   voorouders in generatie n zonder (beide) ouders',
   'next-id': 'Gebruik: kwartiertje next-id   volgende vrije Bxx en Vxx (nieuwe bronnen krijgen hun nummer van add source; voorspel het niet)',
   reviews: `Gebruik: kwartiertje reviews [--all]                   open (en beantwoorde) controlevragen
        kwartiertje reviews close <Vxx> "<wat er met het antwoord is gedaan>"

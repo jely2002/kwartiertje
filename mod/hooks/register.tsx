@@ -97,7 +97,7 @@ function startPrompt(run: Run) {
     `Doel: ${run.goal}`,
     `Budget: stop na ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen of ${run.budget.turns} beurten.`,
     `Meld elke vondst, doodloper en elke nieuwe plek (boek en opname, archief, URL) met het tool mcp__${PLUGIN}__${TOOL}; de run houdt de stand bij en gaat na elke beurt vanzelf door tot het budget op is.`,
-    `Stop niet om te vragen of je door moet gaan. Heb je iets van mij nodig (captcha, login, download met toestemming, keuze tussen hypotheses), meld dat met kind needs_person; ben je klaar, met kind done en dan je eindrapport.`,
+    `Stop niet om te vragen of je door moet gaan. Heb je iets van mij nodig (captcha, login, download met toestemming, keuze tussen hypotheses, iemand die mogelijk nog leeft, een akte die nog niet openbaar is), meld dat met kind needs_person; ben je klaar, met kind done en dan je eindrapport.`,
   ].join('\n')
 }
 
@@ -114,7 +114,7 @@ export const register: Register = on => {
       isDeferred: false,
       title: 'Research progress',
       description:
-        'Report progress of the active Kwartiertje research run. kind: found (a new finding was recorded), dead_end (an open end where every reasonable search came up empty), progress (moved on; give where), needs_person (only the person can go on: captcha, login, a download that needs a yes, a choice), done (goal reached; then write the final report). note: one line. where: where you are now (book id and image, archive, URL). Returns the budget left.',
+        'Report progress of the active Kwartiertje research run. kind: found (a new finding was recorded), dead_end (an open end where every reasonable search came up empty), progress (moved on; give where), needs_person (only the person can go on: captcha, login, a download that needs a yes, a choice, a person who may be alive, a record still closed by law), done (goal reached; then write the final report). note: one line. where: where you are now (book id and image, archive, URL). Returns the budget left.',
       inputSchema: {
         type: 'object',
         properties: {

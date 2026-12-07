@@ -16,11 +16,11 @@ Before the first search, state in one or two lines:
 
 If the session has the tool `mcp__kwartiertje-run__run_progress` (a run started with `/onderzoek`), report every finding (`found`), dead end (`dead_end`), move to a new book, archive or page (`progress`, with `where`), anything only the person can do (`needs_person`) and the end (`done`) with it: the run keeps the score, continues after each turn by itself and stops when the budget is used up.
 
-Then work until the budget says stop. **Do not stop after each finding to ask "shall I continue?"**. Report progress in a short line at natural points and keep going. Stop early only for something only the person can do: a captcha or login, a paid download that needs a yes, a choice between two equally strong hypotheses that changes what to research next, or a host cooling down with nothing else left to do. A blocked script is not a reason to stop: the scan goes on the browser list.
+Then work until the budget says stop. **Do not stop after each finding to ask "shall I continue?"**. Report progress in a short line at natural points and keep going. Stop early only for something only the person can do: a captcha or login, a paid download that needs a yes, a choice between two equally strong hypotheses that changes what to research next, a host cooling down with nothing else left to do, a person who may still be alive, or a record that is still closed by law (see 5b). A blocked script is not a reason to stop: the scan goes on the browser list.
 
 ## 2. Plan the open ends
 
-`npx kwartiertje status`, then `find`/`show` the people at the frontier. List the open ends with what is known (name, year, place, spouse) and where to look. Check `npx kwartiertje book` for registers already paged, the people's `searched` lists (`show <id>`) and `data/notes/` for searches that came up empty before. Do not repeat a logged negative result unless you have a new angle.
+`npx kwartiertje status` (it shows per generation how many ancestors are found and how many have no parents yet; `status --gen <n>` names them), then `find`/`show` the people at the frontier. List the open ends with what is known (name, year, place, spouse) and where to look. Check `npx kwartiertje book` for registers already paged, the people's `searched` lists (`show <id>`) and `data/notes/` for searches that came up empty before. Do not repeat a logged negative result unless you have a new angle.
 
 ## 3. Pass one: the line from indexes
 
@@ -50,7 +50,23 @@ The scans are the valuable part: they confirm the index, correct it, and often n
 - With the `religion` feature on, check the family's church first (Overzicht → Religie, or the `denomination` of the books their other records are in) and search that church's register; for a mixed couple, search both. A baptism missing from the hervormd book is often in the RK, Lutheran or Mennonite one.
 - Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found.
 
-## 6. Recording
+## 5b. Side lines when the direct line is stuck
+
+Records of an ancestor's relatives often say what the ancestor's own record leaves out, especially before civil registration: a baptism that names only the father, a burial without parents, a marriage without a place of origin. When an open end's own baptism, marriage and burial searches are logged in its `searched` list and came up empty, or the records found do not name the parents or the origin, research the people around it before calling it a dead end:
+
+- **Siblings**: other children of the same parents in the same register. Their marriages often give the parents, an age or the place of origin; their burials can give the parents.
+- **The parents' burials and estates**: burial records (Danish and German ones especially) and estate settlements (skifte, Nachlass, boedelscheiding) often list every living child, with ages and where they live.
+- **Godparents and witnesses** at the baptisms and the marriage: often grandparents, aunts and uncles, which ties the family to a place and a generation.
+- **The partner's family**, remarriages, and notarial deeds that name the couple.
+
+Keep it narrow. Every side-line search answers one question about one open end; write the question down (`add task` or the run note) before you start. Record the relatives you need as people with the family link and the ancestor's branch, and stop there: do not follow their descendants or their own ancestry. Side-line sources count against the budget like any other. Log the side-line searches that found nothing with `add searched` on the ancestor's family (`--for other --note "siblings' marriages …"`).
+
+**Ask the person before going on**, with `needs_person` in a run (the run pauses and they get a notification) or as a question in the report:
+
+- **Someone who may be alive**: born less than 100 years ago with no death found, or the trail leads to people born after about 1925. Do not add them from an index on your own: the person decides whether to record them, and may know the answer from the family.
+- **A record still closed by law**: Dutch civil records are public after 100 years for births, 75 for marriages and 50 for deaths; other countries have their own periods (Germany: 110, 80 and 30 years). When the record you need is inside that period, name the record, its year and the archive, and ask: the person can request it as a relative or knows someone who can.
+
+
 
 Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, `add searched <person|fam-id> --for baptism|marriage|burial|children --where … --years …` for a baptism, marriage, burial or children's baptisms that is not there, the person's `notes` for other failed searches ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
 
@@ -63,4 +79,5 @@ When the budget stops you: wait for running agents to report, run `npx kwartiert
 - **still on the scan queue**: what `npx kwartiertje scans` lists as waiting or waiting for the person, with the reason;
 - **open warnings** from `check` that need the person, such as "possibly living" people (to set `living`) and facts without a source;
 - review questions parked with `ask`;
+- people who may be alive and records still closed by law that need the person (5b);
 - the next steps, merged from all researchers, best first.
