@@ -55,7 +55,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
 | `kwartiertje geocode` | Look up coordinates for new places (OpenStreetMap Nominatim) |
 | `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv` |
-| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen and Religie, per feature), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems) |
+| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen and Religie, per feature, and Namen: first names over time, naming after grandparents, names given twice in one family), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems) |
 
 ## Claude Code plugin
 

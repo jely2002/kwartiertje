@@ -497,3 +497,25 @@ details.done-tasks > summary { cursor: pointer; color: var(--ink-2); margin-bott
 .class-legend[hidden] { display: none; }
 .class-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid #24211d; margin-right: .4rem; vertical-align: -1px; }
 .class-legend .small { margin-top: .35rem; line-height: 1.35; }
+
+/* Namen */
+.tag.ok { background: #cce3fd; border-color: #1757ac; color: #0e3d7e; }
+.tag.hint { border-style: dashed; }
+.tag.warn { border: 2px solid var(--ink); font-weight: 600; background: #fde2cc; color: var(--ink); }
+.heat-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: .4rem; }
+.heat-controls .chips { display: inline-flex; gap: .2rem; }
+.heat-wrap { overflow-x: auto; }
+table.heat { border-collapse: separate; border-spacing: 2px; width: auto; }
+table.heat th, table.heat td { border: none; padding: 0; }
+table.heat th { text-transform: none; letter-spacing: 0; background: none; color: var(--ink); }
+.heat-col { font-weight: 500; font-size: 12px; text-align: center; min-width: 2.6rem; }
+.heat-col span { display: block; }
+.heat-name { text-align: right; padding-right: .6rem !important; font-weight: 500; white-space: nowrap; }
+.heat-cell { width: 2.6rem; height: 1.7rem; text-align: center; font-size: 12px; border-radius: 3px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.heat-cell.empty { background: var(--mark, #f3efe6); cursor: default; }
+.heat-cell:not(.empty):hover, .heat-cell.on { outline: 2px solid var(--ink); outline-offset: -1px; }
+.heat-total { padding-left: .6rem !important; }
+.heat-legend { margin: .5rem 0 1rem; display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.heat-legend i { display: inline-block; width: 1.2rem; height: .8rem; border-radius: 2px; }
+.heat-legend span { margin-left: .4rem; }
+.heat-pick ul { columns: 2; margin: .3rem 0 0; }

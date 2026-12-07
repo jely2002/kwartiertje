@@ -5,6 +5,7 @@ import { mountMap } from '/viewer/map.js';
 import { mountSamen } from '/viewer/samen.js';
 import { mountBeroepen } from '/viewer/beroepen.js';
 import { mountReligie } from '/viewer/religie.js';
+import { mountNamen } from '/viewer/namen.js';
 import { featuresOf } from '/viewer/features.js';
 import { religionEvidence, SEARCH_NL, DENOM } from '/viewer/denominations.js';
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
@@ -668,7 +669,7 @@ function pageProblems() {
 
 // ---------- router ----------
 const GROUPS = {
-  overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen'], ['religie', 'Religie']],
+  overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen'], ['religie', 'Religie'], ['namen', 'Namen']],
   personen: [['personen', 'Lijst'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['verband', 'Verband']],
   plaatsen: [['plaatsen', 'Kaart'], ['samen', 'Samen']],
   bronnen: [],
@@ -726,6 +727,11 @@ function route() {
   if (FEATURE_OF[page] && !pageOn(page)) {
     app.innerHTML = `<h1>Niet ingeschakeld</h1><p>Deze stamboom houdt ${page === 'beroepen' ? 'beroepen' : 'kerkgenootschappen'} niet gestructureerd bij. Zet <code>${FEATURE_OF[page]}</code> in <code>features</code> in data/config.yaml om dat aan te zetten.</p>`;
     document.title = site();
+    return;
+  }
+  if (page === 'namen') {
+    document.title = `Namen · ${site()}`;
+    mountNamen(app, { ...ctx, pLink });
     return;
   }
   if (page === 'religie') {
