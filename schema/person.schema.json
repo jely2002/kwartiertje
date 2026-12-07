@@ -188,6 +188,13 @@
             "type": "string",
             "description": "index, website of boek-id (openarch, wiewaswie, archion-…)"
           },
+          "depth": {
+            "enum": [
+              "index",
+              "register"
+            ],
+            "description": "index: alleen een index of zoekmachine doorzocht; register: het register zelf doorgelezen (scan of boek). Alleen register telt als echt niet gevonden."
+          },
           "date": {
             "type": "string",
             "description": "wanneer gezocht (YYYY-MM-DD)"

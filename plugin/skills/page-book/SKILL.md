@@ -15,6 +15,6 @@ description: Page through an unindexed register image by image in an archive vie
 
 5. **Read in the viewer zoomed in,** or download the page (the download button saves only the page that is open) and `npx kwartiertje capture <Bxx> --download --origin <viewer url>`, then read it with the read-scan skill. Some archives count downloads (Archion's pass allows a limited number): ask before each download there.
 
-6. **Record the result, also when it is nothing:** `book <id> read <from>-<to> "<names and event you looked for>" [--found B12]`. A negative result is a result.
+6. **Record the result, also when it is nothing:** `book <id> read <from>-<to> "<names and event you looked for>" [--found B12]`. A negative result is a result. When the whole window for a person was read and they are not there, also record it on them: `add searched <person|fam-id> --for … --where <Bxx or book> --years … --depth register`.
 
 7. Found something: create the source with `add source` (archive, reference with image number, viewer url), then facts with the read-scan workflow.

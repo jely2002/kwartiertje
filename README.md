@@ -40,7 +40,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task or branch without hand-editing YAML; checks what it changed and undoes it on an error |
 | `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
 | `kwartiertje task done\|drop <Rxx>` | Close a research task with its result, or fold a duplicate into another task (`--into`) |
-| `kwartiertje add searched <person\|fam-id>` | Record a search that found nothing (what, which book or places, which years), so it isn't repeated and the Religie page can flag parents before 1811 who are in no church book |
+| `kwartiertje add searched <person\|fam-id>` | Record a search that found nothing (what, which book or places, which years, and whether only an index or the register itself was searched), so it isn't repeated and the Religie page can flag parents before 1811 who are in no church book |
 | `kwartiertje remove <person\|fam-id>` | Drop a duplicate person or family once nothing else names it; the file moves to `archive/removed/` |
 | `kwartiertje rename <person\|fam-id> <new-id>` | Change an id, for example when the year in it turns out wrong; every reference in `data/` follows, review questions and `scans.tsv` keep the old id as history, and the change is logged in `archive/renamed.tsv` |
 | `kwartiertje remove-file <Bxx> <file>` | Take a wrong scan off a source; the file and its origin row move to `archive/removed/` |

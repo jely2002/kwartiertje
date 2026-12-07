@@ -15,9 +15,11 @@ export function mountReligie(root, ctx) {
   const untaggedPeople = unknown.filter((u) => u.kind === 'untagged');
   const notFound = unknown.filter((u) => u.kind === 'none');
   const early = notFound.filter((u) => u.early).sort((a, b) => a.early.year - b.early.year);
-  const signal = early.filter((u) => u.searched.length);
+  const inRegister = (u) => u.searched.some((s) => s.depth === 'register');
+  const signal = early.filter(inRegister);
+  const indexOnly = early.filter((u) => u.searched.length && !inRegister(u));
   const unsearched = early.filter((u) => !u.searched.length);
-  const searchLine = (s) => `${esc(SEARCH_NL[s.for] || s.for)} in ${esc(s.where).replace(/\bB\d+\b/g, (b) => sLink(b))}${s.denomination ? ` (${esc(DENOM[s.denomination]?.name || s.denomination)})` : ''}${s.years ? `, ${esc(s.years)}` : ''}${s.via ? ` <span class="muted">via ${esc(s.via)}</span>` : ''}`;
+  const searchLine = (s) => `${esc(SEARCH_NL[s.for] || s.for)} in ${esc(s.where).replace(/\bB\d+\b/g, (b) => sLink(b))}${s.denomination ? ` (${esc(DENOM[s.denomination]?.name || s.denomination)})` : ''}${s.years ? `, ${esc(s.years)}` : ''}${s.via ? ` <span class="muted">via ${esc(s.via)}</span>` : ''}${s.depth === 'register' ? '' : ' <span class="tag hint">alleen index</span>'}`;
   const KIND_NL = { 'burgerlijke-stand': 'burgerlijke stand', bevolkingsregister: 'bevolkingsregister', notarieel: 'notarieel', index: 'index', secundair: 'secundair', familie: 'familie', militie: 'militie', overig: 'overig', 'memorie-van-successie': 'successie' };
   const kindsOf = (id) => { const p = D.people[id]; return [...new Set(p.facts.flatMap((f) => f.sources || []).map((s) => D.sources[s]?.kind).filter(Boolean))].map((k) => KIND_NL[k] || k).join(', '); };
   const withUnknown = localStorage.getItem('religie.unknown') !== '0';
@@ -30,7 +32,7 @@ export function mountReligie(root, ctx) {
       <div class="card"><div class="big">${books.length - untagged.length} / ${books.length}</div>kerkboeken met hun kerk</div>
       <div class="card"><div class="big">${mixed.length}</div>gemengde huwelijken</div>
       <div class="card"><div class="big">${crossing}</div>daarvan over de grens protestants, katholiek of joods</div>
-      <div class="card"><div class="big">${signal.length}</div>ouders met een gezin vóór ${CIVIL_START}, gezocht en in geen kerkboek gevonden${unsearched.length ? ` <span class="muted small">(${unsearched.length} nog niet gezocht)</span>` : ''}</div>
+      <div class="card"><div class="big">${signal.length}</div>ouders met een gezin vóór ${CIVIL_START}, register doorgelezen en niet gevonden${unsearched.length || indexOnly.length ? ` <span class="muted small">(${[indexOnly.length && `${indexOnly.length} alleen in een index`, unsearched.length && `${unsearched.length} nog niet gezocht`].filter(Boolean).join(', ')})</span>` : ''}</div>
     </div>
     <div class="legend beroepen-legend">${used.map((d) => `<span><i style="background:${d.color}"></i>${d.name}${d.sub ? ` <span class="muted small">${esc(d.sub)}</span>` : ''}</span>`).join('') || '<span class="muted">Nog geen kerkgegevens.</span>'}${withUnknown ? Object.values(UNKNOWN).map((u) => `<span><i style="background:${u.color};outline:1px dashed #b9b1a3"></i>${u.name}</span>`).join('') : ''}</div>
     <h2>Kerk door de tijd</h2>
@@ -64,9 +66,12 @@ export function mountReligie(root, ctx) {
     const row = (u, extra) => `<tr><td>${pLink(u.id)}</td><td class="nowrap">${u.year ?? '<span class="muted">?</span>'}${u.year && !u.birth ? ' <span class="muted small">(eerste jaartal)</span>' : ''}</td><td class="small">${extra}</td></tr>`;
     const later = notFound.filter((u) => !u.early);
     return `
-    <h3>Gezocht en niet gevonden: gezin vóór ${CIVIL_START} (${signal.length})</h3>
-    <p class="small muted">Hun huwelijk of de geboorte van een kind valt vóór de burgerlijke stand, dus dat hoort in een kerkboek te staan. Er is gezocht en niets gevonden. Dat is een zeldzaam signaal: een kerk die lastiger te vinden is, zoals joods, doopsgezind of een kleine lutherse gemeente, of een gezin dat elders woonde. Kijk welke kerken van de woonplaats nog niet doorzocht zijn.</p>
-    ${signal.length ? `<table><tr><th>Persoon</th><th>Gezin vóór ${CIVIL_START}</th><th>Gezocht</th></tr>${signal.map((u) => `<tr><td>${pLink(u.id)}</td><td class="nowrap">${earlyCell(u)}</td><td class="small">${u.searched.map(searchLine).join('<br>')}</td></tr>`).join('')}</table>` : `<p class="muted">Nog niemand. Leg een zoektocht zonder resultaat vast met <code>kwartiertje add searched &lt;persoon|fam-id&gt; --for baptism --where B12 --years 1740-1770</code>.</p>`}
+    <h3>Register doorgelezen, niet gevonden: gezin vóór ${CIVIL_START} (${signal.length})</h3>
+    <p class="small muted">Hun huwelijk of de geboorte van een kind valt vóór de burgerlijke stand, dus dat hoort in een kerkboek te staan. Het register zelf is doorgelezen en er stond niets. Dat is een zeldzaam signaal: een kerk die lastiger te vinden is, zoals joods, doopsgezind of een kleine lutherse gemeente, of een gezin dat elders woonde. Kijk welke kerken van de woonplaats nog niet doorzocht zijn.</p>
+    ${signal.length ? `<table><tr><th>Persoon</th><th>Gezin vóór ${CIVIL_START}</th><th>Gezocht</th></tr>${signal.map((u) => `<tr><td>${pLink(u.id)}</td><td class="nowrap">${earlyCell(u)}</td><td class="small">${u.searched.map(searchLine).join('<br>')}</td></tr>`).join('')}</table>` : `<p class="muted">Nog niemand. Leg een zoektocht zonder resultaat vast met <code>kwartiertje add searched &lt;persoon|fam-id&gt; --for baptism --where B12 --years 1740-1770 --depth register</code>.</p>`}
+    <h3>Alleen in een index gezocht: gezin vóór ${CIVIL_START} (${indexOnly.length})</h3>
+    <p class="small muted">Een index van kerkboeken is zelden volledig. Dat ze er niet in staan zegt pas iets als het register zelf is doorgelezen.</p>
+    ${indexOnly.length ? `<details><summary>Toon de lijst</summary><table><tr><th>Persoon</th><th>Gezin vóór ${CIVIL_START}</th><th>Gezocht</th></tr>${indexOnly.map((u) => `<tr><td>${pLink(u.id)}</td><td class="nowrap">${earlyCell(u)}</td><td class="small">${u.searched.map(searchLine).join('<br>')}</td></tr>`).join('')}</table></details>` : '<p class="muted">Niemand.</p>'}
     <h3>Nog niet gezocht: gezin vóór ${CIVIL_START} (${unsearched.length})</h3>
     <p class="small muted">Hun doop of huwelijk is nog niet in een kerkboek opgezocht. Zolang dat niet gebeurd is, zegt het ontbreken niets.</p>
     ${unsearched.length ? `<details><summary>Toon de lijst</summary><table><tr><th>Persoon</th><th>Gezin vóór ${CIVIL_START}</th><th>Bekend uit</th></tr>${unsearched.map((u) => `<tr><td>${pLink(u.id)}</td><td class="nowrap">${earlyCell(u)}</td><td class="small">${esc(kindsOf(u.id)) || '<span class="muted">—</span>'}</td></tr>`).join('')}</table></details>` : '<p class="muted">Niemand.</p>'}

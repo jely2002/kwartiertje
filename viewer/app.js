@@ -297,9 +297,11 @@ function eventsList(fam) {
 }
 
 
+const depthTag = (s) => (s.depth === 'register' ? '<span class="tag ok">register doorgelezen</span>' : '<span class="tag hint">alleen index</span>');
+
 function searchedList(doc, own = false) {
   if (!doc.searched?.length) return '';
-  const items = doc.searched.map((s) => `<li>${esc(SEARCH_NL[s.for] || s.for)} in ${esc(s.where).replace(/\bB\d+\b/g, (b) => sLink(b))}${s.denomination ? ` (${esc(DENOM[s.denomination]?.name || s.denomination)})` : ''}${s.years ? `, ${esc(s.years)}` : ''}${s.via ? ` <span class="muted">via ${esc(s.via)}</span>` : ''}: niets gevonden <span class="muted small">${esc(s.date)}</span>${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ''}</li>`).join('');
+  const items = doc.searched.map((s) => `<li>${esc(SEARCH_NL[s.for] || s.for)} in ${esc(s.where).replace(/\bB\d+\b/g, (b) => sLink(b))}${s.denomination ? ` (${esc(DENOM[s.denomination]?.name || s.denomination)})` : ''}${s.years ? `, ${esc(s.years)}` : ''}${s.via ? ` <span class="muted">via ${esc(s.via)}</span>` : ''}: niets gevonden ${depthTag(s)} <span class="muted small">${esc(s.date)}</span>${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ''}</li>`).join('');
   return own ? `<ul>${items}</ul>` : `<div class="fam-meta">Gezocht zonder resultaat:<ul>${items}</ul></div>`;
 }
 

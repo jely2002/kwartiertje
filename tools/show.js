@@ -1,6 +1,6 @@
 import { load } from '../lib/load.js';
 import { FACT_NL, EVENT_NL, lifespan } from '../lib/describe.js';
-const searchedLines = (doc, pad) => (doc.searched || []).map((s) => `${pad}gezocht, niets: ${s.for} in ${s.where}${s.denomination ? ` (${s.denomination})` : ''}${s.years ? `, ${s.years}` : ''}${s.via ? ` via ${s.via}` : ''} [${s.date}]${s.note ? ` – ${s.note}` : ''}`);
+const searchedLines = (doc, pad) => (doc.searched || []).map((s) => `${pad}gezocht, niets: ${s.for} in ${s.where}${s.denomination ? ` (${s.denomination})` : ''}${s.years ? `, ${s.years}` : ''}${s.via ? ` via ${s.via}` : ''}${s.depth === 'register' ? ', register doorgelezen' : ', alleen index'} [${s.date}]${s.note ? ` – ${s.note}` : ''}`);
 import { REVIEW_KINDS, REVIEW_STATUS, VERDICTS } from '../lib/reviews.js';
 
 const ids = process.argv.slice(2).filter((a) => a !== '--help' && a !== '-h');

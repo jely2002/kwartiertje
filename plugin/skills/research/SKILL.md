@@ -50,6 +50,10 @@ The scans are the valuable part: they confirm the index, correct it, and often n
 - With the `religion` feature on, check the family's church first (Overzicht → Religie, or the `denomination` of the books their other records are in) and search that church's register; for a mixed couple, search both. A baptism missing from the hervormd book is often in the RK, Lutheran or Mennonite one.
 - Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found.
 
+## 5a. Before 1811
+
+Once the open ends lie before the civil records (their children born before about 1830), read [before-1811.md](before-1811.md) first: finish their civil records (own death record, marriage supplements) before the church books, find out which registers exist and which are indexed, record searches with `--depth index` or `register`, and link a baptism only on two independent agreeing points after ruling out the other candidates.
+
 ## 5b. Side lines when the direct line is stuck
 
 Records of an ancestor's relatives often say what the ancestor's own record leaves out, especially before civil registration: a baptism that names only the father, a burial without parents, a marriage without a place of origin. When an open end's own baptism, marriage and burial searches are logged in its `searched` list and came up empty, or the records found do not name the parents or the origin, research the people around it before calling it a dead end:
@@ -59,7 +63,7 @@ Records of an ancestor's relatives often say what the ancestor's own record leav
 - **Godparents and witnesses** at the baptisms and the marriage: often grandparents, aunts and uncles, which ties the family to a place and a generation.
 - **The partner's family**, remarriages, and notarial deeds that name the couple.
 
-Keep it narrow. Every side-line search answers one question about one open end; write the question down (`add task` or the run note) before you start. Record the relatives you need as people with the family link and the ancestor's branch, and stop there: do not follow their descendants or their own ancestry. Side-line sources count against the budget like any other. Log the side-line searches that found nothing with `add searched` on the ancestor's family (`--for other --note "siblings' marriages …"`).
+Keep it narrow. Every side-line search answers one question about one open end; write the question down (`add task` or the run note) before you start. Record the relatives you need as people with the family link and the ancestor's branch, and stop there: do not follow their descendants or their own ancestry. Side-line sources count against the budget like any other. Log the side-line searches that found nothing with `add searched` on the ancestor's family (`--for other --depth … --note "siblings' marriages …"`).
 
 **Ask the person before going on**, with `needs_person` in a run (the run pauses and they get a notification) or as a question in the report:
 
@@ -68,7 +72,7 @@ Keep it narrow. Every side-line search answers one question about one open end; 
 
 
 
-Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, `add searched <person|fam-id> --for baptism|marriage|burial|children --where … --years …` for a baptism, marriage, burial or children's baptisms that is not there, the person's `notes` for other failed searches ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
+Every finding goes in through `npx kwartiertje add` (source with scan and origin first, with `--denomination` for a church register when the `religion` feature is on, then facts, family links and citations); single fields through `npx kwartiertje set`; a wrong scan off a source with `npx kwartiertje remove-file`. Never write `data/` with sed, perl, redirects or scripts, and never predict an id: use the `id: …` line the command prints. Update the bios the finding touches. Log negative results where the next person will find them: `book read` for paged ranges, `add searched <person|fam-id> --for baptism|marriage|burial|children --where … --years … --depth index|register` for a baptism, marriage, burial or children's baptisms that is not there, the person's `notes` for other failed searches ("searched openarch 1740–1770 in the parish and the two next to it: nothing").
 
 ## 7. Report once
 
