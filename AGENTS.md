@@ -15,6 +15,7 @@ npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan of
 npx kwartiertje task done <Rxx> "<result>"   # close a research task; task drop <Rxx> --into <Ryy> folds a duplicate into the fuller one
 npx kwartiertje add searched <person|fam-id> --for baptism|marriage|burial|children --where "B12 or register/places" --years 1740-1770 [--via openarch]   # a search that found nothing
 npx kwartiertje remove <person|fam-id> --reason "…"   # drop a duplicate after re-pointing everything that names it (moved to archive/removed/)
+npx kwartiertje rename <person|fam-id> <new-id> --reason "…"   # fix an id (e.g. a wrong birth year in it); rewrites every reference in data/ except reviews and scans.tsv
 npx kwartiertje scans [want|next|done|person|fail]   # queue of scans that need the browser
 npx kwartiertje compare <side> <side>   # two ancestries side by side: same people, deeds, places and times
 npx kwartiertje capture <Bxx> --download [n] --origin <url>   # newest file(s) from ~/Downloads into scans/Bxx/, with their origin

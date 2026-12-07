@@ -18,6 +18,7 @@ const COMMANDS = {
   add: 'tools/add.js',
   set: 'tools/add.js',
   remove: 'tools/add.js',
+  rename: 'tools/add.js',
   task: 'tools/add.js',
   'remove-file': 'tools/add.js',
   capture: 'tools/add.js',
@@ -50,6 +51,7 @@ if (!COMMANDS[cmd]) {
   set         een veld wijzigen: graad, gelezen, tak, naam (kwartiertje set --help)
   task        onderzoekstaak afronden of schrappen (task done|drop <Rxx>)
   remove      dubbele persoon of gezin weghalen (naar archive/removed/)
+  rename      id van een persoon of gezin veranderen, met alle verwijzingen
   remove-file scan bij een bron weghalen (naar archive/removed/)
   capture     bestanden bij een bron zetten (= add file)
   search      zoeken in de index van Open Archieven (--show voor één akte)
@@ -91,5 +93,5 @@ if (rest.includes('--help') || rest.includes('-h')) {
   }
   if (!(cmd in HELP)) rest.splice(0, rest.length, '--help');
 }
-process.argv = [process.argv[0], path.join(ENGINE, COMMANDS[cmd]), ...(cmd === 'capture' ? ['file', ...rest] : cmd === 'task' ? ['task-edit', ...rest] : cmd === 'set' || cmd === 'remove' || cmd === 'remove-file' ? [cmd, ...rest] : rest)];
+process.argv = [process.argv[0], path.join(ENGINE, COMMANDS[cmd]), ...(cmd === 'capture' ? ['file', ...rest] : cmd === 'task' ? ['task-edit', ...rest] : cmd === 'set' || cmd === 'remove' || cmd === 'rename' || cmd === 'remove-file' ? [cmd, ...rest] : rest)];
 await import(pathToFileURL(path.join(ENGINE, COMMANDS[cmd])).href);

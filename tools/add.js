@@ -38,6 +38,8 @@ Ook:
   kwartiertje task drop <Rxx> (--into <Ryy> | --reason "…")   dubbele taak laten opgaan in een andere, of schrappen
   kwartiertje remove <persoon|fam-id> --reason "…"   dubbele persoon of gezin weghalen (naar archive/removed/);
           weigert zolang een ander bestand het id nog noemt
+  kwartiertje rename <persoon|fam-id> <nieuw-id> [--reason "…"]   id veranderen (bijvoorbeeld een verkeerd geboortejaar);
+          past elke verwijzing in data/ aan, behalve controlevragen en scans.tsv
   kwartiertje remove-file <Bxx> <bestand> --reason "…"   scan bij een bron weghalen (naar archive/removed/)
 
   --stdin       lees de velden als YAML of JSON van stdin (handig voor lange summary/notes); opties gaan voor
@@ -498,6 +500,54 @@ const COMMANDS = {
     fs.appendFileSync(log, `${[rel, id, stamp(), opts.reason].map((c) => String(c).replace(/[\t\n]/g, ' ')).join('\t')}\n`);
     if (history.length) console.log(`Nog genoemd in controlevragen of scans.tsv (geschiedenis, blijft staan): ${history.join(', ')}`);
     console.log(`${id} weggehaald; het bestand staat nu in archive/removed/${rel}.`);
+  },
+
+  rename() {
+    const [id, next] = rest;
+    const doc = D.people[id] || D.families[id];
+    if (!doc || !next) fail(`Gebruik: kwartiertje rename <persoon|fam-id> <nieuw-id> [--reason "…"]${id && !doc ? `\n${id} is geen persoon of gezin.` : ''}`);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(next)) fail('Geef een id als jan-de-vries-1881 (kleine letters, streepjes).');
+    if (D.families[id] && !next.startsWith('fam-')) fail('Een gezin-id begint met fam-.');
+    if (D.people[id] && next.startsWith('fam-')) fail('Een persoon-id begint niet met fam-.');
+    if (D.people[next] || D.families[next]) fail(`${next} bestaat al.`);
+    const own = dataFile(doc);
+    const dest = path.join(path.dirname(own), `${next}${path.extname(own)}`);
+    if (fs.existsSync(dest)) fail(`${rel(dest)} bestaat al.`);
+    const word = new RegExp(`(^|[^\\w-])${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^\\w-])`, 'gm');
+    const files = fs.readdirSync(DATA, { recursive: true }).map((f) => path.join(DATA, f)).filter((f) => /\.(ya?ml|md|tsv)$/.test(f) && fs.statSync(f).isFile());
+    const history = (f) => /^data\/(reviews\/|scans\.tsv$)/.test(rel(f));
+    const errors = () => load().problems.filter((p) => p.level === 'error').length;
+    const before = errors();
+    const changed = [];
+    const kept = [];
+    for (const f of files) {
+      const text = fs.readFileSync(f, 'utf8');
+      if (!new RegExp(word.source, 'm').test(text)) continue;
+      if (history(f)) { kept.push(rel(f)); continue; }
+      const out = text.replace(word, (_, pre) => `${pre}${next}`);
+      if (f === own) {
+        write(dest, out, { created: true });
+        touched.push({ file: own, before: text });
+        fs.rmSync(own);
+      } else {
+        write(f, out);
+        changed.push(rel(f));
+      }
+    }
+    if (errors() > before) {
+      for (const t of touched.reverse()) {
+        if (t.before === null) fs.rmSync(t.file, { force: true });
+        else fs.writeFileSync(t.file, t.before);
+      }
+      fail('Hernoemen geeft nieuwe fouten; niets veranderd. Draai kwartiertje check voor de details.');
+    }
+    const log = path.join(PROJECT, 'archive', 'renamed.tsv');
+    fs.mkdirSync(path.dirname(log), { recursive: true });
+    if (!fs.existsSync(log)) fs.writeFileSync(log, 'old\tnew\trenamed\treason\n');
+    fs.appendFileSync(log, `${[id, next, stamp(), opts.reason ?? ''].map((c) => String(c).replace(/[\t\n]/g, ' ')).join('\t')}\n`);
+    console.log(`${id} heet nu ${next} (${rel(dest)}).`);
+    if (changed.length) console.log(`Verwijzingen aangepast in: ${changed.join(', ')}`);
+    if (kept.length) console.log(`Oude id blijft staan in (geschiedenis): ${kept.join(', ')}`);
   },
 
   'remove-file'() {
