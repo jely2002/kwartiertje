@@ -10,7 +10,8 @@ Run them as `npx kwartiertje <command>` from the family folder (`npm run <comman
 npx kwartiertje find <words> [year]   # find people, sources and tasks; tolerant of spelling (Kornelis/Cornelis, ph/f, ij/y)
 npx kwartiertje show <id> [<id> ...]  # one person, family (fam-…), source (Bxx) or review question (Vxx) with its context, ~30 lines
 npx kwartiertje add <what> …          # record a finding without editing YAML by hand (see below); `npx kwartiertje add` lists the options
-npx kwartiertje set <id> <field> <value> [--type t | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note
+npx kwartiertje set <id> <field> <value> [--type t [--date d] [--source Bxx | --n k] | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note; --source or --n picks one of two facts of the same type and date
+npx kwartiertje remove fact <person|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"   # take one fact out (kept in archive/removed/facts.yaml); --into merges its sources, place and note into the other fact first
 npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan off a source (moved to archive/removed/)
 npx kwartiertje task done <Rxx> "<result>"   # close a research task; task drop <Rxx> --into <Ryy> folds a duplicate into the fuller one
 npx kwartiertje task needs <Rxx> visit|request|paid|online   # mark a task that cannot be done online (reading room, request by mail, paid source); online clears it
@@ -89,7 +90,7 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
    `npx kwartiertje add source --title "…" --kind burgerlijke-stand --read A --date 1881-03-04 --place Leiden --archive "…" --reference "…" --url <record page> --download --origin <url the scan came from> --notes "Lezing voorlopig: …"`
    Use `--file <path>` (repeatable) instead of `--download` for a file elsewhere, with `--method screenshot|uitsnede|gebruiker`. Long `summary` or `notes`: pass them as YAML on stdin with `--stdin`. More files later: `capture <Bxx>`.
 3. Add facts and links, each citing the new source with the right grade:
-   `add person <id> --name --sex --branch`, `add fact <person|fam-id> --type baptism --date --place --grade A --sources B12 --note "…"` (an occupation takes the job as written in `--value "arbeider"`; `--note` is for the circumstances), `add family --partners a,b --grade A --sources B12`, `add child <fam-id> <person> --grade A --sources B12`, `add cite <id> --type baptism --sources B12` to back an existing fact with another source.
+   `add person <id> --name --sex --branch`, `add fact <person|fam-id> --type baptism --date --place --grade A --sources B12 --note "…"` (an occupation takes the job as written in `--value "arbeider"`; `--note` is for the circumstances), `add family --partners a,b --grade A --sources B12` (a second partner for an existing one-parent family: `add partner <fam-id> <person> --grade --sources`), `add child <fam-id> <person> --grade A --sources B12`, `add cite <id> --type baptism --sources B12` to back an existing fact with another source.
 4. If the finding contradicts an existing fact, add it as a second fact with its own grade. Do not overwrite or delete the other one.
 5. Update the `bio` of every person the finding touches, so it tells what the new source adds. `add` and `check` warn when a bio leaves out a source that the person's facts, partnerships, parent link or voyages cite.
 6. Research tasks: `add task --text "…" --people a --sources B12` (`--needs visit|request|paid` for one that cannot be done online); close them with `task done <Rxx> "<result>"`.

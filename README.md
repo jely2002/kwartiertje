@@ -39,6 +39,7 @@ Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` 
 | `kwartiertje next-id` | Next free source, task and review number |
 | `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task, branch or portrait without hand-editing YAML; checks what it changed and undoes it on an error |
 | `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
+| `kwartiertje remove fact <id>` | Take one fact out, or merge a duplicate into the other with `--into`; `set` and `cite` pick one of two same-date facts with `--source` or `--n` |
 | `kwartiertje task done\|drop <Rxx>` | Close a research task with its result, or fold a duplicate into another task (`--into`) |
 | `kwartiertje task needs <Rxx> visit\|request\|paid\|online` | Mark a task that cannot be done online; the viewer tags it and `status` counts them |
 | `kwartiertje add searched <person\|fam-id>` | Record a search that found nothing (what, which book or places, which years, and whether only an index or the register itself was searched), so it isn't repeated and the Religie page can flag parents before 1811 who are in no church book |

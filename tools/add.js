@@ -4,7 +4,7 @@ import yaml from 'js-yaml';
 import { load, FACT_TYPES, FAMILY_EVENTS, SEARCH_FOR, SEARCH_DEPTH, TASK_NEEDS, GRADES, DATA, PROJECT } from '../lib/load.js';
 import { ENGINE } from '../lib/paths.js';
 import { normalizeName } from '../lib/describe.js';
-import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, addMapEntry, removeScalar, nextFreeId, withLock } from '../lib/edit.js';
+import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, addMapEntry, removeScalar, removeListItem, nextFreeId, withLock } from '../lib/edit.js';
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
 import { settleForSource } from '../lib/queue.js';
 import { importFiles, recentDownloads, METHODS, stamp } from '../lib/scans.js';
@@ -23,6 +23,7 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
           --value: wat het feit zegt (bij occupation het beroep zoals in de bron, verplicht)
   family  --partners a[,b] --grade --sources B1 [--id fam-…] [--note]
   child   <fam-id> <persoon> --grade --sources B1 [--note]
+  partner <fam-id> <persoon> --grade A|I|S|F|H --sources B1   tweede partner in een gezin met één ouder
   cite    <persoon|fam-id> (--type <type> [--date d] | --union | --child <persoon>) --sources B1   bron toevoegen aan een bestaand feit
   searched <persoon|fam-id> --for ${SEARCH_FOR.join('|')} --where "<boek Bxx, register of plaatsen>" [--years 1740-1770]
           [--denomination <kerk van dat boek>] --depth index|register [--via openarch|wiewaswie|archion-…] [--note "spellingen, buurplaatsen"]
@@ -33,7 +34,8 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
   branch  <sleutel> "<Naam>"   tak toevoegen aan data/config.yaml
 
 Ook:
-  kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]
+  kwartiertje set <id> <veld> <waarde> [--type t [--date d] [--source Bxx | --n k] | --union | --child p]
+  kwartiertje remove fact <persoon|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"
           persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, denomination, date, place,
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
   kwartiertje task done <Rxx> "<wat eruit kwam>"   taak afronden
@@ -184,12 +186,57 @@ function selectItem(doc, id) {
     return { at: ['children', i], item: doc.children[i] };
   }
   const key = isFam ? 'events' : 'facts';
-  const options = (doc[key] || []).map((f) => `  --type ${f.type}${f.date ? ` --date ${f.date}` : ''}`);
+  const items = (doc[key] || []).map((f, i) => ({ f, i }));
+  const describe = ({ f }) => `--type ${f.type}${f.date ? ` --date "${f.date}"` : ''}  [${f.grade ?? '?'}] ${(f.sources || []).join(', ')}${f.place ? ` · ${f.place}` : ''}`;
+  const options = items.map((m) => `  ${describe(m)}`);
   if (isFam) options.push('  --union             het huwelijk zelf', ...(doc.children || []).map((c) => `  --child ${c.person}`));
   if (opts.type === undefined) fail(`Kies wat je bedoelt:\n${options.join('\n')}`);
-  const matches = (doc[key] || []).map((f, i) => ({ f, i })).filter(({ f }) => f.type === opts.type && (opts.date === undefined || String(f.date) === opts.date));
-  if (matches.length !== 1) fail(`${matches.length} ${key} van type ${opts.type}${opts.date ? ` op ${opts.date}` : ''} in ${id}. Kies uit:\n${options.join('\n')}${matches.length ? '' : '\nOf voeg het feit toe met add fact.'}`);
-  return { at: [key, matches[0].i], item: matches[0].f };
+  let matches = items.filter(({ f }) => f.type === opts.type && (opts.date === undefined || String(f.date) === opts.date));
+  if (opts.source) matches = matches.filter(({ f }) => (f.sources || []).includes(opts.source.toUpperCase()));
+  if (opts.n !== undefined) {
+    const n = Number(opts.n);
+    if (!Number.isInteger(n) || n < 1 || n > matches.length) fail(`--n moet tussen 1 en ${matches.length} liggen.`);
+    matches = [matches[n - 1]];
+  }
+  if (matches.length !== 1) {
+    const what = `${matches.length} ${key} van type ${opts.type}${opts.date ? ` op ${opts.date}` : ''}${opts.source ? ` met ${opts.source}` : ''} in ${id}.`;
+    if (matches.length > 1) fail(`${what} Kies er één met --source Bxx of --n:\n${matches.map((m, k) => `  --n ${k + 1}  ${describe(m)}${m.f.note ? `  (${m.f.note})` : ''}`).join('\n')}`);
+    fail(`${what} Kies uit:\n${options.join('\n')}\nOf voeg het feit toe met add fact.`);
+  }
+  return { at: [key, matches[0].i], item: matches[0].f, matches: items.filter(({ f }) => f.type === opts.type && (opts.date === undefined || String(f.date) === opts.date)) };
+}
+
+// Takes one fact or family event out; with --into <n> its sources, place and note go into the other one first.
+function removeFact(id) {
+  const isFam = id?.startsWith('fam-');
+  const doc = id && (isFam ? D.families[id] : D.people[id]);
+  if (!doc) fail('Gebruik: kwartiertje remove fact <persoon|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"');
+  need('reason');
+  const sel = selectItem(doc, id);
+  const target = dataFile(doc);
+  let text = fs.readFileSync(target, 'utf8');
+  let merged = '';
+  if (opts.into !== undefined) {
+    const k = Number(opts.into);
+    const keep = sel.matches[k - 1];
+    if (!keep || keep.i === sel.at[1]) fail(`--into moet een ander feit van hetzelfde type zijn: 1 tot ${sel.matches.length}, niet het feit dat weg gaat.`);
+    const gone = sel.item;
+    const base = [sel.at[0], keep.i];
+    const sources = [...new Set([...(keep.f.sources || []), ...(gone.sources || [])])];
+    text = setFlowList(text, [...base, 'sources'], sources);
+    if (gone.place && !keep.f.place) text = setValue(text, [...base, 'place'], gone.place);
+    if (gone.place && keep.f.place && gone.place !== keep.f.place) fail(`De plaatsen verschillen (${keep.f.place} / ${gone.place}): dat is tegenstrijdig bewijs, laat beide feiten staan.`);
+    if (gone.note && gone.note !== keep.f.note) text = setValue(text, [...base, 'note'], keep.f.note ? `${keep.f.note}; ${gone.note}` : gone.note);
+    if (gone.grade !== keep.f.grade) console.log(`Let op: de cijfers verschillen (${keep.f.grade} blijft, ${gone.grade} gaat weg). Pas zo nodig aan met set … grade.`);
+    merged = ` en samengevoegd met feit ${k} (${sources.join(', ')})`;
+  }
+  text = removeListItem(text, sel.at);
+  write(target, text);
+  verify();
+  const log = path.join(PROJECT, 'archive', 'removed', 'facts.yaml');
+  fs.mkdirSync(path.dirname(log), { recursive: true });
+  fs.appendFileSync(log, `${emitItem({ from: id, removed: stamp(), reason: opts.reason, ...sel.item }, 0)}\n`);
+  console.log(`${sel.item.type}${sel.item.date ? ` ${sel.item.date}` : ''} weggehaald uit ${id}${merged}; de oude tekst staat in archive/removed/facts.yaml.`);
 }
 
 const COMMANDS = {
@@ -307,6 +354,30 @@ const COMMANDS = {
     verify();
     console.log(`${pid} toegevoegd als kind van ${famId}.`);
     if (other) console.log(`Let op: ${pid} is ook kind in ${other.id}.`);
+  },
+
+  partner() {
+    const [famId, pid] = rest;
+    if (!famId || !pid) fail('Gebruik: kwartiertje add partner <fam-id> <persoon> --grade A|I|S|F|H --sources B1 [--note "…"]');
+    const fam = family(famId);
+    person(pid);
+    const partners = fam.partners || [];
+    if (partners.includes(pid)) fail(`${pid} is al partner in ${famId}.`);
+    if (partners.length !== 1) fail(`${famId} heeft al twee partners.`);
+    if ((fam.children || []).some((c) => c.person === pid)) fail(`${pid} is kind in ${famId}.`);
+    const key = [...partners, pid].sort().join('|');
+    const twin = Object.values(D.families).find((f) => [...(f.partners || [])].sort().join('|') === key);
+    if (twin) fail(`Dit paar heeft al een gezin: ${twin.id}. Zet de kinderen daar, of haal een van beide gezinnen weg.`);
+    const union = { ...graded(), note: opts.note };
+    const target = dataFile(fam);
+    let text = setFlowList(fs.readFileSync(target, 'utf8'), ['partners'], [...partners, pid]);
+    if (!fam.union) {
+      text = setBlockMap(text, 'union', { grade: union.grade, note: union.note }, ['events', 'children', 'searched', 'notes']);
+      text = setValue(text, ['union', 'sources'], union.sources);
+    }
+    write(target, text);
+    verify();
+    console.log(`${pid} toegevoegd als partner in ${famId}${fam.union ? '' : ` (union ${union.grade}, ${union.sources.join(', ')})`}.`);
   },
 
   cite() {
@@ -505,6 +576,7 @@ const COMMANDS = {
   },
 
   remove() {
+    if (rest[0] === 'fact') return removeFact(rest[1]);
     const [id] = rest;
     const doc = D.people[id] || D.families[id];
     if (!doc) fail(`Gebruik: kwartiertje remove <persoon|fam-id> --reason "…"${id ? `\n${id} is geen persoon of gezin.` : ''}`);
