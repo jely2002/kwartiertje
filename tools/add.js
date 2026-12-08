@@ -498,7 +498,7 @@ const COMMANDS = {
           if (!['true', 'false'].includes(v)) fail('living moet true of false zijn.');
           v = v === 'true';
         }
-        if (field === 'aka') v = list(v);
+        if (field === 'aka') v = value.split(/,(?![^()]*\))/).map((s) => s.trim()).filter(Boolean);
         at = [field];
       } else {
         fail(`Bij een persoon kan: ${PERSON.join(', ')}; bij een feit (met --type, --union of --child): ${ITEM.join(', ')}. Lange tekst (bio, notes): de Edit-tool.`);
