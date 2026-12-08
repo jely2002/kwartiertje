@@ -479,7 +479,10 @@ details.done-tasks > summary { cursor: pointer; color: var(--ink-2); margin-bott
 .samen-lists h2 { font-size: 1.05rem; margin-top: 1.2rem; }
 .samen-leads li { cursor: pointer; padding: .3rem .4rem; border-radius: 4px; }
 .samen-leads li:hover, .samen-leads li.on { background: rgba(0, 0, 0, .05); }
+.lead-zeker { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .lead-sterk { font-weight: 700; }
+.lead-niet { color: var(--ink-2); text-decoration: line-through; }
+.samen-shared { border-left: 4px solid var(--ink, #1d2f4a); padding: 2px 0 2px 12px; margin: 8px 0 16px; }
 .lead-mogelijk { font-weight: 600; color: var(--ink-2); }
 .lead-zwak { color: var(--muted); }
 @media (max-width: 900px) { .samen-grid { grid-template-columns: 1fr; } .samen-mapcol { position: static; } .samen-map { height: 50vh; } }
@@ -522,3 +525,4 @@ table.heat th { text-transform: none; letter-spacing: 0; background: none; color
 .heat-legend i { display: inline-block; width: 1.2rem; height: .8rem; border-radius: 2px; }
 .heat-legend span { margin-left: .4rem; }
 .heat-pick ul { columns: 2; margin: .3rem 0 0; }
+.lwith { display: inline-block; font-size: 11px; line-height: 1.4; padding: 0 6px; border: 1px solid #5c4300; background: #f3c25b; color: #2b2000; border-radius: 8px; margin-left: 4px; }

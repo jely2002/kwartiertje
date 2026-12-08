@@ -1,4 +1,5 @@
 import * as L from '/vendor/leaflet/leaflet-src.esm.js';
+import { kin, related } from '/viewer/related.js';
 
 // Two sides told apart by lightness, not only hue: dark filled for A, light with a dark rim for B.
 const INK_A = { color: '#1d2f4a', fillColor: '#1d2f4a' };
@@ -71,14 +72,21 @@ export function mountSamen(root, ctx) {
     const sections = [];
     if (r.sameFolder) {
       sections.push(`<h2>Gedeelde voorouders</h2>${r.common.length ? `<ul>${r.common.map((c) => `<li>${linkA(c.id, c.name)} <span class="muted">generatie ${c.genA} bij A, ${c.genB} bij B</span></li>`).join('')}</ul>` : '<p class="muted">Geen: de kwartierstaten raken elkaar niet.</p>'}`);
-    } else if (!r.samePerson.length && !r.sameDeed.length) {
+    } else if (!r.samePerson.length && !r.sameDeed.length && !r.ruledOut.length) {
       sections.push('<p class="muted small">Geen persoon of akte die aan beide kanten voorkomt.</p>');
     } else {
-      sections.push(`<h2>Mogelijk dezelfde persoon</h2>${r.samePerson.length ? `<ul>${r.samePerson.map((s) => `<li>${strength(s.strength)} ${linkA(s.a, s.name)} <span class="muted">gen. ${s.genA} / ${s.genB}; ${esc(s.why)}</span></li>`).join('')}</ul>` : '<p class="muted">Geen.</p>'}`);
+      if (r.shared.length) {
+        const bSide = form.bside.value;
+        sections.push(`<h2>Gedeelde voorouders</h2>${r.shared.map((s) => `<div class="samen-shared"><p><strong>${s.people.map((p) => linkA(p.a, p.name)).join(' en ')}</strong> zijn voorouders van beide: ${s.genA} generaties boven ${esc(r.a.rootName)}, ${s.genB} boven ${esc(r.b.rootName)} (${esc(kin(s.genA, s.genB))}).</p>
+          <p class="small">${s.viaA ? `A stamt af via ${linkA(s.viaA.id, s.viaA.name)}` : ''}${s.viaB ? `, B via ${esc(s.viaB.name)}` : ''}${bSide ? ` · <a href="#/verband/${esc(r.a.root)}/${esc(bSide)}:${esc(r.b.root)}">Verband met bewijs per stap</a>` : ''}</p></div>`).join('')}`);
+      }
+      sections.push(`<h2>Mogelijk dezelfde persoon</h2>${r.samePerson.length || r.ruledOut.length ? `<ul>${r.samePerson.map((s) => `<li>${strength(s.strength)} ${linkA(s.a, s.name)} <span class="muted">gen. ${s.genA} / ${s.genB}; ${esc(s.why)}</span></li>`).join('')}${r.ruledOut.map((s) => `<li>${strength('niet')} ${linkA(s.a, s.name)} <span class="muted">${esc(s.why)}</span></li>`).join('')}</ul>` : '<p class="muted">Geen.</p>'}`);
       sections.push(`<h2>Dezelfde akte of scan</h2>${r.sameDeed.length ? `<ul>${r.sameDeed.map((d) => `<li>${esc(d.match)}: ${esc(d.title)}<br><span class="small">A ${d.sourcesA.map(ctx.sLink).join(', ')}: ${esc(d.peopleA.join(', '))} · B ${esc(d.sourcesB.join(', '))}: ${esc(d.peopleB.join(', '))}</span></li>`).join('')}</ul>` : '<p class="muted">Geen.</p>'}`);
     }
     sections.push(`<h2>Tegelijk op dezelfde plek</h2>${r.together.length ? `<ol class="samen-leads">${r.together.map((t, i) => `<li data-i="${i}">${strength(t.strength)} ${linkA(t.a, t.nameA)} × ${linkB(t.b, t.nameB)} <span class="muted">${t.city ? 'grote stad, ' : ''}${t.km} km${t.gap ? `, ${t.gap} jaar` : ''}${t.support > 1 ? `, ${t.support} feitparen` : ''}</span>
       <div class="small"><span class="swatch a"></span> ${ptLine(t.pointA, 'a')}<br><span class="swatch b"></span> ${ptLine(t.pointB, r.sameFolder ? 'a' : 'b')}</div></li>`).join('')}</ol>` : '<p class="muted">Geen paren binnen deze afstand en tijd.</p>'}`);
+    if (r.explained.length) sections.push(`<h2>Verklaard door de gedeelde voorouders</h2><ul>${r.explained.slice(0, 20).map((e) => `<li>${linkA(e.a, e.nameA)} × ${linkB(e.b, e.nameB)} <span class="muted">${esc(related(e))}; ${esc(e.place)} ${e.year}</span></li>`).join('')}</ul>`);
+    if (r.siblings.length) sections.push(`<h2>Zelfde patroniem, zelfde plaats</h2><p class="muted small">Mogelijk broers of zussen: hun vaders hadden dezelfde voornaam. Een spoor, geen bewijs.</p><ul>${r.siblings.slice(0, 20).map((s) => `<li>${linkA(s.a, s.nameA)} × ${linkB(s.b, s.nameB)} <span class="muted">${esc(s.placeA)} ${s.yearA} / ${esc(s.placeB)} ${s.yearB}</span></li>`).join('')}</ul>`);
     const shared = r.places.filter((p) => p.overlap >= 0);
     sections.push(`<h2>Gedeelde plaatsen</h2>${shared.length ? `<table><tr><th>Plaats</th><th>A</th><th>B</th></tr>${shared.slice(0, 30).map((p) => `<tr><td>${esc(p.placeA === p.placeB ? p.placeA : `${p.placeA} / ${p.placeB}`)}${p.placeA === p.placeB ? '' : ` <span class="muted">${p.km} km</span>`}${p.city ? ' <span class="muted">grote stad</span>' : ''}</td><td>${p.yearsA[0]}–${p.yearsA[1]} (${p.peopleA})</td><td>${p.yearsB[0]}–${p.yearsB[1]} (${p.peopleB})</td></tr>`).join('')}</table>` : '<p class="muted">Geen.</p>'}`);
     if (r.surnames.length) sections.push(`<h2>Zelfde achternaam in de buurt</h2><p class="muted small">Een spoor om uit te zoeken, geen verwantschap.</p><ul>${r.surnames.slice(0, 20).map((s) => `<li>${esc(s.surname)}: ${linkA(s.idA, s.a)} (${esc(s.placeA)} ${s.yearA}) · ${linkB(s.idB, s.b)} (${esc(s.placeB)} ${s.yearB}) <span class="muted">${s.km} km</span></li>`).join('')}</ul>`);

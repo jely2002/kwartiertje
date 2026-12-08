@@ -176,6 +176,19 @@ const server = http.createServer((req, res) => {
       return { id: `with:${i}`, label: D.config.title || path.basename(dir), root: D.config.root, rootName: D.people[D.config.root]?.name };
     }));
   }
+  const withData = pathname.match(/^\/api\/with\/(\d+)$/);
+  if (withData) {
+    const dir = WITH[Number(withData[1])];
+    if (!dir) return json(res, 404, { error: 'Onbekende map.' });
+    try {
+      const other = load(dir);
+      const r = compare(loadSide({ dir: null, person: null }), loadSide({ dir, person: null }));
+      const bridges = r.samePerson.filter((s) => s.strength === 'zeker').map((s) => [s.a, s.b]);
+      return json(res, 200, { id: `with:${withData[1]}`, label: other.config.title || path.basename(dir), root: other.config.root, people: other.people, families: other.families, bridges });
+    } catch (e) {
+      return json(res, 500, { error: e.message });
+    }
+  }
   if (pathname === '/api/compare') {
     try {
       return json(res, 200, compareApi(url.searchParams));

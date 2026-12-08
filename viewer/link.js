@@ -1,4 +1,5 @@
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
+import { kin } from '/viewer/related.js';
 
 const W = 208;
 const H = 92;
@@ -143,7 +144,7 @@ function bloodTerm(a, b, sex, half) {
   if (a === 2 && b === 2) return `${h ? 'half' : 'volle '}${pick(sex, 'neef', 'nicht')} (ouders zijn ${h}broers of -zussen)`;
   if (a === 3 && b === 3) return `${pick(sex, 'achterneef', 'achternicht')} (grootouders zijn ${h}broers of -zussen)`;
   if (b === 1 && a > 4) return `${pick(sex, 'broer', 'zus')} van een voorouder ${a - 1} generaties terug`;
-  return `bloedverwant in de zijlijn (${a} generaties omhoog, ${b} omlaag)`;
+  return `verre ${pick(sex, 'neef', 'nicht')} (${kin(a, b)}; gemeenschappelijke voorouders ${a} generaties terug aan de ene kant, ${b} aan de andere)`;
 }
 function inLawTerm(a, b, sex, spouseFirst) {
   if (spouseFirst) {
@@ -197,9 +198,51 @@ function describe(D, g) {
   return { term: `verbonden via ${marriages} huwelijk${marriages === 1 ? '' : 'en'}`, kind: 'other' };
 }
 
+// ---------- andere stamboommappen (kwartiertje start --with) ----------
+// The other folder's people get the prefix "with:<n>:", except people both folders hold (a confirmed match from
+// compare): those become one person, so the family lines of both folders meet there. Every link from the other
+// folder carries _with, so its sources are shown as that folder's.
+function mergeWith(D, others) {
+  const people = { ...D.people };
+  const families = { ...D.families };
+  const coupleKey = (ps) => [...ps].sort().join('|');
+  const byCouple = new Map(Object.values(families).filter((f) => f.partners.length === 2).map((f) => [coupleKey(f.partners), f.id]));
+  for (const o of others) {
+    const same = new Map(o.bridges.map(([a, b]) => [b, a]));
+    const pid = (id) => same.get(id) || `${o.id}:${id}`;
+    const mark = (ev) => (ev ? { ...ev, _with: o.label } : ev);
+    for (const p of Object.values(o.people)) if (!same.has(p.id)) people[pid(p.id)] = { ...p, id: pid(p.id), _with: o.label };
+    for (const f of Object.values(o.families)) {
+      const partners = f.partners.map(pid);
+      const children = (f.children || []).map((c) => ({ ...mark(c), person: pid(c.person) }));
+      const own = partners.length === 2 && byCouple.get(coupleKey(partners));
+      if (own) {
+        const fam = families[own];
+        families[own] = { ...fam, children: [...fam.children, ...children.filter((c) => !fam.children.some((x) => x.person === c.person))] };
+      } else {
+        families[`${o.id}:${f.id}`] = { ...f, id: `${o.id}:${f.id}`, partners, children, union: mark(f.union), events: (f.events || []).map(mark), _with: o.label };
+      }
+    }
+  }
+  return { ...D, people, families, _with: others };
+}
+
+let merged = null;
+export async function mountLink(root, ctx, aId, bId) {
+  if (merged?.base !== ctx.D) {
+    root.innerHTML = '<h1>Verband</h1><p class="muted">Bezig…</p>';
+    const sides = await (await fetch('/api/compare/sides')).json();
+    const others = await Promise.all(sides.map((s) => fetch(`/api/with/${s.id.split(':')[1]}`).then((r) => r.json())));
+    merged = { base: ctx.D, D: others.length ? mergeWith(ctx.D, others.filter((o) => !o.error)) : ctx.D };
+  }
+  render(root, { ...ctx, D: merged.D }, aId, bId);
+}
+
 // ---------- weergave ----------
-export function mountLink(root, ctx, aId, bId) {
-  const { D, esc, badge, lifespan, sLink, inline } = ctx;
+function render(root, ctx, aId, bId) {
+  const { D, esc, badge, lifespan, sLink: ownLink, inline } = ctx;
+  const sLink = (s, ev) => (ev?._with ? `<span title="bron in ${esc(ev._with)}">${esc(s)}</span>` : ownLink(s));
+  const folder = (p) => (p?._with ? ` <span class="lwith">${esc(p._with)}</span>` : '');
   const adj = buildGraph(D);
   const A = D.people[aId] ? aId : D.config.root;
   const B = D.people[bId] ? bId : '';
@@ -211,7 +254,7 @@ export function mountLink(root, ctx, aId, bId) {
         <input type="search" placeholder="Kies een persoon…" value="${id ? esc(D.people[id].name) : ''}" autocomplete="off">
         <div class="board-hits" hidden></div>
       </div>
-      <span class="muted small lsub">${id ? esc(lifespan(D.people[id])) : ''}</span>
+      <span class="muted small lsub">${id ? esc(lifespan(D.people[id])) : ''}${id ? folder(D.people[id]) : ''}</span>
     </div>`;
 
   let body = '';
@@ -241,7 +284,7 @@ export function mountLink(root, ctx, aId, bId) {
     let sel = 0;
     const render = () => {
       hitsEl.hidden = !hits.length;
-      hitsEl.innerHTML = hits.map((p, i) => `<a href="#" data-id="${p.id}" class="${i === sel ? 'sel' : ''}">${esc(p.name)} <span class="muted">${esc(lifespan(p))}</span></a>`).join('');
+      hitsEl.innerHTML = hits.map((p, i) => `<a href="#" data-id="${p.id}" class="${i === sel ? 'sel' : ''}">${esc(p.name)} <span class="muted">${esc(lifespan(p))}</span>${folder(p)}</a>`).join('');
     };
     input.addEventListener('focus', () => input.select());
     input.addEventListener('input', () => {
@@ -316,7 +359,11 @@ export function mountLink(root, ctx, aId, bId) {
     }
     const card = (it, i) => {
       const cls = ['pcard', 'lcard', i === 0 || i === items.length - 1 ? 'end' : '', it.ids.length === 2 ? 'couple' : '', D.people[it.ids[0]].line || ''].join(' ');
-      const inner = it.ids.map((id) => `<a class="lc-person" href="#/kaart/${id}"><span class="pc-name">${name(id)}</span><span class="pc-years">${esc(lifespan(D.people[id]))}</span></a>`).join('<span class="lc-x">×</span>');
+      const inner = it.ids.map((id) => {
+        const p = D.people[id];
+        const body = `<span class="pc-name">${name(id)}</span><span class="pc-years">${esc(lifespan(p))}${p._with ? ` · ${esc(p._with)}` : ''}</span>`;
+        return p._with ? `<span class="lc-person">${body}</span>` : `<a class="lc-person" href="#/kaart/${id}">${body}</a>`;
+      }).join('<span class="lc-x">×</span>');
       return `<div class="${cls}" style="transform:translate(${it.x}px,${it.y}px);height:${it.h}px">${inner}</div>`;
     };
 
@@ -329,7 +376,7 @@ export function mountLink(root, ctx, aId, bId) {
       const what = { up: 'is kind van', down: fromCouple ? 'zijn ouders van' : 'is ouder van', partner: 'is getrouwd met' }[s.dir];
       const ev = s.ev;
       return `<tr class="${s === weakest && (RANK[s.ev?.grade] ?? 4) > 0 ? 'weak' : ''}"><td>${from} ${what} ${to}</td>
-        <td>${ev ? `${badge(ev.grade)} ${(ev.sources || []).map(sLink).join(', ')}` : '<span class="muted">geen bewijs</span>'}${ev?.note ? `<div class="note">${inline(ev.note)}</div>` : ''}</td></tr>`;
+        <td>${ev ? `${badge(ev.grade)} ${(ev.sources || []).map((x) => sLink(x, ev)).join(', ')}${ev._with ? ` <span class="muted small">(${esc(ev._with)})</span>` : ''}` : '<span class="muted">geen bewijs</span>'}${ev?.note ? `<div class="note">${inline(ev.note)}</div>` : ''}</td></tr>`;
     });
 
     result.innerHTML = `

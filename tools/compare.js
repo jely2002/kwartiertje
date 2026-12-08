@@ -52,7 +52,7 @@ if (opts.json) {
   process.exit(0);
 }
 
-const { yrs } = format;
+const { yrs, kin, related } = format;
 const head = (t) => console.log(`\n## ${t}`);
 const side = (s) => `${s.rootName} (${s.label}): ${s.people} voorouders, ${s.placed} feiten met plaats en jaar${s.unplaced ? `, ${s.unplaced} zonder coördinaten (draai kwartiertje geocode in die map)` : ''}`;
 console.log(`A  ${side(r.a)}\nB  ${side(r.b)}`);
@@ -63,9 +63,18 @@ if (r.sameFolder) {
   if (!r.common.length) console.log('Geen: de twee kwartierstaten raken elkaar niet.');
   for (const c of r.common.slice(0, opts.limit)) console.log(`${c.name} (${c.id}): generatie ${c.genA} bij A, ${c.genB} bij B`);
 } else {
+  if (r.shared.length) {
+    head('Gedeelde voorouders');
+    for (const s of r.shared) {
+      console.log(`${s.people.map((p) => p.name).join(' en ')}: ${s.genA} generaties boven ${r.a.rootName}, ${s.genB} boven ${r.b.rootName} (${kin(s.genA, s.genB)}).`);
+      if (s.viaA || s.viaB) console.log(`   A stamt af via ${s.viaA?.name ?? '?'}, B via ${s.viaB?.name ?? '?'}.`);
+    }
+    console.log('Zo sterk als de zwakste schakel in beide lijnen: controleer de cijfers in de Verband-weergave (kwartiertje start --with <map>).');
+  }
   head('Mogelijk dezelfde persoon');
   if (!r.samePerson.length) console.log('Geen naam met een passend geboortejaar aan beide kanten.');
   for (const s of r.samePerson) console.log(`${s.strength.padEnd(8)} ${s.name}: A ${s.a} (gen. ${s.genA}), B ${s.b} (gen. ${s.genB}); ${s.why}`);
+  for (const s of r.ruledOut) console.log(`niet     ${s.name}: A ${s.a}, B ${s.b}; ${s.why}`);
   head('Dezelfde akte of scan');
   if (!r.sameDeed.length) console.log('Geen bron die aan beide kanten voorkomt.');
   for (const d of r.sameDeed) console.log(`${d.match}: ${d.title}\n   A ${d.sourcesA.join(', ')}: ${d.peopleA.join(', ')}\n   B ${d.sourcesB.join(', ')}: ${d.peopleB.join(', ')}`);
@@ -76,6 +85,15 @@ if (!r.together.length) console.log('Geen paren binnen deze afstand en tijd.');
 for (const t of r.together) {
   const pt = (p) => `${p.type} ${p.date ?? '?'} ${p.place}${p.sources.length ? ` [${p.sources.join(', ')}]` : ''}`;
   console.log(`${t.strength.padEnd(8)} ${t.nameA} × ${t.nameB}: ${t.city ? 'grote stad, ' : ''}${t.km} km, ${t.gap ? `${t.gap} jaar uit elkaar` : 'zelfde jaren'}${t.support > 1 ? `, ${t.support} feitparen` : ''}\n   A ${pt(t.pointA)}\n   B ${pt(t.pointB)}`);
+}
+
+if (r.explained.length) {
+  head('Verklaard door de gedeelde voorouders');
+  for (const e of r.explained.slice(0, opts.limit)) console.log(`${e.nameA} × ${e.nameB}: ${related(e)}, ${e.place} ${e.year}`);
+}
+if (r.siblings.length) {
+  head('Zelfde patroniem, zelfde plaats (mogelijk broers of zussen)');
+  for (const s of r.siblings.slice(0, opts.limit)) console.log(`${s.nameA} × ${s.nameB}: ${s.placeA} ${s.yearA} / ${s.placeB} ${s.yearB}${s.km ? `, ${s.km} km` : ''}`);
 }
 
 head('Gedeelde plaatsen');
