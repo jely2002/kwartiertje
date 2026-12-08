@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: elisabeth-brinkman-1937
+name: Elisabeth Brinkman
+sex: F
+branch: brinkman
+line: direct
+living: true
+facts:
+  - type: birth
+    date: "1937-11-21"
+    place: Oisterwijk
+    grade: A
+    sources: [B02, B45]
+  - type: religion
+    value: rooms-katholiek
+    date: "1960"
+    grade: A
+    sources: [B03]
+    note: "Kerkgenootschap: R.K."
+  - type: religion
+    value: rooms-katholiek
+    date: "1937"
+    grade: A
+    sources: [B45]
+    note: R.K.
+  - type: occupation
+    value: kantoorbediende
+    date: "1956"
+    place: Oisterwijk
+    grade: A
+    sources: [B45]
+  - type: residence
+    date: "1960"
+    place: Gouda
+    grade: A
+    sources: [B45]
+    note: Vertrokken naar Gouda na het huwelijk.

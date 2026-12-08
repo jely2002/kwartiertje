@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B24
+title: Trouwboek Hervormde Gemeente Gouda 1808 (demo)
+kind: kerkregister
+denomination: hervormd
+date: "1808-05-01"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: DTB Gouda inv. 41, p. 77 (demo)

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B62
+title: Gezinskaart De Graaf–Brouwer, Zwolle (demo)
+kind: bevolkingsregister
+date: "1925–1955"
+place: Zwolle
+read: A
+archive: Archief Oost (demo)
+reference: toegang 0710 gezinskaarten (demo)

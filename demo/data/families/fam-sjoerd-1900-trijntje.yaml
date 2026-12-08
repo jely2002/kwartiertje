@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-sjoerd-1900-trijntje
+partners: [sjoerd-hoekstra-1900, trijntje-postma-1904]
+union:
+  grade: A
+  sources: [B76]
+events:
+  - type: marriage
+    date: "1928-06-07"
+    place: Leeuwarden
+    grade: A
+    sources: [B76]
+children:
+  - person: grietje-hoekstra-1933
+    grade: A
+    sources: [B77]

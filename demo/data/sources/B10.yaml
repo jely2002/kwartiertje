@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B10
+title: Overlijdensakte Gouda 1940 nr. 51 (demo)
+kind: burgerlijke-stand
+date: "1940-02-19"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: BS Overlijden Gouda 1940, akte 51 (demo)

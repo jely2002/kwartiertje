@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: petrus-brinkman-1872
+name: Petrus Brinkman
+sex: M
+branch: brinkman
+line: direct
+bio: |
+  Petrus Brinkman werd op 14 oktober 1872 in Oisterwijk geboren en de volgende dag in de katholieke parochie gedoopt, als zoon van Adrianus Brinkman en Maria Verhoeven (B50, B53). Bij de militie van 1892 was hij landbouwersknecht (B50); bij de dood van zijn vader erfde hij mee in de boerderij (B55).
+
+  Op 24 april 1900 trouwde hij in Oisterwijk met Johanna van Esch uit Haaren; hij was toen leerlooiersknecht (B48). In 1905 heette hij looier en in 1910 leerlooier (B47, B49). Het bevolkingsregister noemt het hele gezin rooms-katholiek (B49).
+
+  Volgens de index overleed hij op 3 november 1944 in Oisterwijk (B51).
+facts:
+  - type: occupation
+    value: looier
+    date: "1905-02-23"
+    place: Oisterwijk
+    grade: A
+    sources: [B47]
+  - type: occupation
+    value: leerlooiersknecht
+    date: "1900-04-24"
+    place: Oisterwijk
+    grade: A
+    sources: [B48]
+  - type: religion
+    value: rooms-katholiek
+    date: "1905"
+    grade: A
+    sources: [B49]
+    note: R.C.
+  - type: occupation
+    value: leerlooier
+    date: "1910"
+    place: Oisterwijk
+    grade: A
+    sources: [B49]
+  - type: birth
+    date: "1872-10-14"
+    place: Oisterwijk
+    grade: A
+    sources: [B50]
+  - type: occupation
+    value: landbouwersknecht
+    date: "1892"
+    place: Oisterwijk
+    grade: A
+    sources: [B50]
+  - type: death
+    date: "1944-11-03"
+    place: Oisterwijk
+    grade: I
+    sources: [B51]
+  - type: baptism
+    date: "1872-10-15"
+    place: Oisterwijk
+    grade: A
+    sources: [B53]

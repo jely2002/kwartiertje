@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: pieter-vermeulen-1841
+name: Pieter Vermeulen
+sex: M
+branch: vermeulen
+facts:
+  - type: religion
+    value: hervormd
+    date: "1850"
+    grade: A
+    sources: [B18]
+  - type: birth
+    date: "1841-02-11"
+    place: Gouda
+    grade: A
+    sources: [B18]
+  - type: occupation
+    value: schippersknecht
+    date: "1858"
+    place: Gouda
+    grade: A
+    sources: [B18]

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B70
+title: Overlijden Hendrik de Graaf, Kampen 1899, index (demo)
+kind: index
+date: "1899-03-02"
+place: Kampen
+read: I
+archive: Archief Oost (demo)

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-sjoerd-1835-tjitske
+partners: [sjoerd-hoekstra-1835, tjitske-de-jong-1838]
+union:
+  grade: A
+  sources: [B80]
+events:
+  - type: marriage
+    date: "1862-05-03"
+    place: Wirdum
+    grade: I
+    sources: [B83]
+children:
+  - person: rinze-hoekstra-1868
+    grade: A
+    sources: [B80]

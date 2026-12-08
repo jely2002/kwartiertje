@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: rinze-sjoerds-hoekstra-1802
+name: Rinze Sjoerds Hoekstra
+sex: M
+branch: hoekstra
+line: direct
+aka: [Rinse Sjoerds]
+facts:
+  - type: religion
+    value: doopsgezind
+    date: "vóór 1830"
+    grade: A
+    sources: [B84]
+  - type: name
+    value: Hoekstra
+    date: "1811-12-28"
+    place: Wirdum
+    grade: A
+    sources: [B85]
+  - type: birth
+    date: "ca. 1802"
+    grade: A
+    sources: [B85]
+    note: 9 jaar oud op 28 december 1811.
+  - type: occupation
+    value: arbeider
+    date: "1829-05-16"
+    place: Wirdum
+    grade: I
+    sources: [B86]

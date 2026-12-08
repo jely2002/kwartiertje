@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: maria-verhoeven-1840
+name: Maria Verhoeven
+sex: F
+branch: brinkman
+line: direct
+facts:
+  - type: birth
+    date: "ca. 1840"
+    place: Moergestel
+    grade: I
+    sources: [B52]
+    note: 26 jaar bij het huwelijk.

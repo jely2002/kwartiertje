@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B50
+title: Militieregister Oisterwijk, lichting 1892 (demo)
+kind: militie
+date: "1892"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: toegang 1105 inv. 12, nr. 7 (demo)

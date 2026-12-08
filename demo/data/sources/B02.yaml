@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B02
+title: Trouwboekje Vermeulen–Brinkman (demo)
+kind: overig
+date: "1960-06-18"
+place: Oisterwijk
+read: A
+archive: Familiearchief Vermeulen (demo)
+reference: map 3 (demo)
+summary: Trouwboekje van Johannes Vermeulen en Elisabeth Brinkman, met de inschrijving van twee kinderen.

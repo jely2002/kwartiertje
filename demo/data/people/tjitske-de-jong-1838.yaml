@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: tjitske-de-jong-1838
+name: Tjitske de Jong
+sex: F
+branch: hoekstra
+line: direct
+aka: [Tjitske Jelles]
+facts:
+  - type: birth
+    date: "ca. 1838"
+    place: Goutum
+    grade: I
+    sources: [B83]
+  - type: membership
+    value: gedoopt op belijdenis
+    date: "1858-03-28"
+    place: Wirdum
+    grade: A
+    sources: [B84]
+  - type: religion
+    value: doopsgezind
+    date: "1858"
+    grade: A
+    sources: [B84]

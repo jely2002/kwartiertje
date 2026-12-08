@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B29
+title: Genealogie Vermeulen uit Gouda, typoscript (demo)
+kind: secundair
+date: "1978"
+read: S
+archive: Werkgroep Genealogie Gouda (demo)
+summary: |-
+  Typoscript van een onbekende samensteller, 14 bladzijden, met de lijn Vermeulen vanaf Jan Cornelisz. Geeft zelden bronnen.

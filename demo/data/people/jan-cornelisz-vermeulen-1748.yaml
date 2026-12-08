@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: jan-cornelisz-vermeulen-1748
+name: Jan Cornelisz Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+facts:
+  - type: occupation
+    value: kaashandelaar
+    date: "ca. 1780"
+    place: Gouda
+    grade: S
+    sources: [B29]
+  - type: baptism
+    date: "1748-03-17"
+    place: Gouda
+    grade: H
+    sources: [B30]
+    note: "Een van twee dopen van een Jan, zoon van een Cornelis Vermeulen, in Gouda tussen 1745 en 1752; zie notitie."
+  - type: baptism
+    date: "1751-11-28"
+    place: Gouda
+    grade: H
+    sources: [B30]
+    note: "De andere kandidaat: Jan, zoon van Cornelis Vermeulen en Grietje Dirks."

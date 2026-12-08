@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B30
+title: Doopboek Hervormde Gemeente Gouda 1745–1752, index (demo)
+kind: kerkregister
+denomination: hervormd
+date: "1745–1752"
+place: Gouda
+read: I
+archive: Regionaal Archief Midden (demo)

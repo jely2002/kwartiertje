@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-johann-heinrich-1841-anna-catharina
+partners: [johann-heinrich-kroger-1841, anna-catharina-meijer-1845]
+union:
+  grade: A
+  sources: [B36, B37]
+events:
+  - type: marriage
+    date: "1870-06-08"
+    place: Amsterdam
+    grade: A
+    sources: [B37, B38]
+children:
+  - person: heinrich-kroger-1873
+    grade: A
+    sources: [B36]
+  - person: friedrich-kroger-1876
+    grade: A
+    sources: [B36, B33]

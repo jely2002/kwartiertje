@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-sjoerd-rinzes
+partners: [sjoerd-rinzes-1770]
+children:
+  - person: rinze-sjoerds-hoekstra-1802
+    grade: A
+    sources: [B85]

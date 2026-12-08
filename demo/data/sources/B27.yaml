@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B27
+title: Memorie van successie Cornelis Vermeulen, Gouda 1846 (demo)
+kind: memorie-van-successie
+date: "1846-09-02"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 3.06 inv. 210, nr. 95 (demo)
+summary: |-
+  Nalatenschap van Cornelis Vermeulen, overleden 1846: een huis in Gouda en een kleine voorraad kaas; erfgenamen zijn zijn weduwe en de zonen Jan en Arie.

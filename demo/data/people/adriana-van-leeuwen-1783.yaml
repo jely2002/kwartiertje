@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: adriana-van-leeuwen-1783
+name: Adriana van Leeuwen
+sex: F
+branch: vermeulen
+line: direct
+aka: [Ariaantje van Leeuwen]
+facts:
+  - type: baptism
+    date: "1783-02-09"
+    place: Gouda
+    grade: S
+    sources: [B29]
+  - type: death
+    date: "1851"
+    place: Gouda
+    grade: S
+    sources: [B29]

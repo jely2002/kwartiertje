@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B01
+title: Familiekennis, opgetekend door Sanne Vermeulen (demo)
+kind: familie
+date: "2026"
+place: Utrecht
+read: F
+archive: Familiearchief Vermeulen (demo)

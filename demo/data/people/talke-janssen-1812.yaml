@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: talke-janssen-1812
+name: Talke Janssen
+sex: F
+branch: kroger
+line: direct
+facts:
+  - type: birth
+    date: "ca. 1812"
+    place: Leer
+    grade: A
+    sources: [B42]
+    note: 23 Jahre alt bei der Trauung.

@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-cornelis-jansz-maritje
+partners: [cornelis-jansz-vermeulen-x1746, maritje-cornelis-x1746]
+union:
+  grade: H
+  sources: [B30]
+  note: "Hypothese: ouders van de doop van 17 maart 1748. Maritje Cornelis is in 1780 doopgetuige bij Cornelis, zoon van Jan Cornelisz."
+events:
+  - type: marriage
+    date: "1746-05-08"
+    place: Gouda
+    grade: I
+    sources: [B31]
+    note: "Het huwelijk zelf staat in de index; alleen de koppeling aan Jan Cornelisz is een hypothese."
+children:
+  - person: jan-cornelisz-vermeulen-1748
+    grade: H
+    sources: [B30, B25]
+    note: "Steunt op de doopgetuige Maritje Cornelis in 1780 en de vernoeming van Cornelis; niet bewezen."

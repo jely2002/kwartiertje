@@ -1,0 +1,29 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: grietje-hoekstra-1933
+name: Grietje Hoekstra
+sex: F
+branch: hoekstra
+line: direct
+facts:
+  - type: birth
+    date: "1933-06-19"
+    place: Leeuwarden
+    grade: A
+    sources: [B60, B77]
+  - type: death
+    date: "2016"
+    place: Zwolle
+    grade: F
+    sources: [B01]
+  - type: occupation
+    value: kraamverzorgster
+    date: "ca. 1955"
+    place: Leeuwarden
+    grade: F
+    sources: [B01]
+  - type: religion
+    value: hervormd
+    date: "1933"
+    grade: A
+    sources: [B77]
+    note: N.H.

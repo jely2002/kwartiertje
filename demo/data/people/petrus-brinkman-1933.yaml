@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: petrus-brinkman-1933
+name: Petrus Brinkman
+sex: M
+branch: brinkman
+living: false
+aka: [Piet Brinkman]
+facts:
+  - type: religion
+    value: rooms-katholiek
+    date: "1937"
+    grade: A
+    sources: [B45]
+    note: R.K.
+  - type: birth
+    date: "1933-03-08"
+    place: Oisterwijk
+    grade: A
+    sources: [B45]
+  - type: occupation
+    value: leerlooier
+    date: "1952"
+    place: Oisterwijk
+    grade: A
+    sources: [B45]
+  - type: death
+    date: "1999"
+    place: Oisterwijk
+    grade: F
+    sources: [B01]

@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: daan-vermeulen-1997
+name: Daan Vermeulen
+sex: M
+branch: vermeulen
+living: true
+facts:
+  - type: birth
+    date: "1997"
+    place: Utrecht
+    grade: F
+    sources: [B01]

@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: friedrich-kroger-1876
+name: Friedrich Kröger
+sex: M
+branch: kroger
+line: direct
+aka: [Frits Kröger, Frederik Kroeger]
+facts:
+  - type: occupation
+    value: bakker
+    date: "1905-07-03"
+    place: Amsterdam
+    grade: I
+    sources: [B32]
+  - type: occupation
+    value: bakker
+    date: "1902-09-17"
+    place: Amsterdam
+    grade: A
+    sources: [B33]
+  - type: religion
+    value: luthers
+    date: "1902"
+    grade: A
+    sources: [B34]
+    note: E.L.
+  - type: occupation
+    value: koopman in brood en banket
+    date: "1920"
+    place: Amsterdam
+    grade: A
+    sources: [B34]
+  - type: residence
+    date: "1920"
+    place: Amsterdam
+    grade: A
+    sources: [B34]
+  - type: death
+    date: "1938-04-22"
+    place: Amsterdam
+    grade: I
+    sources: [B35]
+  - type: religion
+    value: luthers
+    date: "1876"
+    grade: A
+    sources: [B36]
+    note: Ev. L.
+  - type: birth
+    date: "1876-10-05"
+    place: Amsterdam
+    grade: A
+    sources: [B36]
+  - type: occupation
+    value: bakkersknecht
+    date: "1892"
+    place: Amsterdam
+    grade: A
+    sources: [B36]

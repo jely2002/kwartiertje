@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: hendrik-gerrits-de-graaf-1772
+name: Hendrik Gerrits de Graaf
+sex: M
+branch: de-graaf
+line: direct
+aka: [Hendrik Gerrits]
+bio: |
+  Hendrik Gerrits de Graaf ging op 8 april 1797 in Kampen in ondertrouw met Aaltje Jans. Hij was visser en werd bijgestaan door zijn vader Gerrit Hendriks, volgens de voorlopige lezing "van Swartsluys" (B73). Hun zoon Gerrit werd in 1801 in Kampen gedoopt (B72).
+
+  Over zijn geboortejaar zijn de bronnen het niet eens: de ondertrouw geeft 25 jaar, dus ca. 1772 (B73), de overlijdensakte 68 jaar, dus ca. 1770 (B74). Hij overleed op 13 september 1838 in Kampen (B74).
+facts:
+  - type: birth
+    date: "ca. 1772"
+    grade: A
+    sources: [B73]
+    note: "\"oud 25 jaren\" bij de ondertrouw; lezing voorlopig."
+  - type: occupation
+    value: visser
+    date: "1797-04-08"
+    place: Kampen
+    grade: A
+    sources: [B73]
+  - type: death
+    date: "1838-09-13"
+    place: Kampen
+    grade: A
+    sources: [B74]
+    note: Oud 68 jaar.
+  - type: birth
+    date: "ca. 1770"
+    grade: A
+    sources: [B74]
+    note: "68 jaar oud bij overlijden; strijdig met de ondertrouw (ca. 1772)."

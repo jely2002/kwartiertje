@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-pieter-1931-grietje
+partners: [pieter-de-graaf-1931, grietje-hoekstra-1933]
+union:
+  grade: A
+  sources: [B60]
+events:
+  - type: marriage
+    date: "1958-08-14"
+    place: Leeuwarden
+    grade: A
+    sources: [B60]
+children:
+  - person: ingrid-de-graaf-1965
+    grade: A
+    sources: [B60]

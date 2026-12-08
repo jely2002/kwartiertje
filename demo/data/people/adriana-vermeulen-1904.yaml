@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: adriana-vermeulen-1904
+name: Adriana Vermeulen
+sex: F
+branch: vermeulen
+facts:
+  - type: birth
+    date: "1904-12-01"
+    place: Gouda
+    grade: A
+    sources: [B09]
+  - type: religion
+    value: hervormd
+    date: "1904"
+    grade: A
+    sources: [B09]
+  - type: occupation
+    value: naaister
+    date: "ca. 1925"
+    grade: F
+    sources: [B01]

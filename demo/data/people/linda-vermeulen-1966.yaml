@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: linda-vermeulen-1966
+name: Linda Vermeulen
+sex: F
+branch: vermeulen
+living: true
+facts:
+  - type: birth
+    date: "1966-08-27"
+    place: Gouda
+    grade: A
+    sources: [B02]

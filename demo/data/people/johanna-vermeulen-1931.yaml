@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johanna-vermeulen-1931
+name: Johanna Vermeulen
+sex: F
+branch: vermeulen
+facts:
+  - type: birth
+    date: "1931-09-30"
+    place: Gouda
+    grade: A
+    sources: [B06]
+  - type: religion
+    value: hervormd
+    date: "1946"
+    grade: A
+    sources: [B06]
+  - type: death
+    date: "2008"
+    place: Rotterdam
+    grade: F
+    sources: [B01]

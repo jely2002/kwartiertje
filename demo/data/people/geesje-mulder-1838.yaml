@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: geesje-mulder-1838
+name: Geesje Mulder
+sex: F
+branch: de-graaf
+line: direct
+facts:
+  - type: occupation
+    value: dienstmeid
+    date: "1861-04-18"
+    place: Genemuiden
+    grade: A
+    sources: [B68]
+  - type: birth
+    date: "ca. 1838"
+    place: Genemuiden
+    grade: A
+    sources: [B68]
+    note: 23 jaar bij het huwelijk.

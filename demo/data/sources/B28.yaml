@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B28
+title: Geboorte Arie Vermeulen, Gouda 1815, index (demo)
+kind: index
+date: "1815-06-18"
+place: Gouda
+read: I
+archive: Regionaal Archief Midden (demo)

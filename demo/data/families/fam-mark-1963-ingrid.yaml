@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-mark-1963-ingrid
+partners: [mark-vermeulen-1963, ingrid-de-graaf-1965]
+union:
+  grade: F
+  sources: [B01]
+events:
+  - type: marriage
+    date: "1991"
+    place: Utrecht
+    grade: F
+    sources: [B01]
+children:
+  - person: sanne-vermeulen-1994
+    grade: F
+    sources: [B01]
+  - person: daan-vermeulen-1997
+    grade: F
+    sources: [B01]

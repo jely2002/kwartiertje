@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B20
+title: Monsterrol De Goudsche Hoop, reis naar Batavia 1834 (demo)
+kind: overig
+date: "1834-05-02"
+place: Hellevoetsluis
+read: A
+archive: Zeevaartarchief West (demo)
+reference: toegang 2.01 inv. 88 (demo)
+files:
+  - B20/monsterrol-1834.png
+summary: |-
+  Monsterrol van het koopvaardijschip De Goudsche Hoop voor een reis naar Batavia. Jan Vermeulen staat als nr. 14, matroos, van Gouda.
+notes: |-
+  Lezing voorlopig: "oud 23 jaren" — dat past slecht bij een geboorte eind 1812 (dan 21). De 3 kan ook een 1 zijn.

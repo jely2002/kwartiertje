@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B16
+title: Huwelijksakte Gouda 1840 nr. 31 (demo)
+kind: burgerlijke-stand
+date: "1840-04-22"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: BS Huwelijken Gouda 1840, akte 31 (demo)
+files:
+  - B16/huwelijk-gouda-1840.png
+notes: |-
+  Lezing voorlopig. Bruidegom "oud zeven en twintig jaren", pakhuisknecht; vader Cornelis Vermeulen "kaaskooper". Bruid Pietertje de Wit, 24 jaar, dienstbode.

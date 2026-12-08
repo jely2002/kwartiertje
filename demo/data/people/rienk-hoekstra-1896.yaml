@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: rienk-hoekstra-1896
+name: Rienk Hoekstra
+sex: M
+branch: hoekstra
+facts:
+  - type: religion
+    value: doopsgezind
+    date: "1900"
+    grade: A
+    sources: [B79]
+    note: D.G.
+  - type: birth
+    date: "1896-05-30"
+    place: Wirdum
+    grade: A
+    sources: [B79]
+  - type: occupation
+    value: proponent
+    date: "1921"
+    grade: S
+    sources: [B81]
+  - type: occupation
+    value: predikant
+    date: "1922"
+    place: Harlingen
+    grade: S
+    sources: [B81]
+  - type: death
+    date: "1958"
+    place: Haarlem
+    grade: S
+    sources: [B81]

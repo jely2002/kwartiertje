@@ -1,0 +1,15 @@
+id: V05
+created: 2026-12-08
+asked_by: claude
+priority: 2
+kind: reading
+source: B73
+file: B73/ondertrouw-kampen-1797.png
+region: [0.075, 0.3436, 0.625, 0.1909]
+question: Is de leeftijd "25" en de herkomst van de vader "van Swartsluys"?
+reading: oud "25" jaren ... zijn vader Gerrit Hendriks, van "Swartsluys"
+checked: Overlijdensakte 1838 (B74) geeft 68 jaar, dus ca. 1770.
+people:
+  - hendrik-gerrits-de-graaf-1772
+  - gerrit-hendriks-1742
+status: open

@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-gerrit-1866-hendrika
+partners: [gerrit-de-graaf-1866, hendrika-wolters-1869]
+union:
+  grade: A
+  sources: [B65]
+events:
+  - type: marriage
+    date: "1893-05-04"
+    place: Kampen
+    grade: A
+    sources: [B65]
+children:
+  - person: hendrik-de-graaf-1898
+    grade: A
+    sources: [B64, B66]
+  - person: geertje-de-graaf-1895
+    grade: A
+    sources: [B66]

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-cornelis-1902-johanna
+partners: [cornelis-vermeulen-1902, johanna-kroger-1905]
+union:
+  grade: A
+  sources: [B05]
+events:
+  - type: marriage
+    date: "1928-05-24"
+    place: Gouda
+    grade: A
+    sources: [B05]
+children:
+  - person: willem-vermeulen-1929
+    grade: A
+    sources: [B06]
+  - person: johanna-vermeulen-1931
+    grade: A
+    sources: [B06]
+  - person: johannes-vermeulen-1934
+    grade: A
+    sources: [B06]

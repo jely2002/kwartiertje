@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B68
+title: Huwelijksakte Genemuiden 1861 nr. 6 (demo)
+kind: burgerlijke-stand
+date: "1861-04-18"
+place: Genemuiden
+read: A
+archive: Archief Oost (demo)
+reference: BS Huwelijken Genemuiden 1861, akte 6 (demo)

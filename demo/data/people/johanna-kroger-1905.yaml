@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johanna-kroger-1905
+name: Johanna Kröger
+sex: F
+branch: kroger
+line: direct
+aka: [Johanna Kroeger]
+facts:
+  - type: occupation
+    value: dienstbode
+    date: "1928-05-24"
+    place: Gouda
+    grade: A
+    sources: [B05]
+  - type: birth
+    date: "1905-07-03"
+    place: Amsterdam
+    grade: A
+    sources: [B06, B32]
+  - type: religion
+    value: luthers
+    date: "1928"
+    grade: A
+    sources: [B06]
+    note: Ev. L.
+  - type: religion
+    value: hervormd
+    date: "1946"
+    grade: A
+    sources: [B06]
+    note: "Bijgeschreven: N.H., de oude aantekening doorgehaald."
+  - type: death
+    date: "1990"
+    place: Gouda
+    grade: F
+    sources: [B01]
+  - type: religion
+    value: luthers
+    date: "1905"
+    grade: A
+    sources: [B34]
+    note: E.L.
+  - type: residence
+    date: "1927"
+    place: Gouda
+    grade: A
+    sources: [B34]
+    note: Vertrokken naar Gouda als dienstbode.

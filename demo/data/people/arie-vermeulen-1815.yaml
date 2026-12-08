@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: arie-vermeulen-1815
+name: Arie Vermeulen
+sex: M
+branch: vermeulen
+facts:
+  - type: birth
+    date: "1815-06-18"
+    place: Gouda
+    grade: I
+    sources: [B28]
+  - type: occupation
+    value: kaaskoper
+    date: "1846"
+    place: Gouda
+    grade: A
+    sources: [B27]

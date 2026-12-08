@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B18
+title: Bevolkingsregister Gouda 1850–1860, wijk A (demo)
+kind: bevolkingsregister
+date: "1850–1860"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 0402 inv. 3, folio 112 (demo)
+notes: |-
+  Jan Vermeulen staat hier als geboren 2 januari 1813. De geboorte-index geeft 29 december 1812; beide data blijven naast elkaar staan tot de geboorteakte zelf is gelezen.

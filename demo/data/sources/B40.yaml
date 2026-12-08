@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B40
+title: Overlijden Johann Heinrich Kröger, Amsterdam 1903, index (demo)
+kind: index
+date: "1903-12-04"
+place: Amsterdam
+read: I
+archive: Stadsarchief Grachtenstad (demo)

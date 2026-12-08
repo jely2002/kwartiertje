@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B79
+title: Bevolkingsregister Leeuwarderadeel 1890–1910, Wirdum (demo)
+kind: bevolkingsregister
+date: "1890–1910"
+place: Wirdum
+read: A
+archive: Streekarchief Noord (demo)
+reference: toegang 1030 inv. 15, folio 203 (demo)

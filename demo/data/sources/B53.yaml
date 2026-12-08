@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B53
+title: Doopboek RK parochie Oisterwijk 1872 (demo)
+kind: kerkregister
+denomination: rooms-katholiek
+date: "1872-10-15"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: DTB Oisterwijk RK inv. 22, p. 51 (demo)
+notes: "Gedoopt een dag na de geboorte; ouders Adrianus Brinkman en Maria Verhoeven, peter Petrus Verhoeven."

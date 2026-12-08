@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: heinrich-kroger-1873
+name: Heinrich Kröger
+sex: M
+branch: kroger
+facts:
+  - type: religion
+    value: luthers
+    date: "1876"
+    grade: A
+    sources: [B36]
+    note: Ev. L.
+  - type: birth
+    date: "1873-04-30"
+    place: Amsterdam
+    grade: A
+    sources: [B36]
+  - type: occupation
+    value: bakkersjongen
+    date: "1888"
+    place: Amsterdam
+    grade: A
+    sources: [B36]

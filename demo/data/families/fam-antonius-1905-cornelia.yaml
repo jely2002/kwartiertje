@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-antonius-1905-cornelia
+partners: [antonius-brinkman-1905, cornelia-smulders-1908]
+union:
+  grade: A
+  sources: [B45]
+events:
+  - type: marriage
+    date: "1931-05-12"
+    place: Oisterwijk
+    grade: I
+    sources: [B46]
+children:
+  - person: petrus-brinkman-1933
+    grade: A
+    sources: [B45]
+  - person: elisabeth-brinkman-1937
+    grade: A
+    sources: [B45]

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-hendrik-1835-geesje
+partners: [hendrik-de-graaf-1835, geesje-mulder-1838]
+union:
+  grade: A
+  sources: [B65]
+events:
+  - type: marriage
+    date: "1861-04-18"
+    place: Genemuiden
+    grade: A
+    sources: [B68]
+children:
+  - person: gerrit-de-graaf-1866
+    grade: A
+    sources: [B65]

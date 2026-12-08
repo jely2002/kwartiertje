@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: gerrit-hendriks-1742
+name: Gerrit Hendriks
+sex: M
+branch: de-graaf
+line: direct
+facts:
+  - type: baptism
+    date: "1742-11-04"
+    place: Zwartsluis
+    grade: H
+    sources: [B75]
+    note: "Een Gerrit, zoon van Hendrik Gerrits; of dit de vader uit de ondertrouw van 1797 is, is niet bewezen."
+  - type: residence
+    date: "1797"
+    place: Zwartsluis
+    grade: H
+    sources: [B73]
+    note: "Lezing \"van Swartsluys\" onzeker."

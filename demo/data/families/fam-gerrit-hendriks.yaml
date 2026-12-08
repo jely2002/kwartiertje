@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-gerrit-hendriks
+partners: [gerrit-hendriks-1742]
+children:
+  - person: hendrik-gerrits-de-graaf-1772
+    grade: A
+    sources: [B73]
+    note: "Vader \"Gerrit Hendriks\" assisteert bij de ondertrouw."

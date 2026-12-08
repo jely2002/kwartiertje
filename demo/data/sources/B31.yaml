@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B31
+title: Trouwboek Hervormde Gemeente Gouda 1746, index (demo)
+kind: kerkregister
+denomination: hervormd
+date: "1746-05-08"
+place: Gouda
+read: I
+archive: Regionaal Archief Midden (demo)

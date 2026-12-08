@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B74
+title: Overlijdensakte Kampen 1838 nr. 120 (demo)
+kind: burgerlijke-stand
+date: "1838-09-14"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: BS Overlijden Kampen 1838, akte 120 (demo)

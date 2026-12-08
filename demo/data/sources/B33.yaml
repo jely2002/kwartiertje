@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B33
+title: Huwelijksakte Amsterdam 1902, reg. 4E fol. 12 (demo)
+kind: burgerlijke-stand
+date: "1902-09-17"
+place: Amsterdam
+read: A
+archive: Stadsarchief Grachtenstad (demo)
+reference: BS Huwelijken Amsterdam 1902, reg. 4E fol. 12 (demo)

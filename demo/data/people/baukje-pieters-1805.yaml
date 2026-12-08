@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: baukje-pieters-1805
+name: Baukje Pieters
+sex: F
+branch: hoekstra
+line: direct
+facts:
+  - type: birth
+    date: "ca. 1805"
+    place: Wirdum
+    grade: I
+    sources: [B86]

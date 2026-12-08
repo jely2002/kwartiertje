@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B57
+title: Doopboek RK parochie Oisterwijk 1805 (demo)
+kind: kerkregister
+denomination: rooms-katholiek
+date: "1805-01-20"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: DTB Oisterwijk RK inv. 15, p. 3 (demo)
+notes: Ouders Petrus Brinkman en Joanna van Gils. Lezing voorlopig.

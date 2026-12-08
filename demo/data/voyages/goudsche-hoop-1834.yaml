@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../../schema/voyage.schema.json
+id: goudsche-hoop-1834
+title: Reis van De Goudsche Hoop naar Batavia en terug, 1834–1836
+people: [jan-vermeulen-1812]
+kind: koopvaardij
+ship: De Goudsche Hoop
+rank: matroos
+commander: kapitein Dirk Hoogendoorn (demo)
+from: "1834-05-02"
+to: "1836-07-11"
+grade: A
+sources: [B20, B21, B22]
+note: Aangemonsterd te Hellevoetsluis als matroos voor f 14 per maand (B20), na terugkeer afgemonsterd te Amsterdam (B21). De tussenstops komen uit een scheepsbericht in de krant (B22) en zijn daarom S.
+stops:
+  - place: Hellevoetsluis
+    date: "1834-05-02"
+    event: aangemonsterd en uitgezeild
+    grade: A
+    sources: [B20]
+  - name: Het Kanaal
+    lat: 50.2
+    lon: -1.5
+    via: true
+  - name: Bij Madeira
+    lat: 33.0
+    lon: -18.0
+    via: true
+  - name: Bij de Kaapverdische Eilanden
+    lat: 15.0
+    lon: -26.0
+    via: true
+  - name: Zuid-Atlantische Oceaan
+    lat: -20.0
+    lon: -28.0
+    via: true
+  - name: Kaapstad
+    lat: -33.92
+    lon: 18.42
+    date: "1834-07"
+    event: water en verse proviand ingenomen
+    grade: S
+    sources: [B22]
+  - name: Zuidelijke Indische Oceaan
+    lat: -38.0
+    lon: 60.0
+    via: true
+  - name: Zuidelijke Indische Oceaan
+    lat: -32.0
+    lon: 95.0
+    via: true
+  - name: Straat Soenda
+    lat: -6.0
+    lon: 105.8
+    via: true
+  - name: Batavia
+    lat: -6.12
+    lon: 106.81
+    date: "1834-09-21"
+    event: aangekomen; lading koffie en suiker geladen
+    grade: S
+    sources: [B22]
+  - name: Straat Soenda
+    lat: -6.0
+    lon: 105.8
+    via: true
+  - name: Indische Oceaan
+    lat: -25.0
+    lon: 75.0
+    via: true
+  - name: Kaap de Goede Hoop
+    lat: -35.0
+    lon: 19.0
+    via: true
+  - name: Sint-Helena
+    lat: -15.93
+    lon: -5.72
+    date: "1836-04"
+    event: aangedaan op de terugreis
+    grade: H
+    note: Gebruikelijke tussenstop op de terugreis; niet in een bron gezien.
+  - name: Bij de Azoren
+    lat: 40.0
+    lon: -25.0
+    via: true
+  - name: Het Kanaal
+    lat: 50.2
+    lon: -1.5
+    via: true
+  - name: Den Helder
+    lat: 52.96
+    lon: 4.76
+    via: true
+  - place: Amsterdam
+    date: "1836-07-11"
+    event: afgemonsterd
+    grade: I
+    sources: [B21]

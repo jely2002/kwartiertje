@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-jan-1812-pietertje
+partners: [jan-vermeulen-1812, pietertje-de-wit-1815]
+union:
+  grade: A
+  sources: [B16]
+events:
+  - type: marriage
+    date: "1840-04-22"
+    place: Gouda
+    grade: A
+    sources: [B16]
+children:
+  - person: cornelis-vermeulen-1843
+    grade: A
+    sources: [B12, B18]
+  - person: pieter-vermeulen-1841
+    grade: A
+    sources: [B18]
+searched:
+  - for: children
+    where: Gouda, geboorteakten 1841–1860 (B18 als leidraad)
+    years: "1841-1860"
+    via: demo-index
+    depth: index
+    date: "2026-12-08"
+    note: "Alleen Pieter en Cornelis gevonden; spelling Vermeule en van der Meulen ook geprobeerd."

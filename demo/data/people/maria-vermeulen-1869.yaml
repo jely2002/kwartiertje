@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: maria-vermeulen-1869
+name: Maria Vermeulen
+sex: F
+branch: vermeulen
+facts:
+  - type: religion
+    value: hervormd
+    date: "1871"
+    grade: A
+    sources: [B13]
+  - type: birth
+    date: "1869-03-04"
+    place: Gouda
+    grade: A
+    sources: [B13]

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B04
+title: Rouwkaart Johannes (Hans) Vermeulen (demo)
+kind: overig
+date: "2011-03-14"
+place: Utrecht
+read: A
+archive: Familiearchief Vermeulen (demo)
+reference: map 7 (demo)

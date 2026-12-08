@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B12
+title: Huwelijksakte Gouda 1868 nr. 64 (demo)
+kind: burgerlijke-stand
+date: "1868-05-13"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: BS Huwelijken Gouda 1868, akte 64 (demo)

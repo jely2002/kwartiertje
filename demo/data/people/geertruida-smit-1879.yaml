@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: geertruida-smit-1879
+name: Geertruida Smit
+sex: F
+branch: kroger
+line: direct
+facts:
+  - type: occupation
+    value: winkeljuffrouw
+    date: "1902-09-17"
+    place: Amsterdam
+    grade: A
+    sources: [B33]
+  - type: birth
+    date: "ca. 1879"
+    place: Amsterdam
+    grade: A
+    sources: [B33]
+    note: 23 jaar op 17 september 1902.
+  - type: religion
+    value: hervormd
+    date: "1902"
+    grade: A
+    sources: [B34]
+    note: N.H.

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B49
+title: Bevolkingsregister Oisterwijk 1900–1920, deel 4 (demo)
+kind: bevolkingsregister
+date: "1900–1920"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: toegang 1100 inv. 61, folio 140 (demo)

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B44
+title: Kirchenbuch Leer (lutherisch), Taufen 1808 (demo)
+kind: kerkregister
+denomination: luthers
+date: "1808-03-14"
+place: Leer
+read: A
+archive: Kirchenarchiv Ostfriesland Nord (demo)
+reference: KB Leer-luth. Bd. 5, S. 18 (demo)
+files:
+  - B44/taufe-leer-1808.png
+notes: |-
+  Lezing voorlopig: "Hinrich, Sohn des Johann Kröger, Bürger und Bäcker allhier, und der Gesche Harms". Peten Hinrich Janssen en Talke Kröger. In 1809 is er in hetzelfde boek nog een Hinrich, zoon van een andere Johann Kröger (arbeider).

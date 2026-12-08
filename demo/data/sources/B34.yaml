@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B34
+title: Gezinskaart Kröger–Smit, Amsterdam (demo)
+kind: bevolkingsregister
+date: "1902–1938"
+place: Amsterdam
+read: A
+archive: Stadsarchief Grachtenstad (demo)
+reference: archief 5422 gezinskaarten (demo)

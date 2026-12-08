@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B05
+title: Huwelijksakte Gouda 1928 nr. 87 (demo)
+kind: burgerlijke-stand
+date: "1928-05-24"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: BS Huwelijken Gouda 1928, akte 87 (demo)

@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: hendrik-de-graaf-1898
+name: Hendrik de Graaf
+sex: M
+branch: de-graaf
+line: direct
+facts:
+  - type: religion
+    value: hervormd
+    date: "1931"
+    grade: A
+    sources: [B62]
+    note: N.H.
+  - type: occupation
+    value: schipper
+    date: "1925"
+    place: Zwolle
+    grade: A
+    sources: [B62]
+  - type: occupation
+    value: havenarbeider
+    date: "1938"
+    place: Zwolle
+    grade: A
+    sources: [B62]
+  - type: residence
+    date: "1925"
+    place: Zwolle
+    grade: A
+    sources: [B62]
+    note: Aan boord van het schip De Twee Gebroeders.
+  - type: residence
+    date: "1938"
+    place: Zwolle
+    grade: A
+    sources: [B62]
+  - type: death
+    date: "1966"
+    place: Zwolle
+    grade: F
+    sources: [B01]
+  - type: birth
+    date: "1898-10-25"
+    place: Kampen
+    grade: A
+    sources: [B64]
+  - type: religion
+    value: hervormd
+    date: "1898"
+    grade: A
+    sources: [B66]
+    note: N.H.

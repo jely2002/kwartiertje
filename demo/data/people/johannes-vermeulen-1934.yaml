@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johannes-vermeulen-1934
+name: Johannes Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+aka: [Hans Vermeulen]
+bio: |
+  Johannes (Hans) Vermeulen werd op 2 mei 1934 in Gouda geboren als jongste kind van Cornelis Vermeulen en Johanna Kröger (B02, B06). In 1955 was hij notarisklerk (B06).
+
+  Op 18 juni 1960 trouwde hij in Oisterwijk met Elisabeth Brinkman (B02). Hij was hervormd, zij rooms-katholiek; volgens een stempel in het trouwboekje werd het huwelijk in de katholieke kerk ingezegend (B02, B03). Het gezin woonde eerst in Gouda; in 1968 was hij kandidaat-notaris en in 1970 verhuisden ze naar Utrecht (B03).
+
+  Hij overleed op 14 maart 2011 in Utrecht en werd in Gouda begraven (B04).
+facts:
+  - type: birth
+    date: "1934-05-02"
+    place: Gouda
+    grade: A
+    sources: [B02, B06]
+  - type: religion
+    value: hervormd
+    date: "1960"
+    grade: A
+    sources: [B03]
+    note: "Kerkgenootschap: N.H."
+  - type: occupation
+    value: notarisklerk
+    date: "1960"
+    place: Gouda
+    grade: A
+    sources: [B03]
+  - type: occupation
+    value: kandidaat-notaris
+    date: "1968"
+    place: Gouda
+    grade: A
+    sources: [B03]
+  - type: residence
+    date: "1960"
+    place: Gouda
+    grade: A
+    sources: [B03]
+  - type: residence
+    date: "1970"
+    place: Utrecht
+    grade: A
+    sources: [B03]
+    note: Vertrokken naar Utrecht met het hele gezin.
+  - type: death
+    date: "2011-03-14"
+    place: Utrecht
+    grade: A
+    sources: [B04]
+  - type: burial
+    date: "2011-03-19"
+    place: Gouda
+    grade: A
+    sources: [B04]
+  - type: religion
+    value: hervormd
+    date: "1946"
+    grade: A
+    sources: [B06]
+  - type: occupation
+    value: notarisklerk
+    date: "1955"
+    place: Gouda
+    grade: A
+    sources: [B06]

@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: adrianus-brinkman-1838
+name: Adrianus Brinkman
+sex: M
+branch: brinkman
+line: direct
+aka: [Adriaan Brinkman]
+bio: |
+  Adrianus Brinkman werd op 2 juli 1838 in de katholieke parochie van Oisterwijk gedoopt, als zoon van Johannes Brinkman en Anna Maria Kuijpers (B54). Bij de boedelscheiding na de dood van zijn vader in 1851 kreeg hij als oudste zoon de boerderij, tegen uitkering aan de andere kinderen (B59).
+
+  Hij trouwde op 6 februari 1866 in Oisterwijk met Maria Verhoeven uit Moergestel; dat huwelijk is alleen uit de index bekend (B52). Hij overleed op 27 december 1900. De memorie van successie noemt een boerderij met ongeveer drie hectare bouw- en weiland en vijf kinderen als erfgenamen (B55).
+facts:
+  - type: occupation
+    value: landbouwer
+    date: "1866-02-06"
+    place: Oisterwijk
+    grade: I
+    sources: [B52]
+  - type: baptism
+    date: "1838-07-02"
+    place: Oisterwijk
+    grade: A
+    sources: [B54]
+  - type: death
+    date: "1900-12-27"
+    place: Oisterwijk
+    grade: A
+    sources: [B55]
+  - type: property
+    value: boerderij met ca. 3 ha bouw- en weiland
+    date: "1901"
+    place: Oisterwijk
+    grade: A
+    sources: [B55]
+  - type: property
+    value: ouderlijke boerderij
+    date: "1851-10-09"
+    place: Oisterwijk
+    grade: A
+    sources: [B59]
+  - type: occupation
+    value: landbouwer
+    date: "1851-10-09"
+    place: Oisterwijk
+    grade: A
+    sources: [B59]

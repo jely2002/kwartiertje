@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B42
+title: Kirchenbuch Leer (lutherisch), Trauungen 1835 (demo)
+kind: kerkregister
+denomination: luthers
+date: "1835-11-06"
+place: Leer
+read: A
+archive: Kirchenarchiv Ostfriesland Nord (demo)
+reference: KB Leer-luth. Bd. 8, S. 112 (demo)

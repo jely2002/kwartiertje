@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-rinze-1868-antje
+partners: [rinze-hoekstra-1868, antje-de-boer-1870]
+union:
+  grade: A
+  sources: [B79]
+events:
+  - type: marriage
+    date: "1893-05-20"
+    place: Wirdum
+    grade: A
+    sources: [B80]
+children:
+  - person: rienk-hoekstra-1896
+    grade: A
+    sources: [B79]
+  - person: sjoerd-hoekstra-1900
+    grade: A
+    sources: [B79, B76]

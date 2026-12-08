@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: cornelis-vermeulen-1780
+name: Cornelis Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+bio: |
+  Cornelis Vermeulen werd op 10 september 1780 gedoopt in de hervormde kerk van Gouda, als zoon van Jan Cornelisz Vermeulen en Neeltje Ariens (B25). De naam van de moeder is nog niet zeker gelezen.
+
+  Hij trouwde op 1 mei 1808 in Gouda met Adriana van Leeuwen (B24). In het patentregister van 1812 staat hij als koopman in kaas (B26), en bij het huwelijk van zijn zoon Jan in 1840 als kaaskooper (B16).
+
+  Hij overleed op 7 maart 1846. De memorie van successie noemt een huis en erf in Gouda, getaxeerd op f 1.150, en als erfgenamen zijn weduwe en de zonen Jan en Arie (B27).
+facts:
+  - type: occupation
+    value: kaaskooper
+    date: "1840-04-22"
+    place: Gouda
+    grade: A
+    sources: [B16]
+  - type: baptism
+    date: "1780-09-10"
+    place: Gouda
+    grade: A
+    sources: [B25]
+  - type: occupation
+    value: koopman in kaas
+    date: "1812"
+    place: Gouda
+    grade: I
+    sources: [B26]
+  - type: death
+    date: "1846-03-07"
+    place: Gouda
+    grade: A
+    sources: [B27]
+  - type: property
+    value: huis en erf
+    date: "1846"
+    place: Gouda
+    grade: A
+    sources: [B27]
+    note: Getaxeerd op f 1.150.

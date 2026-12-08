@@ -1,0 +1,33 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: sjoerd-rinzes-1770
+name: Sjoerd Rinzes Hoekstra
+sex: M
+branch: hoekstra
+line: direct
+aka: [Sjoerd Rinzes]
+facts:
+  - type: name
+    value: Hoekstra
+    date: "1811-12-28"
+    place: Wirdum
+    grade: A
+    sources: [B85]
+  - type: birth
+    date: "ca. 1770"
+    grade: A
+    sources: [B85]
+    note: 41 jaar oud op 28 december 1811.
+  - type: occupation
+    value: arbeider
+    date: "1811-12-28"
+    place: Wirdum
+    grade: A
+    sources: [B85]
+searched:
+  - for: baptism
+    where: Doopsgezinde Gemeente Wirdum en Hervormde Gemeente Wirdum
+    years: "1765-1775"
+    via: demo-index
+    depth: index
+    date: "2026-12-08"
+    note: "Doopsgezinden doopten geen kinderen; een kinderdoop is niet te verwachten."

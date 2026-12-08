@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: sjoerd-hoekstra-1835
+name: Sjoerd Hoekstra
+sex: M
+branch: hoekstra
+line: direct
+facts:
+  - type: occupation
+    value: boerenknecht
+    date: "1893-05-20"
+    place: Wirdum
+    grade: A
+    sources: [B80]
+    note: Als vader van de bruidegom.
+  - type: birth
+    date: "ca. 1835"
+    place: Wirdum
+    grade: I
+    sources: [B83]
+  - type: membership
+    value: gedoopt op belijdenis
+    date: "1855-04-08"
+    place: Wirdum
+    grade: A
+    sources: [B84]
+  - type: religion
+    value: doopsgezind
+    date: "1855"
+    grade: A
+    sources: [B84]

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B69
+title: Militieregister Kampen, lichting 1855 (demo)
+kind: militie
+date: "1855"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: toegang 0030 inv. 8, nr. 44 (demo)

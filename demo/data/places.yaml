@@ -1,0 +1,107 @@
+# Coördinaten per plaatsnaam voor de kaart. Aangevuld met `kwartiertje geocode` (OpenStreetMap Nominatim).
+# Zet checked: true na controle; corrigeer lat/lon met de hand waar nodig. `aka` zijn andere schrijfwijzen in de data.
+Amsterdam:
+  lat: 52.3731
+  lon: 4.8925
+  found: Amsterdam, Noord-Holland, Nederland (OSM place=city, node268396336)
+  checked: true
+Genemuiden:
+  lat: 52.6229
+  lon: 6.0424
+  found: Genemuiden, Zwartewaterland, Overijssel, Nederland (OSM place=village, node47030895)
+  checked: true
+Gouda:
+  lat: 52.0115
+  lon: 4.7106
+  found: Gouda, Zuid-Holland, Nederland (OSM place=town, node607388087)
+  checked: true
+Goutum:
+  lat: 53.1785
+  lon: 5.8019
+  found: Goutum, Leeuwarden, Fryslân, Nederland (OSM place=village, node7188616036)
+  checked: true
+Haaren:
+  lat: 51.6025
+  lon: 5.2236
+  found: Haaren, Noord-Brabant (met de hand gezet; geocode vond Haaren bij Aken)
+  checked: true
+Haarlem:
+  lat: 52.3885
+  lon: 4.6388
+  found: Haarlem, Noord-Holland, Nederland (OSM place=city, node296054949)
+  checked: true
+Harlingen:
+  lat: 53.1752
+  lon: 5.4142
+  found: Harlingen, Fryslân, Nederland (OSM place=town, node235273940)
+  checked: true
+Hellevoetsluis:
+  lat: 51.8339
+  lon: 4.1437
+  found: Hellevoetsluis, Voorne aan Zee, Zuid-Holland, Nederland (OSM place=town, node2290698778)
+  checked: true
+IJsselmuiden:
+  lat: 52.5634
+  lon: 5.9403
+  found: IJsselmuiden, Kampen, Overijssel, Nederland (OSM place=village, node46935921)
+  checked: true
+Kampen:
+  lat: 52.5559
+  lon: 5.9033
+  found: Kampen, Overijssel, Nederland (OSM place=town, node46922468)
+  checked: true
+Leer:
+  lat: 53.2332
+  lon: 7.4568
+  found: Leer (Ostfriesland), Landkreis Leer, Niedersachsen, 26789, Deutschland (OSM place=town, node240097893)
+  checked: true
+Leeuwarden:
+  lat: 53.2006
+  lon: 5.7919
+  found: Leeuwarden, Fryslân, Nederland (OSM place=city, node235278210)
+  checked: true
+Moergestel:
+  lat: 51.5448
+  lon: 5.1806
+  found: Moergestel, Oisterwijk, Noord-Brabant, Nederland (OSM place=village, node2770249379)
+  checked: true
+Oisterwijk:
+  lat: 51.5779
+  lon: 5.1938
+  found: Oisterwijk, Noord-Brabant, Nederland (OSM place=town, node3123137087)
+  checked: true
+Rotterdam:
+  lat: 51.9244
+  lon: 4.4778
+  found: Rotterdam, Zuid-Holland, Nederland (OSM place=city, node44410812)
+  checked: true
+Stiens:
+  lat: 53.2608
+  lon: 5.7642
+  found: Stiens, Leeuwarden, Fryslân, Nederland (OSM place=town, node5589172618)
+  checked: true
+Tilburg:
+  lat: 51.5562
+  lon: 5.0886
+  found: Tilburg, Noord-Brabant, Nederland (OSM place=city, node1206763375)
+  checked: true
+Utrecht:
+  lat: 52.0907
+  lon: 5.1216
+  found: Utrecht, Nederland (OSM place=city, node235861650)
+  checked: true
+Wirdum:
+  lat: 53.1567
+  lon: 5.8047
+  found: Wirdum, Leeuwarden, Fryslân (met de hand gezet; geocode vond Wirdum in Oost-Friesland)
+  checked: true
+Zwartsluis:
+  lat: 52.6425
+  lon: 6.0721
+  found: Zwartsluis, Zwartewaterland, Overijssel, Nederland (OSM place=village, node882881015)
+  checked: true
+Zwolle:
+  lat: 52.509
+  lon: 6.0944
+  found: Zwolle, Overijssel, Nederland (OSM place=city, node235886826)
+  checked: true

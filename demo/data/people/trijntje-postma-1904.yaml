@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: trijntje-postma-1904
+name: Trijntje Postma
+sex: F
+branch: hoekstra
+line: direct
+facts:
+  - type: occupation
+    value: dienstbode
+    date: "1928-06-07"
+    place: Leeuwarden
+    grade: A
+    sources: [B76]
+  - type: birth
+    date: "ca. 1904"
+    place: Stiens
+    grade: A
+    sources: [B76]
+    note: 24 jaar bij het huwelijk.
+  - type: religion
+    value: hervormd
+    date: "1928"
+    grade: A
+    sources: [B77]
+    note: N.H.
+  - type: death
+    date: "1981"
+    place: Leeuwarden
+    grade: F
+    sources: [B01]

@@ -1,0 +1,7 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: neeltje-ariens-x1775
+name: Neeltje Ariens
+sex: F
+branch: vermeulen
+line: direct
+aka: [Neeltje Adriaens]

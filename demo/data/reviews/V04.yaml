@@ -1,0 +1,14 @@
+id: V04
+created: 2026-12-08
+asked_by: claude
+priority: 3
+kind: reading
+source: B16
+file: B16/huwelijk-gouda-1840.png
+region: [0.075, 0.4527, 0.8125, 0.0818]
+question: Staat het beroep van de vader er als "kaaskooper" of als "kaaskoper"?
+reading: zoon van Cornelis Vermeulen, "kaaskooper"
+checked: Patentregister 1812 (B26) zegt koopman in kaas.
+people:
+  - cornelis-vermeulen-1780
+status: open

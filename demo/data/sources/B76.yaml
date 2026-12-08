@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B76
+title: Huwelijksakte Leeuwarden 1928 nr. 210 (demo)
+kind: burgerlijke-stand
+date: "1928-06-07"
+place: Leeuwarden
+read: A
+archive: Streekarchief Noord (demo)
+reference: BS Huwelijken Leeuwarden 1928, akte 210 (demo)

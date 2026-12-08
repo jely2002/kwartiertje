@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B41
+title: Kirchenbuch Leer (lutherisch), Taufen 1841 (demo)
+kind: kerkregister
+denomination: luthers
+date: "1841-02-21"
+place: Leer
+read: A
+archive: Kirchenarchiv Ostfriesland Nord (demo)
+reference: KB Leer-luth. Bd. 9, S. 31 (demo)

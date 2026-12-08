@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: geertje-de-graaf-1895
+name: Geertje de Graaf
+sex: F
+branch: de-graaf
+facts:
+  - type: religion
+    value: hervormd
+    date: "1898"
+    grade: A
+    sources: [B66]
+    note: N.H.
+  - type: birth
+    date: "1895-02-14"
+    place: Kampen
+    grade: A
+    sources: [B66]
+  - type: occupation
+    value: dienstbode
+    date: "1910"
+    place: Kampen
+    grade: A
+    sources: [B66]

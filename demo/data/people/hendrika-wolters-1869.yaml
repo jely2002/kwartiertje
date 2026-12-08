@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: hendrika-wolters-1869
+name: Hendrika Wolters
+sex: F
+branch: de-graaf
+line: direct
+facts:
+  - type: occupation
+    value: dienstbode
+    date: "1893-05-04"
+    place: Kampen
+    grade: A
+    sources: [B65]
+  - type: religion
+    value: hervormd
+    date: "1898"
+    grade: A
+    sources: [B66]
+    note: N.H.
+  - type: birth
+    date: "1869-07-22"
+    place: Kampen
+    grade: A
+    sources: [B66]

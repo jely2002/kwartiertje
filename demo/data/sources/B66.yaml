@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B66
+title: Bevolkingsregister Kampen 1890–1910, schippersregister (demo)
+kind: bevolkingsregister
+date: "1890–1910"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: toegang 0021 inv. 77, folio 18 (demo)
+notes: "Schippersregister: het gezin woont aan boord van de tjalk De Twee Gebroeders, thuishaven Kampen."

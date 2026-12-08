@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-cornelis-1843-maria
+partners: [cornelis-vermeulen-1843, maria-kooiman-1845]
+union:
+  grade: A
+  sources: [B12]
+events:
+  - type: marriage
+    date: "1868-05-13"
+    place: Gouda
+    grade: A
+    sources: [B12]
+children:
+  - person: willem-vermeulen-1871
+    grade: A
+    sources: [B11]
+  - person: maria-vermeulen-1869
+    grade: A
+    sources: [B13]

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B13
+title: Bevolkingsregister Gouda 1870–1880, wijk B (demo)
+kind: bevolkingsregister
+date: "1870–1880"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 0402 inv. 9, folio 87 (demo)

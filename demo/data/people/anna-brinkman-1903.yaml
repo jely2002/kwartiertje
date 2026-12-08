@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: anna-brinkman-1903
+name: Anna Brinkman
+sex: F
+branch: brinkman
+aka: [zuster Antonia]
+facts:
+  - type: religion
+    value: rooms-katholiek
+    date: "1905"
+    grade: A
+    sources: [B49]
+    note: R.C.
+  - type: birth
+    date: "1903-01-11"
+    place: Oisterwijk
+    grade: A
+    sources: [B49]
+  - type: occupation
+    value: religieuze
+    date: "1922"
+    place: Oisterwijk
+    grade: A
+    sources: [B49]
+    note: Vertrokken naar het klooster te Tilburg.

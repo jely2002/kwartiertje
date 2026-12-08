@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B23
+title: Overlijdensakte Gouda 1870 nr. 12 (demo)
+kind: burgerlijke-stand
+date: "1870-01-15"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: BS Overlijden Gouda 1870, akte 12 (demo)

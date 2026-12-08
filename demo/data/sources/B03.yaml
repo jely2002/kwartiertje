@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B03
+title: Gezinskaart Vermeulen–Brinkman, Gouda (demo)
+kind: bevolkingsregister
+date: "1960–1970"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 0410 gezinskaarten (demo)

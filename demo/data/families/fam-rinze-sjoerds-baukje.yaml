@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-rinze-sjoerds-baukje
+partners: [rinze-sjoerds-hoekstra-1802, baukje-pieters-1805]
+union:
+  grade: I
+  sources: [B83]
+events:
+  - type: marriage
+    date: "1829-05-16"
+    place: Wirdum
+    grade: I
+    sources: [B86]
+children:
+  - person: sjoerd-hoekstra-1835
+    grade: I
+    sources: [B83]

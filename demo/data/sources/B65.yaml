@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B65
+title: Huwelijksakte Kampen 1893 nr. 37 (demo)
+kind: burgerlijke-stand
+date: "1893-05-04"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: BS Huwelijken Kampen 1893, akte 37 (demo)

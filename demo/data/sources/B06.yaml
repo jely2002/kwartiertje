@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B06
+title: Gezinskaart Vermeulen–Kröger, Gouda (demo)
+kind: bevolkingsregister
+date: "1928–1960"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 0410 gezinskaarten (demo)

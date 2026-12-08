@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: willem-vermeulen-1929
+name: Willem Vermeulen
+sex: M
+branch: vermeulen
+facts:
+  - type: birth
+    date: "1929-04-11"
+    place: Gouda
+    grade: A
+    sources: [B06]
+  - type: religion
+    value: hervormd
+    date: "1946"
+    grade: A
+    sources: [B06]
+  - type: occupation
+    value: metselaar
+    date: "1950"
+    place: Gouda
+    grade: A
+    sources: [B06]
+  - type: death
+    date: "1987"
+    place: Gouda
+    grade: F
+    sources: [B01]

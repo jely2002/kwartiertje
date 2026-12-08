@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B48
+title: Huwelijksakte Oisterwijk 1900 nr. 9 (demo)
+kind: burgerlijke-stand
+date: "1900-04-24"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: BS Huwelijken Oisterwijk 1900, akte 9 (demo)

@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: pieter-de-graaf-1931
+name: Pieter de Graaf
+sex: M
+branch: de-graaf
+line: direct
+facts:
+  - type: birth
+    date: "1931-12-05"
+    place: Zwolle
+    grade: A
+    sources: [B60, B62]
+  - type: occupation
+    value: onderwijzer
+    date: "1953-08-01"
+    place: Zwolle
+    grade: A
+    sources: [B61]
+    note: Benoemd aan een lagere school in Zwolle.
+  - type: occupation
+    value: hoofd der school
+    date: "ca. 1970"
+    place: Zwolle
+    grade: F
+    sources: [B01]
+  - type: death
+    date: "2005"
+    place: Zwolle
+    grade: F
+    sources: [B01]
+  - type: religion
+    value: hervormd
+    date: "1931"
+    grade: A
+    sources: [B62]
+    note: N.H.
+  - type: occupation
+    value: kwekeling
+    date: "1950"
+    place: Zwolle
+    grade: A
+    sources: [B62]

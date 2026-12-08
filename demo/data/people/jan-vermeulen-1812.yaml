@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: jan-vermeulen-1812
+name: Jan Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+bio: |
+  Jan Vermeulen werd rond de jaarwisseling van 1812 op 1813 in Gouda geboren als zoon van Cornelis Vermeulen en Adriana van Leeuwen (B17, B27). De geboorte-index noemt 29 december 1812, het bevolkingsregister 2 januari 1813 (B18); de akte zelf is nog niet gelezen. Bij de militieloting van 1832 was hij schippersknecht (B19).
+
+  Op 2 mei 1834 monsterde hij in Hellevoetsluis aan als matroos op De Goudsche Hoop, voor f 14 per maand (B20). Het schip kwam volgens een krantenbericht op 21 september 1834 in Batavia aan, na een stop aan de Kaap (B22). In juli 1836 werd hij in Amsterdam afgemonsterd (B21).
+
+  Terug in Gouda trouwde hij op 22 april 1840 met Pietertje de Wit; hij was toen pakhuisknecht (B16). Dat werk deed hij nog in 1850 en in 1868 (B18, B12). Hij overleed op 15 januari 1870 in Gouda en werd in de akte "gewezen zeeman" genoemd (B23).
+facts:
+  - type: occupation
+    value: pakhuisknecht
+    date: "1840-04-22"
+    place: Gouda
+    grade: A
+    sources: [B16]
+  - type: occupation
+    value: pakhuisknecht
+    date: "1868-05-13"
+    place: Gouda
+    grade: A
+    sources: [B12]
+    note: Als vader van de bruidegom.
+  - type: birth
+    date: "1812-12-29"
+    place: Gouda
+    grade: I
+    sources: [B17]
+  - type: birth
+    date: "1813-01-02"
+    place: Gouda
+    grade: A
+    sources: [B18]
+    note: "Zo in het bevolkingsregister; strijdig met de geboorte-index (1812-12-29)."
+  - type: religion
+    value: hervormd
+    date: "1850"
+    grade: A
+    sources: [B18]
+  - type: occupation
+    value: pakhuisknecht
+    date: "1850"
+    place: Gouda
+    grade: A
+    sources: [B18]
+  - type: residence
+    date: "1850"
+    place: Gouda
+    grade: A
+    sources: [B18]
+  - type: occupation
+    value: schippersknecht
+    date: "1832"
+    place: Gouda
+    grade: I
+    sources: [B19]
+  - type: occupation
+    value: matroos
+    date: "1834-05-02"
+    place: Hellevoetsluis
+    grade: A
+    sources: [B20]
+    note: f 14 per maand, twee maanden handgeld.
+  - type: occupation
+    value: matroos
+    date: "1836-07-11"
+    place: Amsterdam
+    grade: I
+    sources: [B21]
+    note: Afgemonsterd na terugkeer van De Goudsche Hoop.
+  - type: death
+    date: "1870-01-15"
+    place: Gouda
+    grade: A
+    sources: [B23]
+    note: Oud 57 jaar.
+  - type: occupation
+    value: gewezen zeeman
+    date: "1870-01-15"
+    place: Gouda
+    grade: A
+    sources: [B23]

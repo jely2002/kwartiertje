@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B56
+title: Trouwboek RK parochie Oisterwijk 1834 (demo)
+kind: kerkregister
+denomination: rooms-katholiek
+date: "1834-04-29"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: DTB Oisterwijk RK inv. 25, p. 12 (demo)

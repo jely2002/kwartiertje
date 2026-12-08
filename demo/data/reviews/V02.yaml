@@ -1,0 +1,14 @@
+id: V02
+created: 2026-12-08
+asked_by: claude
+priority: 1
+kind: reading
+source: B20
+file: B20/monsterrol-1834.png
+region: [0.075, 0.3436, 0.25, 0.0818]
+question: Is de leeftijd van Jan Vermeulen "23" of "21" jaar?
+reading: oud "23" jaren
+checked: Geboorte-index (B17) geeft eind 1812, dan zou hij 21 zijn; bevolkingsregister (B18) geeft begin 1813.
+people:
+  - jan-vermeulen-1812
+status: open

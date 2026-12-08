@@ -1,0 +1,52 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: sjoerd-hoekstra-1900
+name: Sjoerd Hoekstra
+sex: M
+branch: hoekstra
+line: direct
+facts:
+  - type: occupation
+    value: melkrijder
+    date: "1928-06-07"
+    place: Leeuwarden
+    grade: A
+    sources: [B76]
+  - type: religion
+    value: doopsgezind
+    date: "1928"
+    grade: A
+    sources: [B77]
+    note: Doopsgez.
+  - type: residence
+    date: "1928"
+    place: Leeuwarden
+    grade: A
+    sources: [B77]
+  - type: occupation
+    value: melkventer
+    date: "1935"
+    place: Leeuwarden
+    grade: A
+    sources: [B77]
+  - type: death
+    date: "1975"
+    place: Leeuwarden
+    grade: F
+    sources: [B01]
+  - type: birth
+    date: "1900-01-22"
+    place: Wirdum
+    grade: I
+    sources: [B78, B79]
+  - type: occupation
+    value: boerenknecht
+    date: "1920"
+    place: Wirdum
+    grade: I
+    sources: [B78]
+  - type: religion
+    value: doopsgezind
+    date: "1900"
+    grade: A
+    sources: [B79]
+    note: D.G.

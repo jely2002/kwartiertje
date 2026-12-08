@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-jan-cornelisz-neeltje
+partners: [jan-cornelisz-vermeulen-1748, neeltje-ariens-x1775]
+union:
+  grade: A
+  sources: [B25]
+children:
+  - person: cornelis-vermeulen-1780
+    grade: A
+    sources: [B25]

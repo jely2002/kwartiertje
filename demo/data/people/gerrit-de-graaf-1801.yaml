@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: gerrit-de-graaf-1801
+name: Gerrit de Graaf
+sex: M
+branch: de-graaf
+line: direct
+facts:
+  - type: occupation
+    value: visscher
+    date: "1861-04-18"
+    place: Kampen
+    grade: A
+    sources: [B68]
+  - type: occupation
+    value: visser
+    date: "1827-05-10"
+    place: IJsselmuiden
+    grade: I
+    sources: [B71]
+  - type: baptism
+    date: "1801-06-07"
+    place: Kampen
+    grade: A
+    sources: [B72]
+  - type: occupation
+    value: visser
+    date: "1838-09-14"
+    place: Kampen
+    grade: A
+    sources: [B74]
+    note: Als aangever, zoon.

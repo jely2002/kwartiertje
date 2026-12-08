@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B17
+title: Geboorte Jan Vermeulen, Gouda 1812, index (demo)
+kind: index
+date: "1812-12-29"
+place: Gouda
+read: I
+archive: Regionaal Archief Midden (demo)

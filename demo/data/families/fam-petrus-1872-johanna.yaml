@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-petrus-1872-johanna
+partners: [petrus-brinkman-1872, johanna-van-esch-1875]
+union:
+  grade: A
+  sources: [B48]
+events:
+  - type: marriage
+    date: "1900-04-24"
+    place: Oisterwijk
+    grade: A
+    sources: [B48]
+children:
+  - person: antonius-brinkman-1905
+    grade: A
+    sources: [B47]
+  - person: anna-brinkman-1903
+    grade: A
+    sources: [B49]

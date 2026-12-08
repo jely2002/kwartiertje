@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: gerrit-de-graaf-1866
+name: Gerrit de Graaf
+sex: M
+branch: de-graaf
+line: direct
+bio: |
+  Gerrit de Graaf werd op 30 januari 1866 in Kampen geboren als zoon van de schipper Hendrik de Graaf en Geesje Mulder (B65, B66). Op 4 mei 1893 trouwde hij in Kampen met Hendrika Wolters; hij was toen schippersknecht, zij dienstbode (B65).
+
+  Het schippersregister van Kampen laat het gezin wonen aan boord van de tjalk De Twee Gebroeders, met de kinderen Geertje en Hendrik; Gerrit was intussen zelf schipper (B66, B64). Volgens de index overleed hij op 8 januari 1931 in Kampen (B67).
+facts:
+  - type: occupation
+    value: schipper
+    date: "1898-10-27"
+    place: Kampen
+    grade: A
+    sources: [B64]
+  - type: occupation
+    value: schippersknecht
+    date: "1893-05-04"
+    place: Kampen
+    grade: A
+    sources: [B65]
+  - type: religion
+    value: hervormd
+    date: "1898"
+    grade: A
+    sources: [B66]
+    note: N.H.
+  - type: birth
+    date: "1866-01-30"
+    place: Kampen
+    grade: A
+    sources: [B66]
+  - type: occupation
+    value: schipper
+    date: "1900"
+    place: Kampen
+    grade: A
+    sources: [B66]
+  - type: residence
+    date: "1895"
+    place: Kampen
+    grade: A
+    sources: [B66]
+    note: Aan boord van de tjalk De Twee Gebroeders.
+  - type: death
+    date: "1931-01-08"
+    place: Kampen
+    grade: I
+    sources: [B67]

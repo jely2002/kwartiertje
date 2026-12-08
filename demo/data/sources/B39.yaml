@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B39
+title: Doopboek Evangelisch-Lutherse Gemeente Amsterdam 1845, index (demo)
+kind: kerkregister
+denomination: luthers
+date: "1845-03-16"
+place: Amsterdam
+read: I
+archive: Stadsarchief Grachtenstad (demo)

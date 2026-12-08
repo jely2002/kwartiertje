@@ -1,0 +1,15 @@
+id: V03
+created: 2026-12-08
+asked_by: claude
+priority: 2
+kind: identity
+source: B44
+file: B44/taufe-leer-1808.png
+region: [0.075, 0.2345, 0.8125, 0.1909]
+question: Is deze Hinrich (gedoopt 14 maart 1808) dezelfde als de bakkersmeester Hinrich Kröger die in 1862 werd begraven?
+reading: Hinrich, Sohn des Johann Kröger, Bürger und Bäcker allhier, und der Gesche Harms
+checked: 'Begrafenis 1862 (B43): "alt 53 Jahre 10 Monate", past bij maart 1808; de doop van 1809 is nog niet gelezen.'
+people:
+  - hinrich-kroger-1808
+  - johann-kroger-x1805
+status: open

@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: hinrich-kroger-1808
+name: Hinrich Kröger
+sex: M
+branch: kroger
+line: direct
+bio: |
+  Hinrich Kröger is vermoedelijk de Hinrich die op 14 maart 1808 in Leer werd gedoopt als zoon van de bakker Johann Kröger en Gesche Harms (B44). In 1809 is er nog een doop van een Hinrich Kröger, dus deze afstamming blijft een hypothese.
+
+  Op 6 november 1835 trouwde hij in de lutherse kerk van Leer met Talke Janssen; hij was toen bakkersgezel (B42). Bij de doop van zijn zoon Johann Heinrich in 1841 was hij bakker (B41). Hij werd op 29 januari 1862 in Leer begraven als bakkersmeester, 53 jaar en 10 maanden oud (B43).
+facts:
+  - type: occupation
+    value: Bäcker
+    date: "1841-02-21"
+    place: Leer
+    grade: A
+    sources: [B41]
+  - type: occupation
+    value: Bäckergeselle
+    date: "1835-11-06"
+    place: Leer
+    grade: A
+    sources: [B42]
+  - type: burial
+    date: "1862-01-29"
+    place: Leer
+    grade: A
+    sources: [B43]
+    note: "\"alt 53 Jahre 10 Monate\"."
+  - type: occupation
+    value: Bäckermeister
+    date: "1862-01-29"
+    place: Leer
+    grade: A
+    sources: [B43]
+  - type: baptism
+    date: "1808-03-14"
+    place: Leer
+    grade: H
+    sources: [B44]
+    note: "Waarschijnlijk deze doop: het beroep van de vader (bakker) en de leeftijd bij de begrafenis passen. Zie notitie."

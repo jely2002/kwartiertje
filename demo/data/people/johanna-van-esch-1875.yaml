@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johanna-van-esch-1875
+name: Johanna van Esch
+sex: F
+branch: brinkman
+line: direct
+facts:
+  - type: occupation
+    value: dienstmeid
+    date: "1900-04-24"
+    place: Oisterwijk
+    grade: A
+    sources: [B48]
+  - type: religion
+    value: rooms-katholiek
+    date: "1905"
+    grade: A
+    sources: [B49]
+    note: R.C.
+  - type: birth
+    date: "1875-08-02"
+    place: Haaren
+    grade: A
+    sources: [B49]

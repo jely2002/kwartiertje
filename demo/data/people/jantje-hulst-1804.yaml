@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: jantje-hulst-1804
+name: Jantje Hulst
+sex: F
+branch: de-graaf
+line: direct
+facts:
+  - type: birth
+    date: "ca. 1804"
+    place: IJsselmuiden
+    grade: I
+    sources: [B71]

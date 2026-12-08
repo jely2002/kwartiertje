@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B36
+title: Bevolkingsregister Amsterdam 1874–1893, deel 211 (demo)
+kind: bevolkingsregister
+date: "1874–1893"
+place: Amsterdam
+read: A
+archive: Stadsarchief Grachtenstad (demo)
+reference: archief 5000 inv. 211, folio 9 (demo)
+notes: |-
+  Johann Heinrich Kröger "geb. Leer (Oost-Friesland)", komende van Leer in 1863. Kerkgenootschap van het hele gezin: Ev. L.

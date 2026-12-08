@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: anna-catharina-meijer-1845
+name: Anna Catharina Meijer
+sex: F
+branch: kroger
+line: direct
+facts:
+  - type: religion
+    value: luthers
+    date: "1876"
+    grade: A
+    sources: [B36]
+    note: Ev. L.
+  - type: occupation
+    value: dienstbode
+    date: "1870-06-08"
+    place: Amsterdam
+    grade: A
+    sources: [B37]
+  - type: baptism
+    date: "1845-03-16"
+    place: Amsterdam
+    grade: I
+    sources: [B39]

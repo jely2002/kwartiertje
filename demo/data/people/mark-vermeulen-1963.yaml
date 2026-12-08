@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: mark-vermeulen-1963
+name: Mark Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+living: true
+facts:
+  - type: occupation
+    value: werktuigbouwkundige
+    date: "1990"
+    grade: F
+    sources: [B01]
+  - type: birth
+    date: "1963-02-09"
+    place: Gouda
+    grade: A
+    sources: [B02]

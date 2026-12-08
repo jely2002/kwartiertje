@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-hendrik-1898-aaltje
+partners: [hendrik-de-graaf-1898, aaltje-brouwer-1901]
+union:
+  grade: A
+  sources: [B62]
+events:
+  - type: marriage
+    date: "1925-03-26"
+    place: Zwolle
+    grade: I
+    sources: [B63]
+children:
+  - person: pieter-de-graaf-1931
+    grade: A
+    sources: [B62]

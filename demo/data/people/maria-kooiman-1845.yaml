@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: maria-kooiman-1845
+name: Maria Kooiman
+sex: F
+branch: vermeulen
+line: direct
+facts:
+  - type: occupation
+    value: naaister
+    date: "1868-05-13"
+    place: Gouda
+    grade: A
+    sources: [B12]
+  - type: religion
+    value: hervormd
+    date: "1871"
+    grade: A
+    sources: [B13]
+  - type: birth
+    date: "1845-01-26"
+    place: Gouda
+    grade: A
+    sources: [B13]

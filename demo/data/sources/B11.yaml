@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B11
+title: Geboorteakte Gouda 1871 nr. 118 (demo)
+kind: burgerlijke-stand
+date: "1871-03-08"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: BS Geboorten Gouda 1871, akte 118 (demo)

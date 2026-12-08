@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-johann-kroger-gesche
+partners: [johann-kroger-x1805, gesche-harms-x1805]
+union:
+  grade: A
+  sources: [B44]
+children:
+  - person: hinrich-kroger-1808
+    grade: H
+    sources: [B44, B43]
+    note: "Hypothese: twee dopen van een Hinrich Kröger in Leer (1808, 1809); de leeftijd bij de begrafenis en het bakkersvak wijzen naar 1808."

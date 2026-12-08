@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-hendrik-gerrits-aaltje
+partners: [hendrik-gerrits-de-graaf-1772, aaltje-jans-1773]
+union:
+  grade: A
+  sources: [B72]
+events:
+  - type: banns
+    date: "1797-04-08"
+    place: Kampen
+    grade: A
+    sources: [B73]
+children:
+  - person: gerrit-de-graaf-1801
+    grade: A
+    sources: [B72]
+searched:
+  - for: children
+    where: Doopboek Hervormde Gemeente Kampen (B72)
+    denomination: hervormd
+    years: "1797-1815"
+    depth: register
+    date: "2026-12-08"
+    note: "Alleen Gerrit (1801); mogelijk andere kinderen in IJsselmuiden gedoopt."

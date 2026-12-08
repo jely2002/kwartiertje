@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: cornelia-smulders-1908
+name: Cornelia Smulders
+sex: F
+branch: brinkman
+line: direct
+facts:
+  - type: religion
+    value: rooms-katholiek
+    date: "1937"
+    grade: A
+    sources: [B45]
+    note: R.K.
+  - type: birth
+    date: "ca. 1908"
+    place: Oisterwijk
+    grade: I
+    sources: [B46]
+    note: 23 jaar bij het huwelijk.
+  - type: death
+    date: "1984"
+    place: Tilburg
+    grade: F
+    sources: [B01]

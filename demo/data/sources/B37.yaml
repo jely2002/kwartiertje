@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B37
+title: Huwelijksakte Amsterdam 1870, reg. 2C fol. 40 (demo)
+kind: burgerlijke-stand
+date: "1870-06-08"
+place: Amsterdam
+read: A
+archive: Stadsarchief Grachtenstad (demo)
+reference: BS Huwelijken Amsterdam 1870, reg. 2C fol. 40 (demo)

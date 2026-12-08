@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B43
+title: Kirchenbuch Leer (lutherisch), Begräbnisse 1862 (demo)
+kind: kerkregister
+denomination: luthers
+date: "1862-01-29"
+place: Leer
+read: A
+archive: Kirchenarchiv Ostfriesland Nord (demo)
+reference: KB Leer-luth. Bd. 11, S. 4 (demo)

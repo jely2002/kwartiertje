@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: willem-vermeulen-1871
+name: Willem Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+bio: |
+  Willem Vermeulen werd op 8 maart 1871 in Gouda geboren, zoon van de pijpenmaker Cornelis Vermeulen en Maria Kooiman (B11, B13). Hij werd zelf ook pijpenmaker en trouwde op 4 november 1897 met Neeltje Bos, dienstbode; dat huwelijk is alleen uit de index bekend (B08).
+
+  Het bevolkingsregister van 1890–1910 toont het gezin met drie kinderen in Gouda; in 1908 staat Willem als arbeider aan de pijpenfabriek (B09). Hij overleed op 19 februari 1940 in Gouda; zijn zoon Cornelis, aannemer van bouwwerken, deed aangifte (B10).
+facts:
+  - type: occupation
+    value: pijpenmaker
+    date: "1897-11-04"
+    place: Gouda
+    grade: I
+    sources: [B08]
+  - type: occupation
+    value: pijpenmaker
+    date: "1900"
+    place: Gouda
+    grade: A
+    sources: [B09]
+  - type: occupation
+    value: arbeider aan de pijpenfabriek
+    date: "1908"
+    place: Gouda
+    grade: A
+    sources: [B09]
+  - type: residence
+    date: "1898"
+    place: Gouda
+    grade: A
+    sources: [B09]
+  - type: religion
+    value: hervormd
+    date: "1898"
+    grade: A
+    sources: [B09]
+    note: N.H.
+  - type: death
+    date: "1940-02-19"
+    place: Gouda
+    grade: A
+    sources: [B10]
+  - type: occupation
+    value: zonder beroep
+    date: "1940-02-19"
+    place: Gouda
+    grade: A
+    sources: [B10]
+    note: Gepensioneerd.
+  - type: birth
+    date: "1871-03-08"
+    place: Gouda
+    grade: A
+    sources: [B11]
+  - type: religion
+    value: hervormd
+    date: "1871"
+    grade: A
+    sources: [B13]

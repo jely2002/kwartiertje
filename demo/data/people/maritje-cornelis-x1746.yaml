@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: maritje-cornelis-x1746
+name: Maritje Cornelis
+sex: F
+branch: vermeulen
+line: hypothesis

@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-johannes-1805-anna-maria
+partners: [johannes-brinkman-1805, anna-maria-kuijpers-1807]
+union:
+  grade: A
+  sources: [B54]
+events:
+  - type: marriage
+    date: "1834-04-29"
+    place: Oisterwijk
+    grade: A
+    sources: [B56]
+children:
+  - person: adrianus-brinkman-1838
+    grade: A
+    sources: [B54, B59]

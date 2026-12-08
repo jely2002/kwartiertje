@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: pietertje-de-wit-1815
+name: Pietertje de Wit
+sex: F
+branch: vermeulen
+line: direct
+facts:
+  - type: occupation
+    value: dienstbode
+    date: "1840-04-22"
+    place: Gouda
+    grade: A
+    sources: [B16]
+  - type: religion
+    value: hervormd
+    date: "1850"
+    grade: A
+    sources: [B18]
+  - type: birth
+    date: "1815-10-03"
+    place: Gouda
+    grade: A
+    sources: [B18]

@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: jan-vermeulen-1899
+name: Jan Vermeulen
+sex: M
+branch: vermeulen
+facts:
+  - type: birth
+    date: "1899-07-12"
+    place: Gouda
+    grade: A
+    sources: [B09]
+  - type: religion
+    value: hervormd
+    date: "1904"
+    grade: A
+    sources: [B09]
+  - type: occupation
+    value: loopjongen
+    date: "1910"
+    place: Gouda
+    grade: A
+    sources: [B09]

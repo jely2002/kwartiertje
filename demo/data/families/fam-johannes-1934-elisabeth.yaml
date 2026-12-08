@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-johannes-1934-elisabeth
+partners: [johannes-vermeulen-1934, elisabeth-brinkman-1937]
+union:
+  grade: A
+  sources: [B02]
+events:
+  - type: marriage
+    date: "1960-06-18"
+    place: Oisterwijk
+    grade: A
+    sources: [B02]
+    note: Kerkelijk ingezegend in de rooms-katholieke kerk, volgens een stempel in het boekje.
+children:
+  - person: mark-vermeulen-1963
+    grade: A
+    sources: [B02]
+  - person: linda-vermeulen-1966
+    grade: A
+    sources: [B02]

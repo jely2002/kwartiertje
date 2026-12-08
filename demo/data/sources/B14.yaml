@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B14
+title: Militieregister Gouda, lichting 1863 (demo)
+kind: militie
+date: "1863"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 0415 inv. 33, nr. 21 (demo)

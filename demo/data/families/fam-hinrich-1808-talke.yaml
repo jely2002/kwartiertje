@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-hinrich-1808-talke
+partners: [hinrich-kroger-1808, talke-janssen-1812]
+union:
+  grade: A
+  sources: [B41]
+events:
+  - type: marriage
+    date: "1835-11-06"
+    place: Leer
+    grade: A
+    sources: [B42]
+children:
+  - person: johann-heinrich-kroger-1841
+    grade: A
+    sources: [B41, B36]
+    note: Geboorteplaats en -datum in het Amsterdamse register komen overeen met de doop.

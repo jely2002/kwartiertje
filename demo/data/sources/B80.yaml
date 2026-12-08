@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B80
+title: Huwelijksakte Leeuwarderadeel 1893 nr. 14 (demo)
+kind: burgerlijke-stand
+date: "1893-05-20"
+place: Wirdum
+read: A
+archive: Streekarchief Noord (demo)
+reference: BS Huwelijken Leeuwarderadeel 1893, akte 14 (demo)

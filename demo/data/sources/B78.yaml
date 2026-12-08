@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B78
+title: Militieregister Leeuwarderadeel, lichting 1920, index (demo)
+kind: militie
+date: "1920"
+place: Wirdum
+read: I
+archive: Streekarchief Noord (demo)

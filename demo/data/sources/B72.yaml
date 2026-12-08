@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B72
+title: Doopboek Hervormde Gemeente Kampen 1801 (demo)
+kind: kerkregister
+denomination: hervormd
+date: "1801-06-07"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: DTB Kampen inv. 6, p. 211 (demo)

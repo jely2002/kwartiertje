@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B22
+title: Scheepsberichten in de Goudsche Courant (demo), oktober 1834
+kind: secundair
+date: "1834-10"
+read: S
+archive: Werkgroep Genealogie Gouda (demo)
+summary: |-
+  Bericht dat De Goudsche Hoop op 21 september 1834 te Batavia is aangekomen, na een verblijf aan de Kaap.

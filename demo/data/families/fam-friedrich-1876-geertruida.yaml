@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-friedrich-1876-geertruida
+partners: [friedrich-kroger-1876, geertruida-smit-1879]
+union:
+  grade: A
+  sources: [B33]
+events:
+  - type: marriage
+    date: "1902-09-17"
+    place: Amsterdam
+    grade: A
+    sources: [B33]
+children:
+  - person: johanna-kroger-1905
+    grade: A
+    sources: [B34, B05]

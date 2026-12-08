@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-cornelis-1780-adriana
+partners: [cornelis-vermeulen-1780, adriana-van-leeuwen-1783]
+union:
+  grade: A
+  sources: [B16]
+events:
+  - type: marriage
+    date: "1808-05-01"
+    place: Gouda
+    grade: A
+    sources: [B24]
+children:
+  - person: jan-vermeulen-1812
+    grade: A
+    sources: [B16, B27]
+  - person: arie-vermeulen-1815
+    grade: A
+    sources: [B27]
+searched:
+  - for: marriage
+    where: Waddinxveen en Moordrecht, trouwboeken
+    denomination: hervormd
+    years: "1800-1810"
+    via: demo-index
+    depth: index
+    date: "2026-12-08"
+    note: Voordat het huwelijk in Gouda (1808) gevonden werd.

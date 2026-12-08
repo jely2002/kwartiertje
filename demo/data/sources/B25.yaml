@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B25
+title: Doopboek Hervormde Gemeente Gouda 1780 (demo)
+kind: kerkregister
+denomination: hervormd
+date: "1780-09-10"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: DTB Gouda inv. 12, folio 44v (demo)
+files:
+  - B25/doop-gouda-1780.png
+notes: |-
+  Lezing voorlopig: "Cornelis, z. v. Jan Cornelisz Vermeulen en Neeltje Ariens, getuyge Maritje Cornelis". De naam van de moeder is vaag; "Ariens" of "Adriaens".

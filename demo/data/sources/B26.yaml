@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B26
+title: Patentregister Gouda 1812, index (demo)
+kind: overig
+date: "1812"
+place: Gouda
+read: I
+archive: Regionaal Archief Midden (demo)

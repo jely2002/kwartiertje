@@ -1,0 +1,13 @@
+root: sanne-vermeulen-1994
+title: "Familie Vermeulen (demo)"
+# Wie controlevragen (data/reviews/) mag beantwoorden in de viewer.
+reviewers: ["Sanne"]
+# Wat er extra wordt bijgehouden: occupations, religion. Een lege lijst: geen van beide.
+features: [occupations, religion]
+# Takken voor filteren in de viewer. Volgorde = volgorde in de keuzelijst.
+branches:
+  vermeulen: "Vermeulen"
+  de-graaf: De Graaf
+  hoekstra: Hoekstra
+  brinkman: Brinkman
+  kroger: Kröger

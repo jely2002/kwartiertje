@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: hendrik-de-graaf-1835
+name: Hendrik de Graaf
+sex: M
+branch: de-graaf
+line: direct
+facts:
+  - type: occupation
+    value: schipper
+    date: "1893-05-04"
+    place: Kampen
+    grade: A
+    sources: [B65]
+    note: Als vader van de bruidegom.
+  - type: occupation
+    value: schippersknecht
+    date: "1861-04-18"
+    place: Genemuiden
+    grade: A
+    sources: [B68]
+  - type: birth
+    date: "1835-08-11"
+    place: Kampen
+    grade: A
+    sources: [B69]
+  - type: occupation
+    value: visschersknecht
+    date: "1855"
+    place: Kampen
+    grade: A
+    sources: [B69]
+    note: Ingeloot, gediend bij de mariniers.
+  - type: death
+    date: "1899-03-02"
+    place: Kampen
+    grade: I
+    sources: [B70]

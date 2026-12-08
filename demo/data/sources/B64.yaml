@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B64
+title: Geboorteakte Kampen 1898 nr. 301 (demo)
+kind: burgerlijke-stand
+date: "1898-10-27"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: BS Geboorten Kampen 1898, akte 301 (demo)

@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B47
+title: Geboorteakte Oisterwijk 1905 nr. 44 (demo)
+kind: burgerlijke-stand
+date: "1905-02-23"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: BS Geboorten Oisterwijk 1905, akte 44 (demo)

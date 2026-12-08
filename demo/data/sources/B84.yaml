@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B84
+title: Lidmatenboek Doopsgezinde Gemeente Wirdum 1820–1880 (demo)
+kind: kerkregister
+denomination: doopsgezind
+date: "1820–1880"
+place: Wirdum
+read: A
+archive: Streekarchief Noord (demo)
+reference: archief DG Wirdum inv. 4 (demo)
+notes: |-
+  Volwassenendoop op belijdenis. Sjoerd Rinzes Hoekstra gedoopt 1855, Tjitske Jelles 1858; Rinze Sjoerds Hoekstra al vóór 1830 lid.

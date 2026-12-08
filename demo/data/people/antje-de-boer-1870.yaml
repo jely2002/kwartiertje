@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: antje-de-boer-1870
+name: Antje de Boer
+sex: F
+branch: hoekstra
+line: direct
+facts:
+  - type: religion
+    value: doopsgezind
+    date: "1900"
+    grade: A
+    sources: [B79]
+    note: D.G.
+  - type: birth
+    date: "1870-12-03"
+    place: Wirdum
+    grade: A
+    sources: [B79]
+  - type: occupation
+    value: dienstmeid
+    date: "1893-05-20"
+    place: Wirdum
+    grade: A
+    sources: [B80]

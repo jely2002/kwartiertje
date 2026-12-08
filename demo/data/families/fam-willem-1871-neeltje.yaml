@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-willem-1871-neeltje
+partners: [willem-vermeulen-1871, neeltje-bos-1874]
+union:
+  grade: I
+  sources: [B08]
+events:
+  - type: marriage
+    date: "1897-11-04"
+    place: Gouda
+    grade: I
+    sources: [B08]
+children:
+  - person: jan-vermeulen-1899
+    grade: A
+    sources: [B09]
+  - person: adriana-vermeulen-1904
+    grade: A
+    sources: [B09]
+  - person: cornelis-vermeulen-1902
+    grade: A
+    sources: [B09, B05]

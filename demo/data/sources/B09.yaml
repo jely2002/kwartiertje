@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B09
+title: Bevolkingsregister Gouda 1890–1910, wijk C (demo)
+kind: bevolkingsregister
+date: "1890–1910"
+place: Gouda
+read: A
+archive: Regionaal Archief Midden (demo)
+reference: toegang 0402 inv. 17, folio 233 (demo)

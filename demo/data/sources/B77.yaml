@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B77
+title: Bevolkingsregister Leeuwarden 1928–1940 (demo)
+kind: bevolkingsregister
+date: "1928–1940"
+place: Leeuwarden
+read: A
+archive: Streekarchief Noord (demo)
+reference: toegang 1002 inv. 340, folio 77 (demo)

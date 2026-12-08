@@ -1,0 +1,19 @@
+id: sanne-vermeulen-1994
+name: Sanne Vermeulen
+branch: vermeulen
+line: direct
+living: true
+sex: F
+facts:
+  - type: birth
+    date: '1994'
+    grade: F
+    sources: [B01]
+    note: Eigen gegeven; voeg een bron toe.
+    place: Utrecht
+  - type: occupation
+    value: verpleegkundige
+    date: "2020"
+    place: Utrecht
+    grade: F
+    sources: [B01]

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johannes-brinkman-1805
+name: Johannes Brinkman
+sex: M
+branch: brinkman
+line: direct
+facts:
+  - type: baptism
+    date: "1805-01-20"
+    place: Oisterwijk
+    grade: A
+    sources: [B57]
+  - type: death
+    date: "vóór 1851-10-09"
+    place: Oisterwijk
+    grade: A
+    sources: [B59]
+    note: Overleden genoemd in de boedelscheiding.
+  - type: occupation
+    value: landbouwer
+    date: "1851-10-09"
+    place: Oisterwijk
+    grade: A
+    sources: [B59]
+    note: Zo genoemd in de akte, als overledene.

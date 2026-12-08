@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B38
+title: Trouwboek Evangelisch-Lutherse Gemeente Amsterdam 1870, index (demo)
+kind: kerkregister
+denomination: luthers
+date: "1870-06-12"
+place: Amsterdam
+read: I
+archive: Stadsarchief Grachtenstad (demo)

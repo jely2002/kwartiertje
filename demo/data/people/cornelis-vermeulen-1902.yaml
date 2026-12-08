@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: cornelis-vermeulen-1902
+name: Cornelis Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+bio: |
+  Cornelis Vermeulen werd op 15 januari 1902 in Gouda geboren als zoon van Willem Vermeulen en Neeltje Bos (B06, B09). Hij trouwde op 24 mei 1928 in Gouda met Johanna Kröger uit Amsterdam; hij was toen timmerman (B05).
+
+  Op de gezinskaart staat hij als hervormd en zijn vrouw als luthers; later is zij als hervormd bijgeschreven (B06). In 1940 was hij aannemer van bouwwerken (B10) en in 1946 aannemer (B06). Volgens de index overleed hij op 2 oktober 1978 in Gouda (B07).
+facts:
+  - type: occupation
+    value: timmerman
+    date: "1928-05-24"
+    place: Gouda
+    grade: A
+    sources: [B05]
+  - type: birth
+    date: "1902-01-15"
+    place: Gouda
+    grade: A
+    sources: [B06, B09]
+  - type: religion
+    value: hervormd
+    date: "1928"
+    grade: A
+    sources: [B06]
+    note: N.H.
+  - type: occupation
+    value: aannemer
+    date: "1946"
+    place: Gouda
+    grade: A
+    sources: [B06]
+  - type: residence
+    date: "1928"
+    place: Gouda
+    grade: A
+    sources: [B06]
+  - type: death
+    date: "1978-10-02"
+    place: Gouda
+    grade: I
+    sources: [B07]
+  - type: religion
+    value: hervormd
+    date: "1904"
+    grade: A
+    sources: [B09]
+  - type: occupation
+    value: aannemer van bouwwerken
+    date: "1940-02-19"
+    place: Gouda
+    grade: A
+    sources: [B10]
+    note: Als aangever, zoon van de overledene.

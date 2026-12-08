@@ -1,0 +1,15 @@
+id: V01
+created: 2026-12-08
+asked_by: claude
+priority: 1
+kind: reading
+source: B25
+file: B25/doop-gouda-1780.png
+region: [0.075, 0.3436, 0.475, 0.0818]
+question: Staat hier "Neeltje Ariens" of "Neeltje Adriaens" als moeder?
+reading: en "Neeltje Ariens", getuyge Maritje Cornelis
+checked: Huwelijk 1808 (B24) noemt de ouders niet; de successie van 1846 ook niet.
+people:
+  - neeltje-ariens-x1775
+  - cornelis-vermeulen-1780
+status: open

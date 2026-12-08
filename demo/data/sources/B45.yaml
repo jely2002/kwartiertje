@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B45
+title: Gezinskaart Brinkman–Smulders, Oisterwijk (demo)
+kind: bevolkingsregister
+date: "1931–1960"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: toegang 1120 gezinskaarten (demo)

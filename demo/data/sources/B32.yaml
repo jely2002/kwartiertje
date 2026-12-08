@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B32
+title: Geboorte Johanna Kröger, Amsterdam 1905, index (demo)
+kind: index
+date: "1905-07-03"
+place: Amsterdam
+read: I
+archive: Stadsarchief Grachtenstad (demo)

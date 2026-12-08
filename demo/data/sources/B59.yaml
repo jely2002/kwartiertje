@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B59
+title: Boedelscheiding Brinkman, notaris te Oisterwijk 1851 (demo)
+kind: notarieel
+date: "1851-10-09"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: notarieel archief Oisterwijk inv. 1288, akte 140 (demo)
+summary: |-
+  Scheiding van de nalatenschap van Johannes Brinkman tussen zijn weduwe Anna Maria Kuijpers en hun kinderen; de oudste zoon Adrianus krijgt de boerderij tegen uitkering aan de anderen.

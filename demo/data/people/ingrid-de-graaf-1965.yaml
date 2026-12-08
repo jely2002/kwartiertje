@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: ingrid-de-graaf-1965
+name: Ingrid de Graaf
+sex: F
+branch: de-graaf
+line: direct
+living: true
+facts:
+  - type: occupation
+    value: lerares Duits
+    date: "1990"
+    grade: F
+    sources: [B01]
+  - type: birth
+    date: "1965-04-03"
+    place: Zwolle
+    grade: A
+    sources: [B60]

@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B21
+title: Afmonsteringsregister Amsterdam 1836 (demo)
+kind: overig
+date: "1836-07-11"
+place: Amsterdam
+read: I
+archive: Zeevaartarchief West (demo)

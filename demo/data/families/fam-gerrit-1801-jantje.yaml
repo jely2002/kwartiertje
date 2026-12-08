@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=../../../schema/family.schema.json
+id: fam-gerrit-1801-jantje
+partners: [gerrit-de-graaf-1801, jantje-hulst-1804]
+union:
+  grade: A
+  sources: [B68]
+events:
+  - type: marriage
+    date: "1827-05-10"
+    place: IJsselmuiden
+    grade: I
+    sources: [B71]
+children:
+  - person: hendrik-de-graaf-1835
+    grade: A
+    sources: [B68]

@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: cornelis-vermeulen-1843
+name: Cornelis Vermeulen
+sex: M
+branch: vermeulen
+line: direct
+bio: |
+  Cornelis Vermeulen werd op 21 juni 1843 in Gouda geboren als zoon van Jan Vermeulen en Pietertje de Wit (B14, B18). Bij de militie van 1863 was hij pijpenmakersknecht; hij werd vrijgesteld omdat een broer al in dienst was (B14).
+
+  Op 13 mei 1868 trouwde hij in Gouda met Maria Kooiman, naaister (B12). Hij bleef pijpenmaker, zoals de geboorteakte van zijn zoon Willem in 1871 en het bevolkingsregister van 1870–1880 laten zien (B11, B13). Volgens de index overleed hij op 30 augustus 1902 in Gouda (B15).
+facts:
+  - type: occupation
+    value: pijpenmaker
+    date: "1871-03-08"
+    place: Gouda
+    grade: A
+    sources: [B11]
+    note: Als vader en aangever.
+  - type: occupation
+    value: pijpenmaker
+    date: "1868-05-13"
+    place: Gouda
+    grade: A
+    sources: [B12]
+  - type: religion
+    value: hervormd
+    date: "1871"
+    grade: A
+    sources: [B13]
+  - type: occupation
+    value: pijpenmaker
+    date: "1875"
+    place: Gouda
+    grade: A
+    sources: [B13]
+  - type: residence
+    date: "1870"
+    place: Gouda
+    grade: A
+    sources: [B13]
+  - type: birth
+    date: "1843-06-21"
+    place: Gouda
+    grade: A
+    sources: [B14]
+  - type: occupation
+    value: pijpenmakersknecht
+    date: "1863"
+    place: Gouda
+    grade: A
+    sources: [B14]
+    note: "Lengte 1,64 el; vrijgesteld wegens broeder in dienst."
+  - type: death
+    date: "1902-08-30"
+    place: Gouda
+    grade: I
+    sources: [B15]
+  - type: religion
+    value: hervormd
+    date: "1850"
+    grade: A
+    sources: [B18]

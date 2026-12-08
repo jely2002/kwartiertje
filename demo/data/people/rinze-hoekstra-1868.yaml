@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: rinze-hoekstra-1868
+name: Rinze Hoekstra
+sex: M
+branch: hoekstra
+line: direct
+bio: |
+  Rinze Hoekstra werd op 16 februari 1868 in Wirdum geboren als zoon van Sjoerd Hoekstra en Tjitske de Jong (B79, B80). Op 20 mei 1893 trouwde hij daar als arbeider met Antje de Boer, dienstmeid (B80).
+
+  Het bevolkingsregister van Leeuwarderadeel noemt het gezin doopsgezind en laat zien hoe Rinze opklom van arbeider in 1895 tot boer in 1908 (B79). Volgens de index overleed hij op 11 februari 1930 in Wirdum (B82).
+facts:
+  - type: religion
+    value: doopsgezind
+    date: "1900"
+    grade: A
+    sources: [B79]
+    note: D.G.
+  - type: occupation
+    value: arbeider
+    date: "1895"
+    place: Wirdum
+    grade: A
+    sources: [B79]
+  - type: occupation
+    value: boer
+    date: "1908"
+    place: Wirdum
+    grade: A
+    sources: [B79]
+  - type: birth
+    date: "1868-02-16"
+    place: Wirdum
+    grade: A
+    sources: [B79]
+  - type: occupation
+    value: arbeider
+    date: "1893-05-20"
+    place: Wirdum
+    grade: A
+    sources: [B80]
+  - type: death
+    date: "1930-02-11"
+    place: Wirdum
+    grade: I
+    sources: [B82]

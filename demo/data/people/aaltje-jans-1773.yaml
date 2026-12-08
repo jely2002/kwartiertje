@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: aaltje-jans-1773
+name: Aaltje Jans
+sex: F
+branch: de-graaf
+line: direct
+facts:
+  - type: birth
+    date: "ca. 1773"
+    place: Kampen
+    grade: A
+    sources: [B73]
+    note: 24 jaar bij de ondertrouw.

@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B54
+title: Doopboek RK parochie Oisterwijk 1838 (demo)
+kind: kerkregister
+denomination: rooms-katholiek
+date: "1838-07-02"
+place: Oisterwijk
+read: A
+archive: Archief Zuid (demo)
+reference: DTB Oisterwijk RK inv. 18, p. 140 (demo)

@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=../../../schema/source.schema.json
+id: B73
+title: Ondertrouwboek Kampen 1797 (demo)
+kind: kerkregister
+denomination: hervormd
+date: "1797-04-08"
+place: Kampen
+read: A
+archive: Archief Oost (demo)
+reference: DTB Kampen inv. 31, folio 66 (demo)
+files:
+  - B73/ondertrouw-kampen-1797.png
+notes: |-
+  Lezing voorlopig: "Hendrik Gerrits de Graaf, visser, j.m. van Campen, oud 25 jaren, geassisteerd met zijn vader Gerrit Hendriks, van Swartsluys". De leeftijd en "Swartsluys" zijn niet zeker.

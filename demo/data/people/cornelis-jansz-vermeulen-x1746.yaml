@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: cornelis-jansz-vermeulen-x1746
+name: Cornelis Jansz Vermeulen
+sex: M
+branch: vermeulen
+line: hypothesis

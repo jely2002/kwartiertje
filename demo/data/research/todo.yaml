@@ -1,0 +1,106 @@
+- id: R01
+  priority: 1
+  status: open
+  text: "Geboorteakte van Jan Vermeulen (Gouda 1812) zelf lezen: 29 december 1812 of 2 januari 1813?"
+  people:
+    - jan-vermeulen-1812
+  sources: [B17, B18]
+- id: R02
+  priority: 1
+  status: open
+  text: |-
+    Twee dopen van een Jan Cornelisz Vermeulen in Gouda (1748 en 1751) uit elkaar halen: getuigen en vernoemingen vergelijken.
+  people:
+    - jan-cornelisz-vermeulen-1748
+    - cornelis-jansz-vermeulen-x1746
+  sources: [B30, B25]
+- id: R03
+  priority: 1
+  status: open
+  needs: paid
+  text: |-
+    Doop van Hinrich Kröger: de tweede doop van een Hinrich in Leer (1809) lezen en de vader daar identificeren.
+  people:
+    - hinrich-kroger-1808
+    - johann-kroger-x1805
+  sources: [B44]
+- id: R04
+  priority: 2
+  status: open
+  text: Overlijden van Neeltje Bos zoeken (na 1940, waarschijnlijk Gouda).
+  people:
+    - neeltje-bos-1874
+- id: R05
+  priority: 2
+  status: open
+  needs: request
+  text: |-
+    Scheepsjournaal of rapport van De Goudsche Hoop (1834–1836) in het zeevaartarchief opvragen; staat Jan Vermeulen op de terugreis nog aan boord?
+  people:
+    - jan-vermeulen-1812
+  sources: [B20, B21]
+- id: R06
+  priority: 2
+  status: open
+  needs: visit
+  text: |-
+    Notariële akten van Cornelis Vermeulen, kaaskoper te Gouda, tussen 1808 en 1846 doorzoeken (koop van het huis in de Spieringstraat).
+  people:
+    - cornelis-vermeulen-1780
+  sources: [B27]
+- id: R07
+  priority: 2
+  status: open
+  text: |-
+    Ouders van Petrus Brinkman en Joanna van Gils (doop Johannes 1805) zoeken in de RK doopboeken van Oisterwijk en Haaren.
+  people:
+    - johannes-brinkman-1805
+  sources: [B57]
+- id: R08
+  priority: 3
+  status: open
+  text: |-
+    Doop van Anna Maria Kuijpers (Haaren 1807) in het RK doopboek zelf lezen; nu alleen uit een kwartierstaat.
+  people:
+    - anna-maria-kuijpers-1807
+  sources: [B58]
+- id: R09
+  priority: 2
+  status: open
+  text: |-
+    Doop of geboorte van Gerrit Hendriks in Zwartsluis rond 1742 controleren; staat "van Swartsluys" echt in de ondertrouw?
+  people:
+    - gerrit-hendriks-1742
+    - hendrik-gerrits-de-graaf-1772
+  sources: [B73, B75]
+- id: R10
+  priority: 3
+  status: open
+  text: |-
+    Doopsgezinde gemeente Wirdum: wanneer werd Rinze Sjoerds Hoekstra lid, en staan de ouders van Baukje Pieters in het lidmatenboek?
+  people:
+    - rinze-sjoerds-hoekstra-1802
+    - baukje-pieters-1805
+  sources: [B84]
+- id: R11
+  priority: 3
+  status: open
+  text: Huwelijksakte Hendrik de Graaf en Aaltje Brouwer (Zwolle 1925) zelf lezen voor de ouders van Aaltje.
+  people:
+    - aaltje-brouwer-1901
+  sources: [B63]
+- id: R12
+  priority: 3
+  status: open
+  text: "Lijst van doopsgezinde predikanten aanvullen: standplaatsen van Rienk Hoekstra na Harlingen."
+  people:
+    - rienk-hoekstra-1896
+  sources: [B81]
+- id: R13
+  priority: 3
+  status: open
+  text: |-
+    Overlijdensakte van Cornelia Smulders (Tilburg 1984) is nog niet openbaar; vragen of er een bidprentje in de familie is.
+  people:
+    - cornelia-smulders-1908
+  sources: [B01]

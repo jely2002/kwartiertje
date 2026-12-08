@@ -1,0 +1,21 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johann-kroger-x1805
+name: Johann Kröger
+sex: M
+branch: kroger
+line: hypothesis
+facts:
+  - type: occupation
+    value: Bürger und Bäcker
+    date: "1808-03-14"
+    place: Leer
+    grade: A
+    sources: [B44]
+searched:
+  - for: marriage
+    where: Kirchenbuch Leer (lutherisch), Trauungen
+    denomination: luthers
+    years: "1795-1808"
+    depth: register
+    date: "2026-12-08"
+    note: "Geen huwelijk Kröger–Harms; misschien in Loga of Heisfelde."

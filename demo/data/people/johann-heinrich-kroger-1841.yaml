@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: johann-heinrich-kroger-1841
+name: Johann Heinrich Kröger
+sex: M
+branch: kroger
+line: direct
+aka: [Jan Hendrik Kröger]
+bio: |
+  Johann Heinrich Kröger werd op 21 februari 1841 in de lutherse kerk van Leer in Oost-Friesland gedoopt, als zoon van de bakker Hinrich Kröger en Talke Janssen (B41). In 1863 vertrok hij naar Amsterdam (B36).
+
+  Daar trouwde hij op 8 juni 1870 als bakkersknecht met Anna Catharina Meijer, dienstbode (B37); het huwelijk werd ook in de Evangelisch-Lutherse kerk ingezegend (B38). Het bevolkingsregister toont hem in 1876 als bakker, met het hele gezin lid van de lutherse gemeente (B36).
+
+  Volgens de index overleed hij op 4 december 1903 in Amsterdam (B40).
+facts:
+  - type: religion
+    value: luthers
+    date: "1876"
+    grade: A
+    sources: [B36]
+    note: Ev. L.
+  - type: occupation
+    value: bakker
+    date: "1876"
+    place: Amsterdam
+    grade: A
+    sources: [B36]
+  - type: migration
+    value: van Leer naar Amsterdam
+    date: "1863"
+    place: Amsterdam
+    grade: A
+    sources: [B36]
+  - type: residence
+    date: "1876"
+    place: Amsterdam
+    grade: A
+    sources: [B36]
+  - type: occupation
+    value: bakkersknecht
+    date: "1870-06-08"
+    place: Amsterdam
+    grade: A
+    sources: [B37]
+  - type: death
+    date: "1903-12-04"
+    place: Amsterdam
+    grade: I
+    sources: [B40]
+  - type: baptism
+    date: "1841-02-21"
+    place: Leer
+    grade: A
+    sources: [B41]

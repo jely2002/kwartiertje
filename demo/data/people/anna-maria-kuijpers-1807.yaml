@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../../../schema/person.schema.json
+id: anna-maria-kuijpers-1807
+name: Anna Maria Kuijpers
+sex: F
+branch: brinkman
+line: direct
+aka: [Anna Maria Cuypers]
+facts:
+  - type: baptism
+    date: "1807-09-12"
+    place: Haaren
+    grade: S
+    sources: [B58]
