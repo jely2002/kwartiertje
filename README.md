@@ -1,94 +1,111 @@
 # Kwartiertje
 
-Genealogy research where every claim carries a graded source. The family data lives as YAML files in a folder of its own; Kwartiertje checks it, exports it to GEDCOM and shows it in a local viewer. The viewer and messages are in Dutch.
+**A research workbench for your family tree.** Every claim has a source, every source has a grade, and an AI agent does the archive legwork while you check its work.
 
-The name plays on the *kwartierstaat* (the Dutch pedigree chart) and on *een kwartiertje*, a quarter of an hour: with an agent doing the legwork, checking a line takes about that long.
+The name plays on the *kwartierstaat*, the Dutch pedigree chart, and on *een kwartiertje*, a quarter of an hour: with an agent doing the searching, checking a line takes about that long.
 
-Built to be worked on together with an AI agent: compact commands to find and show records, strict checks after every edit, and a review queue where the agent asks a person to confirm a reading on a scan.
+The viewer and the command output are in Dutch; this README, the agent rules and the code are in English.
 
-## Start a family
+## Where it works best
+
+Kwartiertje is built for Dutch research, and for the European countries Dutch families came from:
+
+- **The Netherlands and Belgium** are covered best. The index search uses Open Archieven, which holds the civil records, church books, population registers and notarial deeds of most Dutch archives. The agent rules know the Dutch record types, including the switch from church books to civil registration in 1811 and the 100/75/50-year rule for closed records.
+- **Germany and Denmark** work through their scan portals (Archion, Arkivalieronline). Those registers often have no name index, so the agent pages through them by date and keeps a page map.
+- **Moves overseas** can be followed too: emigration, colonial service, a sailor's voyages. Voyages and long moves are drawn on the map, and FamilySearch, Ancestry and MyHeritage are supported for records outside Europe. Searching there takes more manual work, because the index search and the archive know-how are Dutch.
+
+## Why
+
+Most family trees online copy each other. A date shows up in five trees, and none of them say where it came from. Kwartiertje is built the other way around:
+
+- **Evidence first.** A person, a date or a parent link exists only because a source says so. Each one carries a grade: did someone read the original scan, only an archive index, someone else's genealogy, or family memory? A hunch is allowed, but it is marked as one.
+- **Show your work.** Conflicting records stay side by side instead of one quietly winning. Searches that found nothing are logged, so nobody repeats them and a dead end is visibly a dead end.
+- **The agent searches, you decide.** An agent can work through indexes and scans far faster than a person, but its reading of 18th-century handwriting is a guess. When a reading matters, it asks you, with the crop of the scan, and you confirm or correct it.
+- **Plain files you own.** The tree is a folder of YAML files that you can read, diff and keep in git. No account, no server, no lock-in; GEDCOM export for any other program.
+- **Polite to archives.** Requests are spaced per archive across every agent at once, and archives that block scripts are visited in a real browser, not hammered.
+
+## What you get
+
+- **A family folder**: `data/` with people, families, sources and tasks as YAML, and `scans/` with the archive images behind them.
+- **The `kwartiertje` command**: add findings without hand-editing YAML, search archive indexes, fetch and enhance scans, and check everything after each change.
+- **A viewer** at `http://localhost:4747`: person cards and trees, a map of where everyone lived, sources, occupations and churches over time, and the open research work.
+- **A Claude Code plugin**: skills and agents that run a research session against a budget and write their findings through the same commands.
+
+![The person card of the demo family](docs/img/kaart.webp)
+
+[docs/viewer.md](docs/viewer.md) walks through every view of the viewer, with screenshots of a made-up demo family.
+
+## Get started
+
+You need [Node.js](https://nodejs.org) (current LTS). [Claude Code](https://claude.com/claude-code) is optional; Kwartiertje works by hand too.
+
+### 1. Make a family folder
 
 ```bash
 mkdir familie-de-vries && cd familie-de-vries
 npm init -y
-npm install github:<account>/kwartiertje
-npx kwartiertje init --title "Familie De Vries" --root "Anna de Vries" --born 1996 --sex F --features occupations,religion
-npm run check
-npm start            # http://localhost:4747
+npm install github:jely2002/kwartiertje
+npx kwartiertje init --title "Familie De Vries" --root "Anna de Vries" --born 1996 --sex F
 ```
 
-`init` creates `data/` with the root person, `config.yaml`, a `.gitignore` that keeps scans and archive material out of git, npm scripts for every command, and a `CLAUDE.md` that imports the agent rules from `AGENTS.md`.
+`init` creates `data/` with you as the root person, a `config.yaml`, a `.gitignore` that keeps scans out of git, and a `CLAUDE.md` for the agent. Add `--features occupations,religion` to track jobs and churches as structured data; you can change that later in `config.yaml`.
 
-`--features` picks what is tracked as structured data, and can be changed later in `features:` in `config.yaml`:
+### 2. Open the viewer
 
-- `occupations`: occupations in a fact's `value`, grouped by HISCLASS on Overzicht → Beroepen and as a map layer.
-- `religion`: the church of each church register (`denomination`) and `religion` facts, with Overzicht → Religie (churches over time, mixed marriages, registers still without a church) and a map layer.
+```bash
+npx kwartiertje start
+```
 
-Without `--features`, init tracks neither. A folder whose `config.yaml` has no `features:` at all (made before this setting) keeps occupations on.
+Open `http://localhost:4747`. It reloads when the data changes.
 
-Commands look for the nearest folder with `data/config.yaml`; `KWARTIERTJE_DIR` points at another one.
+### 3. Record a first finding
 
-## Commands
+Say you have a scan of your great-grandfather's birth certificate. Record the source, then what it says:
 
-| Command | What it does |
-|---|---|
-| `kwartiertje check` | Validate all data; `--all` includes notices |
-| `kwartiertje status` | Errors, open reviews and tasks, cooling hosts, and per generation how many ancestors are found and how many still have no parents; `--gen <n>` names them |
-| `kwartiertje find <words> [year]` | Find people, sources and tasks, tolerant of spelling variants |
-| `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
-| `kwartiertje next-id` | Next free source, task and review number |
-| `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task, branch or portrait without hand-editing YAML; checks what it changed and undoes it on an error |
-| `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
-| `kwartiertje remove fact <id>` | Take one fact out, or merge a duplicate into the other with `--into`; `set` and `cite` pick one of two same-date facts with `--source` or `--n` |
-| `kwartiertje task done\|drop <Rxx>` | Close a research task with its result, or fold a duplicate into another task (`--into`) |
-| `kwartiertje task needs <Rxx> visit\|request\|paid\|online` | Mark a task that cannot be done online; the viewer tags it and `status` counts them |
-| `kwartiertje add searched <person\|fam-id>` | Record a search that found nothing (what, which book or places, which years, and whether only an index or the register itself was searched), so it isn't repeated and the Religie page can flag parents before 1811 who are in no church book |
-| `kwartiertje remove <person\|fam-id>` | Drop a duplicate person or family once nothing else names it; the file moves to `archive/removed/` |
-| `kwartiertje rename <person\|fam-id> <new-id>` | Change an id, for example when the year in it turns out wrong; every reference in `data/` follows, review questions and `scans.tsv` keep the old id as history, and the change is logged in `archive/renamed.tsv` |
-| `kwartiertje remove-file <Bxx> <file>` | Take a wrong scan off a source; the file and its origin row move to `archive/removed/` |
-| `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
-| `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link; filters on place, event, role and source type |
-| `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
-| `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Plaatsen → Samen |
-| `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |
-| `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; every request from every process in the folder is spaced per host |
-| `kwartiertje enhance <file>` | Readable crop of a scan (also from a PDF): contrast, colour channel, strips, rotation; reports the pixel box for `ask --px` |
-| `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
-| `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
-| `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |
-| `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
-| `kwartiertje geocode [--country nl,de]` | Look up coordinates for new places (OpenStreetMap Nominatim) and list doubtful results to check |
-| `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv`; `--origin <Bxx/file> <url>` corrects a mistyped origin |
-| `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen and Religie, per feature, and Namen: first names over time, naming after grandparents, names given twice in one family), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems). `--with <folder>` adds another family folder, read-only, to Samen and Verband |
+```bash
+npx kwartiertje add source --title "Geboorteakte Jan de Vries" --kind burgerlijke-stand --read A --date 1898-05-02 --place Utrecht --file ~/Downloads/akte.jpg --method gebruiker
+npx kwartiertje add person jan-de-vries-1898 --name "Jan de Vries" --sex M --branch de-vries
+npx kwartiertje add fact jan-de-vries-1898 --type birth --date 1898-05-02 --place Utrecht --grade A --sources B01
+```
 
-## Claude Code plugin
+Use the source id that `add source` prints (`B01` for the first one). `--method gebruiker` says the file came from you rather than straight from an archive website. Every `add` checks what it changed and undoes it if something is wrong. `npx kwartiertje add` lists all the options.
 
-`plugin/` holds a Claude Code plugin for research with an agent; this repository is also its marketplace.
+### 4. Research with an agent (optional)
+
+Install the plugin in Claude Code, from the family folder:
 
 ```
 /plugin marketplace add jely2002/kwartiertje
 /plugin install kwartiertje@kwartiertje
 ```
 
-From a local checkout: `claude plugin marketplace add ../kwartiertje --scope local`, then `claude plugin install kwartiertje@kwartiertje --scope local`, in the family folder.
+Then ask in plain words, for example *"zoek de ouders van Jan de Vries"*. The research skill sets a budget, sends agents through the archive indexes branch by branch, fetches the scans that need a browser, reads them, and reports once at the end. Questions about a reading land in the viewer under **Werk → Controle**.
 
-- **Skills:** `research` (a session with a goal and a budget that runs until the budget says stop, splitting large work over agents; its reference pages cover the time before 1811, routes through archive websites and search methods), `read-scan`, `page-book`, `process-reviews`, `compare` (overlap between two ancestries, turned into research tasks).
-- **Agents:** `line-researcher` (one branch each, in parallel, archive indexes only, writes with `kwartiertje add`), `scan-fetcher` (gets scans from archives that block scripts, in a browser tab of its own) and `scan-reader` (reads scans in enhanced strips and returns text, so images stay out of the main context).
-- **Mod** (`mod/`, installed separately as `kwartiertje-run@kwartiertje`): `/onderzoek <goal> [--dead-ends 3 --sources 40 --turns 25]` starts a research run that continues after every turn until the budget is used up, pauses when it is interrupted, stalls or needs you, and its state comes back after a compaction through the plugin's session start; `/kwartiertje` opens a pane with the run, review questions, tasks and cooling archives. Browser navigation to a cooling host is refused. Test with `claude plugin test mod`.
-- **Hooks:** a session starts with `kwartiertje status`; shell redirects and scripts that write `data/` are refused in favour of `kwartiertje add`; every edit of a YAML file under `data/` is checked; `curl`, `wget` and WebFetch to a host that is cooling down or only works in the browser are refused.
+## How a research session goes
+
+1. **Index pass.** Agents search archive indexes (Open Archieven and others) per branch, in parallel. What they find goes in at grade I: an index says it, nobody has seen the original yet.
+2. **Scan pass.** The scans behind those hits are fetched, by script where the archive allows it and in the browser where it doesn't, and read. A fact whose scan was read goes up to grade A.
+3. **Review.** Readings that matter and are uncertain become questions with a crop of the scan. You answer them in the viewer; the next session applies your answers.
+4. **Open ends.** `npx kwartiertje status` shows per generation how many ancestors are found and which still have no parents. That is where the next session starts.
 
 ## Evidence grades
 
 | Grade | Meaning |
 |---|---|
-| A | Original scan read |
+| A | *Akte* or archive: the original record itself was read, usually as a scan |
 | I | Archive index; original not checked |
-| S | Secondary genealogy or transcription |
+| S | Secondary: someone else's genealogy or transcription |
 | F | Family knowledge |
 | H | Hypothesis |
 
-Every fact, couple and parent-child link has its own grade and sources. Conflicting records are kept side by side. The full data model and working rules are in [AGENTS.md](AGENTS.md); JSON Schemas are in `schema/`.
+A stands for *akte* (Dutch for a civil or notarial record) or archive, and it is also the top grade. It is about what you read, not how you saw it: a scan, a photo from the reading room or the paper in your hands all count, as long as it is the original. That is also why S does not mean scan.
 
-## Review queue
+Every fact, couple and parent-child link has its own grade and sources.
 
-Readings of old handwriting are provisional. When a reading matters, the agent runs `kwartiertje ask` with the scan and the region in question. In the viewer, under **Werk → Controle**, the person sees the crop, the agent's reading and the question, and answers with a click, a correction or a sharper crop (drag, paste or pick a file). Only names listed in `reviewers` in `data/config.yaml` can answer. A confirmed answer marks the source as checked by a person.
+## Learn more
+
+- [docs/viewer.md](docs/viewer.md): every view of the viewer, with screenshots.
+- [docs/commands.md](docs/commands.md): every command.
+- [AGENTS.md](AGENTS.md): the data model and the working rules, written for agents but readable for people.
+- `schema/`: JSON Schemas for the YAML files.
+- `plugin/`: the Claude Code skills, agents and hooks. The run mod in `mod/` installs separately as `kwartiertje-run@kwartiertje` and adds `/onderzoek` for long research runs.
