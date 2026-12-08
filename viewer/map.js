@@ -15,6 +15,8 @@ const TYPES = {
   banns: { group: 'married', label: 'ondertrouw' },
 };
 const GROUPS = { born: 'Geboren', married: 'Getrouwd', lived: 'Woonde of werkte', died: 'Overleden' };
+const GROUP_HEAD = { born: 'birth', married: 'marriage', died: 'death' };
+const GRADE_RANK = { A: 0, I: 1, F: 2, S: 3, H: 4 };
 const RANK = { A: 0, I: 1, F: 2, S: 3, H: 4 };
 const STATE_KEY = 'map.state';
 const THEME_WINDOW = 25;
@@ -379,11 +381,24 @@ export function mountMap(root, ctx, focusArea) {
   function openPlace(name, list) {
     const pl = D.places[name];
     const rows = Object.entries(GROUPS).map(([g, label]) => {
-      const items = list.filter((e) => TYPES[e.type].group === g).sort((a, b) => (a.year || 9999) - (b.year || 9999));
+      const merged = new Map();
+      for (const e of list.filter((x) => TYPES[x.type].group === g)) {
+        const k = `${e.people.join('|')}#${e.value || ''}#${e.address || ''}`;
+        const m = merged.get(k);
+        if (!m) { merged.set(k, { ...e, types: [e.type], years: [e.year] }); continue; }
+        if (!m.types.includes(e.type)) m.types.push(e.type);
+        m.years.push(e.year);
+        if ((GRADE_RANK[e.grade] ?? 9) < (GRADE_RANK[m.grade] ?? 9)) m.grade = e.grade;
+      }
+      const items = [...merged.values()].map((m) => {
+        const ys = [...new Set(m.years.filter(Boolean))].sort((a, b) => a - b);
+        const kinds = g !== 'lived' && (m.types.length > 1 || m.types[0] !== GROUP_HEAD[g]) ? m.types.map((t) => TYPES[t].label).join(', ') : '';
+        return { ...m, year: ys[0] || null, yearText: ys.length ? (ys.length > 1 ? `${ys[0]}–${ys.at(-1)}` : `${ys[0]}`) : '?', kinds };
+      }).sort((a, b) => (a.year || 9999) - (b.year || 9999));
       if (!items.length) return '';
       return `<h3>${label} (${items.length})</h3><ul class="map-events">${items.map((e) => `<li>
-        <span class="me-year">${e.year || '?'}</span>
-        <span class="me-who">${e.people.map((id) => `<a href="#/kaart/${id}">${esc(D.people[id].name)}</a>`).join(' × ')}${e.value ? ` <span class="muted">· ${esc(e.value)}</span>` : ''}${e.address ? ` <span class="me-addr">${esc(e.address)}</span>` : ''}</span>
+        <span class="me-year">${e.yearText}</span>
+        <span class="me-who">${e.people.map((id) => `<a href="#/kaart/${id}">${esc(D.people[id].name)}</a>`).join(' × ')}${e.kinds ? ` <span class="muted">· ${esc(e.kinds)}</span>` : ''}${e.value ? ` <span class="muted">· ${esc(e.value)}</span>` : ''}${e.address ? ` <span class="me-addr">${esc(e.address)}</span>` : ''}</span>
         <span class="me-grade">${badge(e.grade)}</span></li>`).join('')}</ul>`;
     }).join('');
     const ppl = new Set(list.flatMap((e) => e.people));
