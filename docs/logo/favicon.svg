@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="9 11 80 80" role="img" aria-label="Kwartiertje">
+  <path d="M18 84 V22 A62 62 0 0 1 80 84 Z" fill="#2b4c6f" stroke="#2b4c6f" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M32 67V43M41 74H57" fill="none" stroke="#f5f1e8" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="24" y="30" width="16" height="12" rx="2.4" fill="#f5f1e8"/>
+  <rect x="58" y="68" width="16" height="12" rx="2.4" fill="#f5f1e8"/>
+  <rect x="24" y="68" width="16" height="12" rx="2.4" fill="#f5f1e8"/>
+</svg>

@@ -56,7 +56,7 @@ body.has-sub { --top: 5.6rem; }
   background: rgb(255 253 248 / .92); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
-.brand { font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--serif); font-size: 1.15rem; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .brand:hover { text-decoration: none; }
 .top nav { display: flex; gap: .3rem; height: 100%; flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
 .top nav::-webkit-scrollbar { display: none; }
@@ -68,7 +68,7 @@ body.has-sub { --top: 5.6rem; }
 .top nav a:hover { text-decoration: none; color: var(--ink); }
 #search { margin-left: auto; flex: 0 1 18rem; min-width: 9rem; }
 @media (max-width: 1350px) { .top { gap: 1rem; } .top nav a { padding: 0 .45rem; } }
-@media (max-width: 1200px) { .brand { display: none; } .top nav a { padding: 0 .35rem; } #search { min-width: 6rem; } }
+@media (max-width: 1200px) { .brand span { display: none; } .top nav a { padding: 0 .35rem; } #search { min-width: 6rem; } }
 #search-results {
   position: absolute; right: 1.5rem; top: 3.1rem; width: 26rem; max-height: 60vh; overflow: auto;
   background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-lift);

@@ -1,4 +1,9 @@
-# Kwartiertje
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-wordmark-dark.svg">
+    <img src="docs/logo/logo-wordmark.svg" alt="Kwartiertje" width="340">
+  </picture>
+</h1>
 
 **A research workbench for your family tree.** Every claim has a source, every source has a grade, and an AI agent does the archive legwork while you check its work.
 
