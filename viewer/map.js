@@ -50,6 +50,9 @@ export function mountMap(root, ctx, focusArea) {
       if (pl) events.push({ place: pl.name, type: e.type, year: yearOf(e.date), date: e.date, grade: e.grade, people: fam.partners.filter((x) => D.people[x]), address: e.address });
     }
   }
+  const focusPerson = D.people[focusArea] ? focusArea : null;
+  const kidsOf = new Set(focusPerson ? (IX.partnerIn[focusPerson] || []).flatMap((fam) => fam.children.map((c) => c.person)) : []);
+  const ofFocus = (e) => e.people.includes(focusPerson) || (kidsOf.has(e.people[0]) && TYPES[e.type].group === 'born');
   const features = featuresOf(D.config);
   const nearPlace = (p, f, year) => {
     const near = p.facts
@@ -114,16 +117,18 @@ export function mountMap(root, ctx, focusArea) {
   if (focusArea && D.areas?.[focusArea]) st.areas = true;
   const focusVoyage = focusArea && D.voyages?.[focusArea];
   if (focusVoyage) Object.assign(st, { voyages: true, until: maxY });
+  if (focusPerson) Object.assign(st, { voyages: true, until: maxY, layer: '' });
 
   root.innerHTML = `
     <div class="mapview">
       <div class="map"></div>
       <div class="board-toolbar map-toolbar">
+        ${focusPerson ? `<a class="chip map-person" href="#/plaatsen" title="Terug naar alle personen">${esc(D.people[focusPerson].name)} <span aria-hidden="true">×</span></a>` : ''}
         ${Object.entries(GROUPS).map(([k, label]) => `<label class="chip"><input type="checkbox" data-group="${k}" ${st.groups.includes(k) ? 'checked' : ''}> ${label}</label>`).join('')}
-        <select class="map-branch"><option value="">Alle takken</option>${Object.entries(branches).map(([k, l]) => `<option value="${esc(k)}" ${st.branch === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        ${focusPerson ? '' : `<select class="map-branch"><option value="">Alle takken</option>${Object.entries(branches).map(([k, l]) => `<option value="${esc(k)}" ${st.branch === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>
         <label class="chip"><input type="checkbox" data-opt="direct" ${st.direct ? 'checked' : ''}> Directe lijn</label>
-        <label class="chip"><input type="checkbox" data-opt="route" ${st.route ? 'checked' : ''}> Route vaderlijn</label>
-        ${Object.entries(THEMES).filter(([, t]) => t.items.length).map(([k, t]) => `<label class="chip"><input type="checkbox" data-layer="${k}" ${st.layer === k ? 'checked' : ''}> ${t.chip}</label>`).join('')}
+        <label class="chip"><input type="checkbox" data-opt="route" ${st.route ? 'checked' : ''}> Route vaderlijn</label>`}
+        ${focusPerson ? '' : Object.entries(THEMES).filter(([, t]) => t.items.length).map(([k, t]) => `<label class="chip"><input type="checkbox" data-layer="${k}" ${st.layer === k ? 'checked' : ''}> ${t.chip}</label>`).join('')}
         ${Object.keys(D.areas || {}).length ? `<label class="chip"><input type="checkbox" data-opt="areas" ${st.areas ? 'checked' : ''}> Percelen</label>` : ''}
         ${Object.keys(D.voyages || {}).length ? `<label class="chip"><input type="checkbox" data-opt="voyages" ${st.voyages ? 'checked' : ''}> Reizen</label>` : ''}
       </div>
@@ -152,6 +157,7 @@ export function mountMap(root, ctx, focusArea) {
   const inFilter = (e) => {
     if (!st.groups.includes(TYPES[e.type].group)) return false;
     if (e.year && e.year > st.until) return false;
+    if (focusPerson) return ofFocus(e);
     if (st.direct && !e.people.some((id) => D.people[id]?.line === 'direct')) return false;
     if (st.branch && !e.people.some((id) => D.people[id]?.branch === st.branch)) return false;
     return true;
@@ -182,6 +188,7 @@ export function mountMap(root, ctx, focusArea) {
   const weaker = (...gs) => gs.filter(Boolean).sort((a, b) => RANK[b] - RANK[a])[0];
   const fmt = (d) => String(d ?? '').replace(/(\d{4})-(\d{2})-(\d{2})/g, '$3-$2-$1').replace(/(\d{4})-(\d{2})(?!\d)/g, '$2-$1');
   const voyageOn = (v) => {
+    if (focusPerson) return v.people.includes(focusPerson);
     if (st.direct && !v.people.some((id) => D.people[id]?.line === 'direct')) return false;
     if (st.branch && !v.people.some((id) => D.people[id]?.branch === st.branch)) return false;
     return true;
@@ -291,7 +298,7 @@ export function mountMap(root, ctx, focusArea) {
   }
 
   function draw() {
-    sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+    if (!focusPerson) sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
     drawAreas();
     drawVoyages();
     markers.clearLayers();
@@ -319,7 +326,8 @@ export function mountMap(root, ctx, focusArea) {
       m.bindTooltip(`${esc(name)} <span class="muted">${people.size}</span>`, { permanent: name === selected || people.size >= (map.getZoom() >= 10 ? 2 : map.getZoom() >= 9 ? 6 : 12), direction: 'right', offset: [r, 0], className: 'map-label' });
       m.on('click', () => { selected = name; selectedArea = null; selectedVoyage = null; openPlace(name, list); draw(); });
     }
-    if (st.route) {
+    if (focusPerson) drawLifeRoute();
+    else if (st.route) {
       const pts = fatherLine().filter((p) => !p.year || p.year <= st.until);
       if (pts.length > 1) {
         L.polyline(pts.map((p) => [p.place.lat, p.place.lon]), { color: '#24211d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(routeLayer);
@@ -332,6 +340,56 @@ export function mountMap(root, ctx, focusArea) {
       });
     }
     if (selected && byPlace[selected] && !panel.hidden) openPlace(selected, byPlace[selected]);
+  }
+
+  // levensloop: gebeurtenissen met jaar, op volgorde, opeenvolgende gelijke plaatsen samengevoegd
+  const lifeSteps = () => {
+    const steps = [];
+    for (const e of events.filter((x) => ofFocus(x) && x.year).sort((a, b) => a.year - b.year)) {
+      if (steps.at(-1)?.place === e.place) steps.at(-1).events.push(e);
+      else steps.push({ place: e.place, year: e.year, events: [e] });
+    }
+    return steps;
+  };
+  function drawLifeRoute() {
+    const steps = lifeSteps().filter((x) => x.year <= st.until && x.events.some(inFilter));
+    if (steps.length > 1) L.polyline(steps.map((x) => [D.places[x.place].lat, D.places[x.place].lon]), { color: '#24211d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(routeLayer);
+    steps.forEach((x, i) => {
+      L.marker([D.places[x.place].lat, D.places[x.place].lon], {
+        icon: L.divIcon({ className: 'route-step', html: `<span title="${esc(x.place)} ${x.year}">${i + 1}</span>`, iconSize: [18, 18], iconAnchor: [-6, 22] }),
+        interactive: false,
+      }).addTo(routeLayer);
+    });
+  }
+  const eventLabel = (e) => {
+    const kid = !e.people.includes(focusPerson);
+    const who = kid ? `kind ${D.people[e.people[0]].name.split(' ')[0]} ` : '';
+    const other = e.people.filter((id) => id !== focusPerson).map((id) => D.people[id].name);
+    return `${who}${TYPES[e.type].label}${!kid && other.length ? ` met ${other.join(', ')}` : ''}${e.value ? ` · ${e.value}` : ''}`;
+  };
+  function openPerson() {
+    const p = D.people[focusPerson];
+    const steps = lifeSteps();
+    const undated = events.filter((x) => ofFocus(x) && !x.year);
+    const row = (e) => `<li data-place="${esc(e.place)}">
+        <span class="me-year">${e.year || '?'}</span>
+        <span class="me-who"><a href="#" class="me-place">${esc(e.place)}</a> <span class="muted">· ${esc(eventLabel(e))}</span>${e.address ? ` <span class="me-addr">${esc(e.address)}</span>` : ''}</span>
+        <span class="me-grade">${badge(e.grade)}</span></li>`;
+    panel.innerHTML = `
+      <header><div><h2>${esc(p.name)}</h2><div class="ev-years">${esc(ctx.lifespan(p))} · ${((n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`)(new Set([...steps.map((x) => x.place), ...undated.map((x) => x.place)]).size)}</div>
+      <div class="small"><a href="#/persoon/${p.id}">Persoon</a> · <a href="#/kaart/${p.id}">Persoonskaart</a></div></div>
+      <button class="close" title="Sluiten (Esc)">×</button></header>
+      <section>
+        ${steps.length || undated.length ? `<ul class="map-events person-steps">${steps.map((x, i) => x.events.map((e, j) => row(e).replace('<span class="me-year">', `<span class="me-year">${j ? '' : `<b class="step-no">${i + 1}</b> `}`)).join('')).join('')}${undated.map(row).join('')}</ul>
+        <p class="muted small">Nummers volgen de stippellijn op de kaart. Doop of geboorte van kinderen telt mee als plek waar het gezin woonde.</p>` : '<p class="muted">Geen gebeurtenissen met een bekende plaats.</p>'}
+      </section>`;
+    panel.hidden = false;
+    panel.querySelector('.close').addEventListener('click', () => { panel.hidden = true; });
+    panel.querySelectorAll('.me-place').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const pl = D.places[a.closest('li').dataset.place];
+      map.flyTo([pl.lat, pl.lon], Math.max(map.getZoom(), 11));
+    }));
   }
 
   function themeItems(theme, until = st.until) {
@@ -404,11 +462,13 @@ export function mountMap(root, ctx, focusArea) {
     const ppl = new Set(list.flatMap((e) => e.people));
     panel.innerHTML = `
       <header><div><h2>${esc(name)}</h2><div class="ev-years">${ppl.size} ${ppl.size === 1 ? 'persoon' : 'personen'} · ${list.length} gebeurtenis${list.length === 1 ? '' : 'sen'}</div>
-      <div class="muted small">${esc(pl.found || '')}${pl.checked ? '' : ' · ligging nog niet gecontroleerd'}</div></div>
+      <div class="muted small">${esc(pl.found || '')}${pl.checked ? '' : ' · ligging nog niet gecontroleerd'}</div>
+      ${focusPerson ? `<div class="small"><a href="#" class="back-person">← ${esc(D.people[focusPerson].name)}</a></div>` : ''}</div>
       <button class="close" title="Sluiten (Esc)">×</button></header>
       <section>${rows}</section>`;
     panel.hidden = false;
     panel.querySelector('.close').addEventListener('click', () => { panel.hidden = true; selected = null; draw(); });
+    panel.querySelector('.back-person')?.addEventListener('click', (ev) => { ev.preventDefault(); selected = null; openPerson(); draw(); });
   }
 
   function busyWindow(theme) {
@@ -466,7 +526,8 @@ export function mountMap(root, ctx, focusArea) {
   map.on('zoomend', draw);
   if (st.layer) busyWindow(THEMES[st.layer]);
   draw();
-  const all = Object.values(D.places).filter((p) => events.some((e) => D.places[e.place] === p));
+  const all = Object.values(D.places).filter((p) => events.some((e) => D.places[e.place] === p && (!focusPerson || ofFocus(e))));
+  if (focusPerson) openPerson();
   const area = focusArea && D.areas?.[focusArea];
   if (focusVoyage) {
     map.fitBounds(L.latLngBounds(focusVoyage.stops.map((s) => [s.lat, s.lon])), { paddingTopLeft: [60, 80], paddingBottomRight: [500, 80] });
@@ -474,5 +535,6 @@ export function mountMap(root, ctx, focusArea) {
   } else if (area) {
     map.fitBounds(L.geoJSON({ type: 'FeatureCollection', features: area.features }).getBounds(), { padding: [60, 60] });
   } else if (st.layer) fitNL(THEMES[st.layer]);
+  else if (focusPerson && all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lon])), { paddingTopLeft: [60, 80], paddingBottomRight: [500, 80], maxZoom: 11 });
   else if (all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lon])), { padding: [60, 60] });
 }

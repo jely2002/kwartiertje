@@ -369,6 +369,11 @@ ul.desc li { margin: .3rem 0; }
 }
 .map-events { list-style: none; margin: 0; padding: 0; }
 .map-events li { display: grid; grid-template-columns: 3rem 1fr auto; gap: .5rem; align-items: baseline; padding: .35rem 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.person-steps li { grid-template-columns: 4.4rem 1fr auto; }
+.step-no { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--ink); font: 700 9px var(--sans); color: var(--ink); margin-right: .2rem; }
+.map-events a.me-place { color: var(--ink); font-weight: 600; }
+.chip.map-person:hover { background: var(--ink-2); }
+.chip.map-person { background: var(--ink); color: var(--panel); text-decoration: none; font-weight: 600; }
 .me-year { font-variant-numeric: tabular-nums; color: var(--ink-2); }
 .me-addr { display: block; font-size: .8rem; color: var(--ink-2); }
 .me-addr::before { content: "⌂ "; }
@@ -526,3 +531,21 @@ table.heat th { text-transform: none; letter-spacing: 0; background: none; color
 .heat-legend span { margin-left: .4rem; }
 .heat-pick ul { columns: 2; margin: .3rem 0 0; }
 .lwith { display: inline-block; font-size: 11px; line-height: 1.4; padding: 0 6px; border: 1px solid #5c4300; background: #f3c25b; color: #2b2000; border-radius: 8px; margin-left: 4px; }
+
+.families svg { font-family: var(--sans); }
+.families .fh { font-size: 12px; font-weight: 700; fill: var(--ink); }
+.families .fh.sub { font-weight: 400; font-size: 11px; fill: var(--ink-2); }
+.families .fgrid { stroke: var(--line); stroke-width: 1; }
+.families .flink { fill: none; stroke: var(--ink-2); stroke-width: 1.4; }
+.families .flink.H { stroke-dasharray: 1.5 3; }
+.families .flink.S, .families .flink.F { stroke-dasharray: 5 3; }
+.families .fcell rect { fill: var(--panel); stroke: var(--ink); stroke-width: 1; }
+.families .fcell.direct rect { stroke-width: 1.8; }
+.families .fcell.hyp rect, .families .fcell.hypothesis rect { stroke-dasharray: 3 2; }
+.families .fcell.repeat rect { fill: var(--mark); stroke-dasharray: 2 2; }
+.families .fcell:hover rect { fill: var(--mark); }
+.families .fcell text { font-size: 11px; fill: var(--ink); }
+.families .flabel { font-size: 12px; }
+.families .fname { font-weight: 700; fill: var(--ink); }
+.families .fmeta { fill: var(--ink-2); }
+.families .ftoggle text { font-size: 12px; fill: var(--ink-2); cursor: pointer; }

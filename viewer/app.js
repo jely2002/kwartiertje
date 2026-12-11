@@ -1,6 +1,7 @@
 import { marked } from '/vendor/marked/marked.esm.js';
 import { mountFocus } from '/viewer/focus.js';
 import { mountLink } from '/viewer/link.js';
+import { mountFamilies } from '/viewer/families.js';
 import { mountMap } from '/viewer/map.js';
 import { mountSamen } from '/viewer/samen.js';
 import { mountBeroepen } from '/viewer/beroepen.js';
@@ -359,7 +360,7 @@ function pagePerson(id) {
     </div>
     ${p.aka?.length ? `<p class="muted">Ook: ${p.aka.map(esc).join(', ')}</p>` : ''}
     ${dnaHtml(id)}
-    <p class="small"><a href="#/kaart/${id}">Persoonskaart</a> · <a href="#/stamboom/${id}">Kwartierstaat</a> · <a href="#/nakomelingen/${id}">Nakomelingen</a> · <a href="#/verband/${D.config.root}/${id}">Verband</a> · <span class="muted">${esc(p._file)}</span></p>
+    <p class="small"><a href="#/kaart/${id}">Persoonskaart</a> · <a href="#/stamboom/${id}">Kwartierstaat</a> · <a href="#/nakomelingen/${id}">Nakomelingen</a> · <a href="#/verband/${D.config.root}/${id}">Verband</a> · <a href="#/plaatsen/${id}">Plaatsen</a> · <span class="muted">${esc(p._file)}</span></p>
     </div>${portrait}</div>
 
     ${p.bio ? `<h2>Levensloop</h2>${bioHtml(p)}` : ''}
@@ -673,7 +674,7 @@ function pageProblems() {
 // ---------- router ----------
 const GROUPS = {
   overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen'], ['religie', 'Religie'], ['namen', 'Namen']],
-  personen: [['personen', 'Lijst'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['verband', 'Verband']],
+  personen: [['personen', 'Lijst'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['families', 'Families'], ['verband', 'Verband']],
   plaatsen: [['plaatsen', 'Kaart'], ['samen', 'Samen']],
   bronnen: [],
   werk: [['onderzoek', 'Onderzoek'], ['controle', 'Controle', 'reviews'], ['problemen', 'Problemen', 'problems']],
@@ -703,7 +704,7 @@ function route() {
   document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === group));
   const person = PERSON_PAGES.has(page) && D.people[arg] ? arg : page === 'verband' && D.people[arg2] ? arg2 : '';
   renderSubnav(group, SUB_OF[page] ?? page, person);
-  app.classList.toggle('wide', page === 'stamboom' || page === 'verband' || page === 'samen');
+  app.classList.toggle('wide', page === 'stamboom' || page === 'verband' || page === 'samen' || page === 'families');
   const full = page === 'kaart' || page === 'plaatsen';
   app.classList.toggle('full', full);
   document.body.classList.toggle('on-board', full);
@@ -750,6 +751,11 @@ function route() {
   if (page === 'samen') {
     document.title = `Samen · ${site()}`;
     mountSamen(app, ctx);
+    return;
+  }
+  if (page === 'families') {
+    document.title = `Families · ${site()}`;
+    mountFamilies(app, ctx);
     return;
   }
   if (page === 'verband') {

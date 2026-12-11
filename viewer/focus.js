@@ -39,6 +39,7 @@ export function mountFocus(root, ctx, startId) {
         <button data-act="root" title="Naar ${esc(D.people[D.config.root]?.name || 'begin')}">Begin</button>
         <button data-act="evidence" title="Bewijs van de middelste persoon (spatie)">Bewijs</button>
         <a class="tb-link" data-act="link" href="#/verband">Verband…</a>
+        <a class="tb-link" data-act="places" href="#/plaatsen" title="Plaatsen van de middelste persoon op de kaart">Plaatsen</a>
         <span class="tb-sep"></span>
         <label class="tb-set" title="Hoeveel generaties voorouders boven de middelste persoon">Voorouders
           <select data-set="up">${[1, 2, 3, 4, 5].map((n) => `<option value="${n}">${n}</option>`).join('')}</select></label>
@@ -65,6 +66,7 @@ export function mountFocus(root, ctx, startId) {
   const trailEl = root.querySelector('.trail');
   const panel = root.querySelector('.evidence');
   const linkBtn = root.querySelector('[data-act=link]');
+  const placesBtn = root.querySelector('[data-act=places]');
 
   let focus = null;
   let placed = new Map();
@@ -298,6 +300,7 @@ export function mountFocus(root, ctx, startId) {
     });
     placed = nodes;
     linkBtn.href = `#/verband/${D.config.root}/${fid}`;
+    placesBtn.href = `#/plaatsen/${fid}`;
     if (!panel.hidden) openPanel(fid);
     board.focus({ preventScroll: true });
   }
