@@ -24,8 +24,13 @@ You fetch archive scans through the person's browser for a genealogy project tha
    - an image URL from the page (`read_page`/`find`) that `npx kwartiertje fetch <url> <Bxx>` can get, only if the host is not browser-only (`npx kwartiertje hosts check <url>` exits 0);
    - if the page shows the image but offers no download, save it from inside the page: with `javascript_tool`, `fetch()` the image URL the page itself uses and trigger a download of the blob (an `<a download>` click), so it lands in ~/Downloads. Never read cookies, tokens or keys from the page.
    - a screenshot when the viewer offers no download: zoomed in, one page or act per file, attached with `--file <png> --method screenshot`.
-3. Attach it: `npx kwartiertje capture <Bxx> --download --origin <record or viewer URL>` (add `--file-note "akte 123, opname 45"` when useful). That marks the queue item done. It refuses while a download is still in progress; wait and retry once. When other sessions may be downloading into the same folder, attach by exact path instead (`capture <Bxx> --file ~/Downloads/<name> --origin <url> --method download`) so you do not take someone else's newest file. PDFs (Archion, some regional archives) are fine as they are: `enhance` and `ask` read the image inside.
+3. Attach it: `npx kwartiertje capture <Bxx> --download --wait --since <HH:MM:SS> --origin <record or viewer URL>`, with the time you noted (`date +%T`) just before you clicked download. `--wait` waits for the download to finish itself: do not poll `~/Downloads` with `sleep` and `ls`. (add `--file-note "akte 123, opname 45"` when useful). That marks the queue item done. It refuses while a download is still in progress; wait and retry once. When other sessions may be downloading into the same folder, attach by exact path instead (`capture <Bxx> --file ~/Downloads/<name> --origin <url> --method download`) so you do not take someone else's newest file. PDFs (Archion, some regional archives) are fine as they are: `enhance` and `ask` read the image inside.
+   If `capture` says a queue item for that source is still open and it was the same scan, close it with `scans done <Qn>`.
 4. No scan online, or only the wrong deed: `npx kwartiertje scans fail <Qn> "<why>"`.
+
+## Whole books
+
+When an item points into a book you would have to page through, look for a whole-book download first (the page-book skill, step 0). Do not page through a book of more than a few dozen images: report the download option, or that there is none, and move on.
 
 ## Stop and hand over
 

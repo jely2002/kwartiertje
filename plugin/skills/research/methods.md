@@ -6,6 +6,8 @@ Techniques that found records the plain name search missed, and checks that caug
 
 The record is often there under another name or in another role.
 
+- **Read the whole result list first.** Web indexes show the first page of hits; click "more" or the next page and open each snippet until the list ends. A name is only absent once you have seen every page; give the total number of hits when you report a negative.
+
 - **Search the partner.** A man's death may be indexed only under his wife ("echtgenoot van …"), with a shortened or different first name. Search her with `--role Partner`. The same goes for a widow, a mother in her child's record, a witness.
 - **Women under another name.** A woman can be filed under her husband's surname, or her second husband's. In Danish and German records a wife may be named after her husband in the possessive ("Jenses": Jens's wife). A divorced woman is sometimes written down as a widow.
 - **A widow who is missing from the death index** is often in the population register, which gives the date and place of her death or departure.

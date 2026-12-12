@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
-import { DATA, PROJECT } from '../lib/paths.js';
+import { execFileSync } from 'node:child_process';
+import { DATA, PROJECT, REFERENCE } from '../lib/paths.js';
 import { emit, schemaHeader, appendToList, withLock } from '../lib/edit.js';
 
 const USAGE = `Gebruik: kwartiertje book                                  alle boeken met gelezen bereiken
@@ -11,8 +12,14 @@ const USAGE = `Gebruik: kwartiertje book                                  alle b
        kwartiertje book <id> anchor <opname> <datum> [--section "Dopen"]   ijkpunt vastleggen
        kwartiertje book <id> read <van>-<tot> "<gezocht>" [--found B12,B13] [--section "Dopen"]
                                                          vastleggen wat doorgelezen is, ook als er niets gevonden is
+       kwartiertje book <id> attach <pdf> [--text <txt>] [--origin <url>]
+                                                         het hele boek als PDF bij de kaart zetten; de tekstlaag wordt per opname
+                                                         doorzoekbaar (pdftotext, of --text met al uitgehaalde tekst, pagina's
+                                                         gescheiden door een form feed). PDF en tekst gaan naar reference/books/.
+       kwartiertje book <id> search "<woord>" [--context n]   de tekst van het boek doorzoeken; geeft opnamenummers
 
 Een boek is een register zonder naamindex dat je per opname doorbladert (Archion, Arkivalieronline, FamilySearch).
+Kijk eerst of het hele boek als PDF te downloaden is: dan lees je het lokaal in plaats van per opname.
 Opnamenummers zijn die van de viewer.`;
 
 const DIR = path.join(DATA, 'books');
@@ -130,6 +137,59 @@ if (!id) {
   const found = opts.found ? opts.found.split(',').map((s) => s.trim().toUpperCase()) : undefined;
   await append(id, 'read', { from: Number(m[1]), to: Number(m[2] || m[1]), for: what, section: opts.section, found, date: today() });
   console.log(`Gelezen ${m[1]}–${m[2] || m[1]} vastgelegd${found ? ` (gevonden ${found.join(', ')})` : ' (niets gevonden)'}.`);
+} else if (cmd === 'attach') {
+  const pdf = rest[0];
+  if (!pdf || !fs.existsSync(pdf)) fail('Gebruik: book <id> attach <pdf> [--text <txt>] [--origin <url>]');
+  const book = read(id);
+  const libDir = path.join(REFERENCE, 'books');
+  fs.mkdirSync(libDir, { recursive: true });
+  let text;
+  if (opts.text) {
+    text = fs.readFileSync(opts.text, 'utf8');
+  } else {
+    try {
+      text = execFileSync('pdftotext', ['-layout', pdf, '-'], { maxBuffer: 1 << 30, encoding: 'utf8' });
+    } catch (e) {
+      if (e.code === 'ENOENT') fail('pdftotext ontbreekt (brew install poppler). Haal de tekst anders zelf uit de PDF, pagina\'s gescheiden door \\f, en geef --text <bestand>.');
+      throw e;
+    }
+  }
+  const pages = text.split('\f');
+  if (pages.at(-1).trim() === '') pages.pop();
+  const withText = pages.filter((p) => p.trim().length > 20).length;
+  const target = path.join(libDir, `${id}.pdf`);
+  if (path.resolve(pdf) !== target) {
+    try { fs.renameSync(pdf, target); } catch (e) { if (e.code !== 'EXDEV') throw e; fs.copyFileSync(pdf, target); fs.unlinkSync(pdf); }
+  }
+  fs.writeFileSync(path.join(libDir, `${id}.txt`), pages.join('\f'));
+  await withLock(() => {
+    const doc = yaml.load(fs.readFileSync(file(id), 'utf8'), { schema: yaml.CORE_SCHEMA });
+    const out = { ...doc, images: doc.images || pages.length, local: { pdf: path.relative(PROJECT, target), text: path.relative(PROJECT, path.join(libDir, `${id}.txt`)), pages: pages.length, origin: opts.origin || doc.url, date: today() } };
+    fs.writeFileSync(file(id), `${schemaHeader(file(id), 'book')}${emit(out)}\n`);
+  });
+  console.log(`${book.id}: ${pages.length} pagina's, ${withText} met tekst. PDF en tekst in ${path.relative(PROJECT, libDir)}/.`);
+  if (withText < pages.length / 2) console.log('Weinig tekst: de PDF heeft vooral beelden zonder tekstlaag. Lees die met read-scan (enhance werkt op PDF).');
+  console.log(`Zoeken: kwartiertje book ${id} search "<woord>"`);
+} else if (cmd === 'search') {
+  const book = read(id);
+  const word = rest.join(' ');
+  if (!word) fail('Gebruik: book <id> search "<woord>" [--context n]');
+  if (!book.local?.text || !fs.existsSync(path.join(PROJECT, book.local.text))) fail(`Geen tekst bij ${id}. Download het hele boek en: kwartiertje book ${id} attach <pdf>`);
+  const pages = fs.readFileSync(path.join(PROJECT, book.local.text), 'utf8').split('\f');
+  const ctx = Number(opts.context ?? 0);
+  const re = new RegExp(word.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '\\S*').replace(/\?/g, '.'), 'i');
+  let hits = 0;
+  pages.forEach((page, i) => {
+    const lines = page.split('\n');
+    lines.forEach((l, j) => {
+      if (!re.test(l)) return;
+      hits++;
+      const from = Math.max(0, j - ctx);
+      const shown = lines.slice(from, j + ctx + 1).map((x) => x.trim()).filter(Boolean).join(' / ');
+      console.log(`opname ${String(i + 1).padStart(4)}: ${shown}`);
+    });
+  });
+  console.log(`${hits} treffer(s) voor "${word}" in ${pages.length} pagina's. Tekstherkenning mist namen: geen treffer is geen bewijs van afwezigheid.`);
 } else {
   console.log(USAGE);
   process.exit(2);

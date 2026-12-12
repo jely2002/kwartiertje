@@ -8,6 +8,10 @@ const USAGE = `Gebruik: kwartiertje hosts                          welke hosts a
        kwartiertje hosts check <host|url>          exit 3 als de host afkoelt, 4 als hij alleen via de browser gaat`;
 
 const [cmd, target, ...rest] = process.argv.slice(2);
+if (target?.startsWith('-')) {
+  console.log(USAGE);
+  process.exit(target === '--help' || target === '-h' ? 0 : 2);
+}
 const time = (iso) => new Date(iso).toTimeString().slice(0, 5);
 
 if (!cmd) {

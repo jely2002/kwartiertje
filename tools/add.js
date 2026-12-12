@@ -30,6 +30,9 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
           zoektocht zonder resultaat; bij een gezin geldt hij voor beide partners
   task    --text "…" [--priority 1|2|3] [--people a,b] [--sources B1] [--needs visit|request|paid]
           --needs: kan niet thuis online: visit (studiezaal), request (opvragen bij het archief), paid (betaalde bron)
+  lead    <persoon|fam-id> --record <url of index-id> --says "<wat de index zegt>" [--priority 1|2|3]
+          indexvondst die (nog) geen bron wordt, bijvoorbeeld omdat het budget op is; telt niet mee voor het budget.
+          Een volgende ronde maakt er een bron van (task leads toont ze); daarna: task done <Rxx> "B123"
   portrait <persoon> --source Bxx --file <bestand> [--position "50% 40%"]   portretfoto uit een bron; position = wat in beeld blijft
   branch  <sleutel> "<Naam>"   tak toevoegen aan data/config.yaml
 
@@ -39,6 +42,7 @@ Ook:
           persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, denomination, date, place,
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
   kwartiertje task done <Rxx> "<wat eruit kwam>"   taak afronden
+  kwartiertje task leads                          open indexvondsten die nog een bron moeten worden
   kwartiertje task drop <Rxx> (--into <Ryy> | --reason "…")   dubbele taak laten opgaan in een andere, of schrappen
   kwartiertje task needs <Rxx> visit|request|paid|online   wat een taak nodig heeft buiten een online sessie
   kwartiertje remove <persoon|fam-id> --reason "…"   dubbele persoon of gezin weghalen (naar archive/removed/);
@@ -49,6 +53,8 @@ Ook:
 
   --stdin       lees de velden als YAML of JSON van stdin (handig voor lange summary/notes); opties gaan voor
   --max-age n   bij --download: bestanden van de laatste n minuten (standaard 30)
+  --since t     bij --download: alleen bestanden van na t (HH:MM[:SS] vandaag, of ISO); noteer de tijd vóór je op downloaden klikt
+  --wait [s]    bij --download: wacht tot s seconden (standaard 60) tot de download klaar is, in plaats van zelf te pollen
 
 Na het schrijven draait de controle op wat er veranderd is. Bij een fout wordt de wijziging teruggedraaid.
 Wat een nieuw nummer krijgt (bron, persoon, gezin, taak) eindigt met een regel "id: …"; gebruik dat nummer, voorspel het niet.`;
@@ -67,6 +73,10 @@ for (let i = 0; i < args.length; i++) {
   if (!a.startsWith('--')) { pos.push(a); continue; }
   const key = a.slice(2);
   if (FLAGS.has(key)) { opts[key] = true; continue; }
+  if (key === 'wait') {
+    opts.wait = /^\d+$/.test(args[i + 1] || '') ? Number(args[++i]) : 60;
+    continue;
+  }
   if (key === 'download') {
     opts.download = /^\d+$/.test(args[i + 1] || '') ? Number(args[++i]) : 1;
     continue;
@@ -108,6 +118,14 @@ const list = (v) => (Array.isArray(v) ? v : String(v ?? '').split(',')).map((s) 
 const need = (...keys) => { for (const k of keys) if (opts[k] === undefined || opts[k] === '') fail(`--${k} is verplicht.\n\n${USAGE}`); };
 const schemaEnum = (schema, field) => JSON.parse(fs.readFileSync(path.join(ENGINE, 'schema', `${schema}.schema.json`), 'utf8')).properties[field].enum;
 
+function sinceOpt() {
+  if (!opts.since) return undefined;
+  const m = String(opts.since).match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  const d = m ? new Date(new Date().setHours(Number(m[1]), Number(m[2]), Number(m[3] || 0), 0)) : new Date(opts.since);
+  if (Number.isNaN(d.getTime())) fail(`--since ${opts.since} niet herkend; gebruik HH:MM[:SS] of een ISO-tijd.`);
+  return d;
+}
+
 function grade(g) {
   if (!GRADES[g]) fail(`--grade moet een van ${Object.keys(GRADES).join(', ')} zijn.`);
   return g;
@@ -139,7 +157,7 @@ function graded() {
 
 function fileSpecs() {
   const paths = [...(opts.file || [])];
-  const fromDownloads = opts.download ? recentDownloads(opts.download, Number(opts['max-age'] || 30)) : [];
+  const fromDownloads = opts.download ? recentDownloads(opts.download, Number(opts['max-age'] || 30), { since: sinceOpt(), waitSec: opts.wait || 0 }) : [];
   paths.push(...fromDownloads);
   if (!paths.length) return [];
   const origins = opts.origin || [];
@@ -277,8 +295,9 @@ const COMMANDS = {
     if (fresh.length) write(target, appendScalars(text, 'files', fresh, { before: ['status', 'summary', 'notes'] }));
     verify();
     for (const a of added) console.log(`${a.existing ? 'al bekend' : 'toegevoegd'}  scans/${a.file}`);
-    const settled = await settleForSource(src.id, added.map((a) => a.file));
-    if (settled.length) console.log(`Wachtrij: ${settled.join(', ')} klaar.`);
+    const settled = await settleForSource(src.id, added.map((a) => a.file), specs.map((x) => x.origin).filter(Boolean));
+    if (settled.done.length) console.log(`Wachtrij: ${settled.done.join(', ')} klaar.`);
+    if (settled.left.length) console.log(`Wachtrij: ${settled.left.join(', ')} voor ${src.id} staat nog open. Was dit die scan, dan: kwartiertje scans done <Qn>`);
   },
 
   person() {
@@ -435,6 +454,31 @@ const COMMANDS = {
     console.log(`${id} toegevoegd aan ${rel(file)}.`);
     console.log(`id: ${id}`);
   },
+  lead() {
+    const id = rest[0] ?? fail('Gebruik: kwartiertje add lead <persoon|fam-id> --record <url of index-id> --says "<wat de index zegt>"');
+    need('record');
+    need('says');
+    const people = id.startsWith('fam-') ? family(id).partners : [person(id).id];
+    const file = path.join(DATA, 'research', 'todo.yaml');
+    const max = Math.max(0, ...D.research.map((r) => Number((String(r.id || '').match(/^R(\d+)$/) || [])[1] || 0)));
+    const rid = `R${String(max + 1).padStart(2, '0')}`;
+    const priority = Number(opts.priority || 1);
+    if (![1, 2, 3].includes(priority)) fail('--priority moet 1, 2 of 3 zijn.');
+    const dup = D.research.find((r) => r.lead && r.status !== 'done' && r.record === String(opts.record));
+    if (dup) {
+      console.log(`Stond er al: ${dup.id}.`);
+      console.log(`id: ${dup.id}`);
+      return;
+    }
+    const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+    const text = raw.replace(/^\s*\[\]\s*$/m, '');
+    const item = { id: rid, priority, status: 'open', lead: true, text: `Indexvondst voor ${id}, nog geen bron: ${opts.says}`, record: String(opts.record), people };
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    write(file, `${text.replace(/\n*$/, text ? '\n' : '')}${emitItem(item, 0)}\n`, { created: !raw });
+    verify();
+    console.log(`${rid}: indexvondst vastgelegd bij ${id} (telt niet mee voor het budget).`);
+    console.log(`id: ${rid}`);
+  },
   portrait() {
     const id = rest[0];
     const p = person(id ?? fail('Gebruik: kwartiertje add portrait <persoon> --source Bxx --file <bestand> [--position "50% 40%"]'));
@@ -518,7 +562,13 @@ const COMMANDS = {
 
   'task-edit'() {
     const [action, rid, result] = rest;
-    const usage = 'Gebruik: kwartiertje task done <Rxx> "<wat eruit kwam>"\n       kwartiertje task needs <Rxx> visit|request|paid|online   studiezaal, opvragen, betaald, of weer online\n       kwartiertje task drop <Rxx> --into <Ryy>   dubbele taak opgaan in een andere (personen en bronnen gaan mee)\n       kwartiertje task drop <Rxx> --reason "…"   taak schrappen';
+    if (action === 'leads') {
+      const leads = D.research.filter((r) => r.lead && r.status !== 'done');
+      if (!leads.length) return console.log('Geen open indexvondsten.');
+      for (const r of leads) console.log(`${r.id}  ${(r.people || []).join(', ')}\n     ${r.text}\n     ${r.record}`);
+      return;
+    }
+    const usage = 'Gebruik: kwartiertje task leads   open indexvondsten die nog een bron moeten worden\n       kwartiertje task done <Rxx> "<wat eruit kwam>"\n       kwartiertje task needs <Rxx> visit|request|paid|online   studiezaal, opvragen, betaald, of weer online\n       kwartiertje task drop <Rxx> --into <Ryy>   dubbele taak opgaan in een andere (personen en bronnen gaan mee)\n       kwartiertje task drop <Rxx> --reason "…"   taak schrappen';
     if (!['done', 'drop', 'needs'].includes(action) || !rid) fail(usage);
     const file = path.join(DATA, 'research', 'todo.yaml');
     const raw = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';

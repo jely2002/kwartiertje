@@ -13,6 +13,8 @@ npx kwartiertje add <what> …          # record a finding without editing YAML 
 npx kwartiertje set <id> <field> <value> [--type t [--date d] [--source Bxx | --n k] | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note; --source or --n picks one of two facts of the same type and date
 npx kwartiertje remove fact <person|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"   # take one fact out (kept in archive/removed/facts.yaml); --into merges its sources, place and note into the other fact first
 npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan off a source (moved to archive/removed/)
+npx kwartiertje add lead <person|fam-id> --record <url|archive:id> --says "<what the index says>"   # an index hit not (yet) made a source, e.g. budget used up; does not count against the budget
+npx kwartiertje task leads            # open leads: index hits waiting to become sources; start a round with these
 npx kwartiertje task done <Rxx> "<result>"   # close a research task; task drop <Rxx> --into <Ryy> folds a duplicate into the fuller one
 npx kwartiertje task needs <Rxx> visit|request|paid|online   # mark a task that cannot be done online (reading room, request by mail, paid source); online clears it
 npx kwartiertje add searched <person|fam-id> --for baptism|marriage|burial|children --where "B12 or register/places" --years 1740-1770 --depth index|register [--via openarch]   # a search that found nothing; register = the register itself read for the window
@@ -20,13 +22,14 @@ npx kwartiertje remove <person|fam-id> --reason "…"   # drop a duplicate after
 npx kwartiertje rename <person|fam-id> <new-id> --reason "…"   # fix an id (e.g. a wrong birth year in it); rewrites every reference in data/ except reviews and scans.tsv
 npx kwartiertje scans [want|next|done|person|fail]   # queue of scans that need the browser
 npx kwartiertje compare <side> <side>   # two ancestries side by side: same people, deeds, places and times
-npx kwartiertje capture <Bxx> --download [n] --origin <url>   # newest file(s) from ~/Downloads into scans/Bxx/, with their origin
+npx kwartiertje capture <Bxx> --download [n] [--wait] [--since HH:MM:SS] --origin <url>   # newest file(s) from ~/Downloads into scans/Bxx/, with their origin; --wait waits for the download to finish (no sleep/ls polling)
 npx kwartiertje search <name> [--year 1750|1745-1760] [--place] [--type] [--role] [--source-type] [--archive] [--scans]   # Open Archieven index
 npx kwartiertje search --show <archive:id | openarchieven url>   # one record: every person and role, archive reference, scan links
 npx kwartiertje fetch <url> <Bxx>     # download a scan into a source, if the server allows scripts
 npx kwartiertje hosts                 # archive servers cooling down; `hosts cool <host> [min] "<reason>"` after a block in the browser
 npx kwartiertje enhance <file> [--px x,y,w,h] [--channel gray|r|g|b] [--tiles n] [--rotate 90] [--save Bxx]   # readable crop of a scan (jpg, png, tif or pdf)
 npx kwartiertje book …                # page map of an unindexed register: image for a date, ranges already read
+npx kwartiertje book <id> attach <pdf>   # the whole book as a PDF, with its text searchable per image (book <id> search "<name>"); check for a whole-book download before paging
 npx kwartiertje ask <Bxx> "<question>" [--kind reading|crop|identity|other] [--file f] [--px x,y,w,h] [--reading "…"] [--checked "…"] [--people a,b]
 npx kwartiertje reviews               # open and answered review questions; close Vxx "<what you did>"; --backfill
 npx kwartiertje check                 # validate everything; --all includes notices. Must end with 0 errors
@@ -47,7 +50,7 @@ npx kwartiertje start                 # viewer on http://localhost:4747, reloads
 | `data/people/<id>.yaml` | person | `name`, `sex`, `branch`, `aka`, `living`, `line`, `distinct_from`, `bio`, `facts`, `notes` |
 | `data/families/fam-<id>.yaml` | couple or single parent | `partners` (1–2), `union`, `events`, `children` |
 | `data/sources/Bxx.yaml` | source document | `title`, `kind`, `date`, `place`, `read`, `archive`, `reference`, `url`, `files`, `summary`, `notes` |
-| `data/research/todo.yaml` | list of tasks | `id` (Rxx), `priority`, `status`, `text`, `people`, `sources` |
+| `data/research/todo.yaml` | list of tasks | `id` (Rxx), `priority`, `status`, `text`, `people`, `sources`; a lead also has `lead: true` and `record` |
 | `data/notes/*.md` | longer reasoning, hypotheses | Markdown |
 | `data/unsorted.yaml` | hints for `scans/_unsorted/` | `file`, `hint` |
 | `data/voyages/<id>.yaml` | voyage or long move, drawn on the map (`#/plaatsen/<id>`) | `people`, `kind`, `ship`, `rank`, `grade` (was the person on board), `stops` (`place` or `name`+`lat`/`lon`; `via: true` = drawn sea waypoint only; stop `grade` = was the person there) |

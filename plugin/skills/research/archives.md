@@ -50,6 +50,9 @@ The person signs in themselves; never sign in for them.
 - **Jumping to an image**: click the image number field, select all, type the number and press Return. In a civil register, find the year's title page; act 1 is on the next image.
 - **Full-text search** (`/search/full-text/results`) machine-reads handwriting. Terms are combined with OR and coverage has gaps: use it for leads, never as a negative.
 - **Books** (`/library/books`): many printed village genealogies are scanned with "Search inside" and a text view. Find the book's catalogue record first; the viewer takes a page number in the URL (`#page=N`).
+  - **Download the whole book** before anything else: the download icon at the top right of the book viewer (next to share) gives the whole book as one PDF, usually with a text layer. Ask the person (they can be several hundred MB), then `book <id> attach <pdf>` and `book <id> search`. Paging the viewer triggers a "verify you are human" check after about 15 images, even at several seconds per image.
+  - Without a download, read the text view from the page (`get_page_text`, or the text inside `.openseadragon-canvas`), not from screenshots. Use the next-image arrow; changing the URL hash does not always load the page.
+- **Index searches** show a first page of hits only: click "more" and expand each hit's snippet until the list ends before calling a name absent.
 - Marriage supplements of large cities are often on FamilySearch films when the archive has no scans online.
 
 ## Archion (German Protestant church books)
@@ -61,6 +64,20 @@ Archion is paid: a pass allows a limited number of downloads and on-demand text 
 - **Soldiers.** A soldier and his family are often in no parish book of the town. Look for the garrison church book (Militärgemeinde) and the separate collection of regimental church books (Regimentskirchenbücher), which follow the regiment.
 - **Volunteers.** Genealogy forums and societies (CompGen, Ahnenforschung.net, the Archion forum) take lookup requests. Posting is the person's call: suggest it in the report.
 - An Ortsfamilienbuch or Ortssippenbuch is grade S: a lead to the register. The list of published volumes is on wiki.genealogy.net (it blocks scripts; use the browser) or in the German National Library catalogue.
+
+## Agatha (Belgian parish registers, Flemish archives)
+
+The person logs in. The record pages have no image link: go through the "Genealogical sources" register viewer.
+
+- **One download per tab.** Chrome saves one download per Agatha tab and blocks the rest. Open a fresh tab for each download.
+- Typing an image URL into the viewer often drops you back on image 1; use the next button or the thumbnail strip (the URL suffix is about twice the image number).
+
+## Sites that block or are gone
+
+- **openarchieven.nl** sometimes shows a reCAPTCHA ("Ik ben geen robot") in the browser. Go to the archive's own site for the record instead (the "View on source website" link), or hand the check to the person.
+- **www.archieven.nl** returns 500 errors after about six record pages in a row. It is not a rate limit you can wait out quickly: the same Mais records and downloads are on the archives' own sites (westfriesarchief.nl/archieven/, zeeuwsarchief.nl/onderzoek-het-zelf/archief/ with the same parameters).
+- **search.arch.be** (Belgian State Archives) has been shut down; it redirects to an end-of-life notice. Belgian registers are on Agatha and FamilySearch.
+- **wiki.genealogy.net (GenWiki) and GOV** show an Anubis "making sure you're not a bot" wall to scripts. Use the browser; do not wait it out from a script.
 
 ## Arkivalieronline (Danish archives)
 

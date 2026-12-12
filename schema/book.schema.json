@@ -12,6 +12,11 @@
     "url": { "type": "string" },
     "images": { "type": "integer", "description": "Aantal opnamen in de viewer" },
     "notes": { "type": "string" },
+    "local": {
+      "type": "object", "additionalProperties": false, "required": ["pdf", "text", "pages"],
+      "description": "Het hele boek als PDF, lokaal, met de tekstlaag per opname (book attach)",
+      "properties": { "pdf": { "type": "string" }, "text": { "type": "string" }, "pages": { "type": "integer" }, "origin": { "type": "string" }, "date": { "type": "string" } }
+    },
     "sections": {
       "type": "array",
       "items": {

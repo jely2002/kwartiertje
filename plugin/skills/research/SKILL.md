@@ -20,6 +20,8 @@ Then work until the budget says stop. **Do not stop after each finding to ask "s
 
 ## 2. Plan the open ends
 
+Start with `npx kwartiertje task leads`: index hits an earlier round found but did not turn into sources. They are the cheapest progress there is; give them to the researchers first.
+
 `npx kwartiertje status` (it shows per generation how many ancestors are found and how many have no parents yet; `status --gen <n>` names them), then `find`/`show` the people at the frontier. List the open ends with what is known (name, year, place, spouse) and where to look. Check `npx kwartiertje book` for registers already paged, the people's `searched` lists (`show <id>`) and `data/notes/` for searches that came up empty before. Do not repeat a logged negative result unless you have a new angle.
 
 ## 3. Pass one: the line from indexes
@@ -30,6 +32,7 @@ For more than ~4 independent open ends, spawn **kwartiertje:line-researcher** ag
 
 - the open ends it owns (person ids and what is known),
 - its share of the budget, counted in **new** sources: divide what is left between the agents, do not give each the whole budget (the run budget is new sources on top of what the folder had at the start; `run_progress` and the run's continue message say how many are left),
+- that index hits it finds after its budget is used go in as leads (`add lead`), which do not count against the budget, never only in notes,
 - what it may not do: indexes and APIs only, no browser; it does not touch people outside its brief.
 
 They write with `kwartiertje add` and `set` (safe in parallel), put every scan they cannot fetch on the scan queue (`kwartiertje scans want`), and report what they added and what is a dead end. While they run, wait for their reports: do not start the same searches yourself, and do not cut them short because of a budget guess; the run tells you what is left. When they report, check the claims your next step builds on: open the record (`search --show`) and check names, roles and date before you send another agent further up that line.
@@ -48,7 +51,7 @@ The scans are the valuable part: they confirm the index, correct it, and often n
 - Index first: `npx kwartiertje search "<name>" --year a-b --place …`, then `search --show archive:id` for the full record. Try spelling variants (`~name` is phonetic; patronymics; Latin or German forms of given names).
 - A host that is cooling down (exit code 3) means: work on something else. Exit code 4 means browser-only: put it on the scan list. Never loop or sleep-retry.
 - With the `religion` feature on, check the family's church first (Overzicht → Religie, or the `denomination` of the books their other records are in) and search that church's register; for a mixed couple, search both. A baptism missing from the hervormd book is often in the RK, Lutheran or Mennonite one.
-- Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found.
+- Unindexed registers: follow the page-book skill, and record what was read with `book … read`, also when nothing was found. Before you send an agent to page through a book, check whether the whole book can be downloaded (page-book step 0), and do not write "read in the viewer" in its brief when a download may exist. When a book agent comes back with a captcha, change the method; do not send a second agent to page the same book more slowly.
 - How to get through specific archive websites (Open Archieven filters, archieven.nl parameters, FamilySearch catalogue, Archion, Arkivalieronline, Memorix and IIIF scans): [archives.md](archives.md).
 - When the usual searches find nothing (partner role, women under another name, index traps, the documents list of a marriage act, children born outside marriage, foreign origins, record groups that are easy to forget), and for checking the direct line: [methods.md](methods.md).
 
