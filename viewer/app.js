@@ -42,7 +42,8 @@ const srcs = (list) => (list || []).map(sLink).join(', ');
 const evidence = (item) => (item ? `${badge(item.grade)} ${srcs(item.sources)}` : '<span class="muted">—</span>');
 
 function lifespan(p) {
-  const pick = (types) => p.facts.filter((f) => types.includes(f.type) && f.grade !== 'H' && yearOf(f.date)).sort(byGrade)[0];
+  const exact = (d) => { const s = String(d ?? ''); return /ca\.|vóór|voor|na |vermoedelijk|–|\?/.test(s) ? 0 : /^\d{4}-\d{1,2}-\d{1,2}$/.test(s) ? 3 : /^\d{4}-\d{1,2}$/.test(s) ? 2 : 1; };
+  const pick = (types) => p.facts.filter((f) => types.includes(f.type) && f.grade !== 'H' && yearOf(f.date)).sort((a, b) => byGrade(a, b) || (b._primary && exact(b.date) ? 1 : 0) - (a._primary && exact(a.date) ? 1 : 0) || exact(b.date) - exact(a.date))[0];
   const b = pick(['birth', 'baptism']);
   const d = pick(['death', 'burial']);
   const by = b ? `${/ca\.|vermoedelijk|–/.test(b.date) ? 'ca. ' : ''}${yearOf(b.date)}` : null;

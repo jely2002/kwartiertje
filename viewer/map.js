@@ -36,9 +36,22 @@ export function mountMap(root, ctx, focusArea) {
 
   // ---------- gebeurtenissen ----------
   const events = [];
+  const RANKG = { A: 0, I: 1, F: 2, S: 3 };
+  const exact = (d) => { const s = String(d ?? ''); return /ca\.|vóór|voor|na |vermoedelijk|–|\?/.test(s) ? 0 : /^\d{4}-\d{1,2}-\d{1,2}$/.test(s) ? 3 : /^\d{4}-\d{1,2}$/.test(s) ? 2 : 1; };
+  const ONCE = new Set(['birth', 'baptism', 'death', 'burial']);
   for (const p of Object.values(D.people)) {
+    // one birth, baptism, death and burial per person: the best graded, then the most exact
+    const best = {};
+    for (const f of p.facts) {
+      if (!ONCE.has(f.type) || !f.place || f.grade === 'H') continue;
+      const cur = best[f.type];
+      const score = (x) => [-(RANKG[x.grade] ?? 9), x._primary && exact(x.date) ? 1 : 0, exact(x.date)];
+      const better = (a, b) => { const [x, y] = [score(a), score(b)]; for (let k = 0; k < 3; k++) if (x[k] !== y[k]) return x[k] > y[k]; return false; };
+      if (!cur || better(f, cur)) best[f.type] = f;
+    }
     for (const f of p.facts) {
       if (!f.place || !TYPES[f.type] || f.grade === 'H') continue;
+      if (ONCE.has(f.type) && best[f.type] !== f) continue;
       const pl = placeOf(f.place);
       if (pl) events.push({ place: pl.name, type: f.type, year: yearOf(f.date), date: f.date, grade: f.grade, people: [p.id], value: f.value, address: f.address });
     }
@@ -372,7 +385,7 @@ export function mountMap(root, ctx, focusArea) {
     const steps = lifeSteps();
     const undated = events.filter((x) => ofFocus(x) && !x.year);
     const row = (e) => `<li data-place="${esc(e.place)}">
-        <span class="me-year">${e.year || '?'}</span>
+        <span class="me-year">${/vóór|voor/.test(String(e.date)) && e.year ? `vóór ${e.year}` : /ca\./.test(String(e.date)) && e.year ? `ca. ${e.year}` : e.year || '?'}</span>
         <span class="me-who"><a href="#" class="me-place">${esc(e.place)}</a> <span class="muted">· ${esc(eventLabel(e))}</span>${e.address ? ` <span class="me-addr">${esc(e.address)}</span>` : ''}</span>
         <span class="me-grade">${badge(e.grade)}</span></li>`;
     panel.innerHTML = `

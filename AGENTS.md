@@ -84,7 +84,7 @@ A source's `read` says how the source itself was seen (A, I, S or F). A fact's `
 
 ### Dates
 
-Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746`, `vóór 1786-04-27`, `na 1780-10-08`, `vermoedelijk 1758`. Write a date as stated or derived; note derivations ("24 jaar op 22 december 1905") in `note`.
+Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746`, `vóór 1786-04-27`, `na 1780-10-08`, `vermoedelijk 1758`. Write a date as stated or derived; note derivations ("24 jaar op 22 december 1905") in `note`. A record made after someone died ("wijlen", "in leven arbeider", "laatst wonend te …") gives their job or residence as `vóór <death date>` (or `vóór <record date>` while the death is unknown), never the date of that later record: otherwise the map shows them living after their death.
 
 ## Workflow for a new finding
 
