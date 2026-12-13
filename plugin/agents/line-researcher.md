@@ -31,3 +31,4 @@ Work until your budget says stop (by default: 3 dead ends in a row, 15 new sourc
 4. Warnings from `check` on your files that need a person (possibly living, a fact without a source).
 5. Questions for a person (review ids from ask, choices between hypotheses, people who may be alive, records still closed by law).
 6. Next steps for your branch, best first.
+7. Notable finds: up to three things the records you read say about how the family lived (tax class, house or farm, signing, cause of death, a move, an unusual job or relation), with their source. Write "none" when there is nothing.

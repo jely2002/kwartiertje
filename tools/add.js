@@ -19,7 +19,8 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
           Maakt de volgende Bxx aan, verplaatst de bestanden naar scans/Bxx/ en legt hun herkomst vast.
   file    <Bxx> [--file <pad>]... [--download [n]] --origin <url> [--method]   bestanden bij een bestaande bron
   person  <id> --name --sex M|F --branch <tak> [--line direct|hypothesis] [--aka "a, b"] [--living true|false]
-  fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--value --date --place --note]
+  fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--value --date --place --address --note]
+          --address: huis, straat, boerderij of buurtschap binnen de plaats
           --value: wat het feit zegt (bij occupation het beroep zoals in de bron, verplicht)
   family  --partners a[,b] --grade --sources B1 [--id fam-…] [--note]
   child   <fam-id> <persoon> --grade --sources B1 [--note]
@@ -335,7 +336,7 @@ const COMMANDS = {
       value = denomination(value, yearIn(opts.date));
       if (value !== String(opts.value).toLowerCase().trim()) opts.note = [opts.note, `In de bron: “${opts.value}”.`].filter(Boolean).join(' ');
     }
-    const item = { type: opts.type, value, date: opts.date, place: opts.place, ...graded(), note: opts.note };
+    const item = { type: opts.type, value, date: opts.date, place: opts.place, address: opts.address, ...graded(), note: opts.note };
     const target = dataFile(doc);
     write(target, appendToList(fs.readFileSync(target, 'utf8'), isFam ? 'events' : 'facts', item, { before: isFam ? ['children', 'notes'] : ['notes'] }));
     verify();

@@ -86,6 +86,7 @@ When the budget stops you: wait for running agents to report, run `npx kwartiert
 
 - per open end: what is now known (new people and sources, with grades);
 - dead ends and what was searched;
+- **notable finds**: two to five things from this session that say how the family lived or are simply interesting, with their source (a VOC voyage, a farm or house name, a rich or pro deo marriage, an unusual cause of death, someone who could sign when the rest made a mark, a move abroad, a family relation between people who seemed unrelated). Ask the researchers and readers for these in their briefs;
 - **still on the scan queue**: what `npx kwartiertje scans` lists as waiting or waiting for the person, with the reason;
 - **open warnings** from `check` that need the person, such as "possibly living" people (to set `living`) and facts without a source;
 - review questions parked with `ask` (run `npx kwartiertje reviews` first: do not call a reading unconfirmed that the person already answered);

@@ -15,7 +15,7 @@ Readings are provisional until a person confirms them. Earlier mistakes came fro
 
 4. **Transcribe literally**, in the original language and spelling, line by line. Mark doubt where it is: `"Hilletia(?)"`, `"R...rup"`, `[onleesbaar]`. Do not normalise names in the transcription; normalise only in the person's `name`/`aka`.
 
-5. **Record it.** Put the transcription in the source `notes` starting with "Lezing voorlopig", and the summary in `summary`. If the source does not exist yet, create it with `npx kwartiertje add source … --stdin` (long notes via stdin).
+5. **Record it.** Put the transcription in the source `notes` starting with "Lezing voorlopig", and the summary in `summary`. Keep what the entry says about how they lived, not only names and dates: tax class or trouwgeld (pro deo, 3, 6, 15, 30 guilders: roughly how well off they were), a house name, address or farm, whether someone signed or made a mark, the cause of death and who reported it, the jobs of witnesses and godparents, a soldier's regiment, a child born outside marriage, poor relief, renting ("zur Miethe"), where someone came from. Put it in the summary and the bio (see AGENTS.md, Bio and notes). If the source does not exist yet, create it with `npx kwartiertje add source … --stdin` (long notes via stdin).
 
 6. **Cross-check before asking.** A name you cannot read is often written plainly somewhere else. Before you ask, look for it:
    - the same person in other records: their birth, marriage and death, their children's births, their parents' marriage (`npx kwartiertje search "<name>"`, `npx kwartiertje find "<name>"`);
