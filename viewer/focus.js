@@ -1,4 +1,5 @@
 import { renderEvidence } from '/viewer/evidence.js';
+import { classify } from '/viewer/beroepen.js';
 
 const W = 208;
 const H = 92;
@@ -7,6 +8,17 @@ const ROW = 156;
 const TRAIL_KEY = 'focus.trail';
 const SETTINGS_KEY = 'focus.settings';
 const MS = 450;
+
+const dateKey = (d) => { const m = String(d ?? '').match(/(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?/); return m ? `${m[1]}-${m[2] || '00'}-${m[3] || '00'}` : ''; };
+
+export function latestOccupation(p, overrides = {}) {
+  const jobs = p.facts.filter((f) => f.type === 'occupation' && f.value);
+  const real = jobs.filter((f) => classify(f.value, overrides) !== null);
+  const pool = real.length ? real : jobs;
+  return pool
+    .map((f, i) => ({ f, i, key: dateKey(f.date) }))
+    .sort((a, b) => b.key.localeCompare(a.key) || 'AIFSH'.indexOf(a.f.grade) - 'AIFSH'.indexOf(b.f.grade) || a.i - b.i)[0]?.f;
+}
 
 export function familyHelpers(D, IX) {
   const year = (id) => {
@@ -150,7 +162,7 @@ export function mountFocus(root, ctx, startId) {
   };
   const subline = (p) => {
     const b = p.facts.filter((f) => ['birth', 'baptism'].includes(f.type) && f.place && f.grade !== 'H').sort((a, b) => 'AIFSH'.indexOf(a.grade) - 'AIFSH'.indexOf(b.grade))[0];
-    const occ = p.facts.find((f) => f.type === 'occupation' && f.value);
+    const occ = latestOccupation(p, D.config.occupations || {});
     return [b?.place, occ?.value].filter(Boolean).join(' · ');
   };
   const more = (id, role, gen) => {
