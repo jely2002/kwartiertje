@@ -7,6 +7,7 @@ import { mountSamen } from '/viewer/samen.js';
 import { mountBeroepen } from '/viewer/beroepen.js';
 import { mountReligie } from '/viewer/religie.js';
 import { mountNamen } from '/viewer/namen.js';
+import { mountUitgelicht, highlightStrip } from '/viewer/uitgelicht.js';
 import { featuresOf } from '/viewer/features.js';
 import { religionEvidence, SEARCH_NL, DENOM } from '/viewer/denominations.js';
 import { dnaLine, DNA_TITLE } from '/viewer/kin.js';
@@ -255,6 +256,8 @@ function pageOverview() {
       ${errors ? `<div class="card"><div class="big">${errors}</div><a href="#/problemen">fouten in data</a></div>` : ''}
     </div>
     <div class="legend">${Object.entries(D.grades).map(([g, t]) => `<span>${badge(g)} ${esc(t)}</span>`).join('')}</div>
+
+    ${(() => { const strip = highlightStrip({ D, esc, lifespan, inline }); return strip ? `<h2>Uitgelicht</h2>${strip}` : ''; })()}
 
     <h2>Voortgang per tak</h2>
     ${progressTable()}
@@ -675,7 +678,7 @@ function pageProblems() {
 // ---------- router ----------
 const GROUPS = {
   overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen'], ['religie', 'Religie'], ['namen', 'Namen']],
-  personen: [['personen', 'Lijst'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['families', 'Families'], ['verband', 'Verband']],
+  personen: [['personen', 'Lijst'], ['uitgelicht', 'Uitgelicht'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['families', 'Families'], ['verband', 'Verband']],
   plaatsen: [['plaatsen', 'Kaart'], ['samen', 'Samen']],
   bronnen: [],
   werk: [['onderzoek', 'Onderzoek'], ['controle', 'Controle', 'reviews'], ['problemen', 'Problemen', 'problems']],
@@ -737,6 +740,11 @@ function route() {
   if (page === 'namen') {
     document.title = `Namen · ${site()}`;
     mountNamen(app, { ...ctx, pLink });
+    return;
+  }
+  if (page === 'uitgelicht') {
+    document.title = `Uitgelicht · ${site()}`;
+    mountUitgelicht(app, { ...ctx, pLink });
     return;
   }
   if (page === 'religie') {

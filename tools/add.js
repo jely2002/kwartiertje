@@ -511,7 +511,7 @@ const COMMANDS = {
     const [id, field, ...valueParts] = rest;
     const value = valueParts.join(' ');
     if (!id || !field || !valueParts.length) fail(`Gebruik: kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]\n\n${USAGE}`);
-    const PERSON = ['name', 'aka', 'branch', 'line', 'living', 'sex'];
+    const PERSON = ['name', 'aka', 'branch', 'line', 'living', 'sex', 'highlight'];
     const SOURCE = ['read', 'status', 'title', 'kind', 'denomination', 'date', 'place', 'archive', 'reference', 'url'];
     const ITEM = ['value', 'grade', 'date', 'place', 'note'];
     let doc;

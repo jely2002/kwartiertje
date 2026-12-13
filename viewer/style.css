@@ -549,3 +549,23 @@ table.heat th { text-transform: none; letter-spacing: 0; background: none; color
 .families .fname { font-weight: 700; fill: var(--ink); }
 .families .fmeta { fill: var(--ink-2); }
 .families .ftoggle text { font-size: 12px; fill: var(--ink-2); cursor: pointer; }
+
+.hl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; margin: .8rem 0 1rem; }
+.hl-card { display: flex; flex-direction: column; gap: .55rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .9rem 1rem; box-shadow: var(--shadow); }
+.hl-card.pinned { border-color: var(--ink-2); }
+.hl-head { display: flex; gap: .75rem; align-items: center; color: var(--ink); }
+.hl-head:hover { text-decoration: none; }
+.hl-head:hover .hl-name { text-decoration: underline; }
+.hl-head > span { display: flex; flex-direction: column; min-width: 0; }
+.hl-pic { flex: none; width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line-2); filter: grayscale(1); }
+.hl-mono { display: flex; align-items: center; justify-content: center; background: var(--bg); font-family: var(--serif); font-size: 1.1rem; font-weight: 600; color: var(--ink-2); filter: none; }
+.hl-name { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; line-height: 1.25; }
+.hl-years { font-size: .85rem; color: var(--ink-2); }
+.hl-sub { font-size: .82rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hl-hook { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--ink); }
+.hl-hook.hl-auto { color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.hl-foot { margin-top: auto; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.hl-chip { font-size: .74rem; padding: .05rem .45rem; border: 1px solid var(--line-2); border-radius: 999px; color: var(--ink-2); }
+.hl-chip.strong { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+.hl-more { margin-left: auto; }
+img.hl-pic { width: 68px; height: 68px; }

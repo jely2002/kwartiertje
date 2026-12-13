@@ -47,7 +47,7 @@ npx kwartiertje start                 # viewer on http://localhost:4747, reloads
 
 | Path | One file per | Key fields |
 |---|---|---|
-| `data/people/<id>.yaml` | person | `name`, `sex`, `branch`, `aka`, `living`, `line`, `distinct_from`, `bio`, `facts`, `notes` |
+| `data/people/<id>.yaml` | person | `name`, `sex`, `branch`, `aka`, `living`, `line`, `distinct_from`, `bio`, `highlight`, `facts`, `notes` |
 | `data/families/fam-<id>.yaml` | couple or single parent | `partners` (1–2), `union`, `events`, `children` |
 | `data/sources/Bxx.yaml` | source document | `title`, `kind`, `date`, `place`, `read`, `archive`, `reference`, `url`, `files`, `summary`, `notes` |
 | `data/research/todo.yaml` | list of tasks | `id` (Rxx), `priority`, `status`, `text`, `people`, `sources`; a lead also has `lead: true` and `record` |
@@ -98,7 +98,8 @@ Dates are strings: `1784-11-28`, `1784-11`, `1784`, `ca. 1881`, `ca. 1745–1746
 5. Update the `bio` of every person the finding touches, so it tells what the new source adds. `add` and `check` warn when a bio leaves out a source that the person's facts, partnerships, parent link or voyages cite.
 6. Research tasks: `add task --text "…" --people a --sources B12` (`--needs visit|request|paid` for one that cannot be done online); close them with `task done <Rxx> "<result>"`.
 7. A portrait or photo: put it in a source first, then `add portrait <person> --source Bxx --file <file of that source> [--position "50% 30%"]`.
-8. Run `npx kwartiertje check` at the end of a batch and fix every error. Review warnings.
+8. Something that makes a person stand out (a shipwreck, a court case, a house still standing, an unusual job or move): one sentence with its sources through `set <person> highlight "…"`. It puts the person under Bijzonder on the Uitgelicht page. Only for what a record shows, not for a full life story.
+9. Run `npx kwartiertje check` at the end of a batch and fix every error. Review warnings.
 
 ## Archives and scans
 

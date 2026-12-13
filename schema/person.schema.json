@@ -48,6 +48,10 @@
       "type": "string",
       "description": "Levensloop in gewone zinnen, in volgorde. Elke zin noemt zijn bronnen (Bxx); onzekerheid staat in de tekst. npm run check waarschuwt als een bron uit de feiten of gezinnen van deze persoon niet in de bio staat."
     },
+    "highlight": {
+      "type": "string",
+      "description": "Eén zin over wat deze persoon bijzonder maakt, met bronnen (Bxx). Zet de persoon onder Bijzonder op de pagina Uitgelicht."
+    },
     "notes": {
       "type": "string"
     },
