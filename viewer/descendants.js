@@ -88,6 +88,7 @@ export function mountDescendants(root, ctx, startId) {
           <select data-set="gens">${[2, 3, 4, 5, 6, 8, 10, 99].map((n) => `<option value="${n}">${n === 99 ? 'alle' : n}</option>`).join('')}</select></label>
         <label class="tb-set" title="Aangetrouwde partners naast de nakomelingen tonen"><input type="checkbox" data-set="partners"> Partners</label>
         <a class="tb-link" data-act="list" href="#/nakomelingenlijst">Als lijst</a>
+        <button data-act="png" title="De hele boom als één PNG downloaden">PNG</button>
       </div>
       <div class="desc-title"></div>
       <div class="board-legend">
@@ -330,6 +331,112 @@ export function mountDescendants(root, ctx, startId) {
     cardsEl.querySelectorAll('.pcard.selected').forEach((el) => el.classList.remove('selected'));
   }
 
+  // ---------- export ----------
+  async function exportPng(btn) {
+    const pad = 60;
+    const head = 70;
+    const w = bounds.x1 - bounds.x0 + 2 * pad;
+    const h = bounds.y1 - bounds.y0 + 2 * pad + head;
+    const s = Math.min(2, 32000 / w, 32000 / h, Math.sqrt(2.5e8 / (w * h)));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * s);
+    canvas.height = Math.round(h * s);
+    const g = canvas.getContext('2d');
+    const css = getComputedStyle(board);
+    g.scale(s, s);
+    g.fillStyle = css.getPropertyValue('--bg').trim() || '#f5f1e8';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = css.getPropertyValue('--ink').trim() || '#24211d';
+    g.textBaseline = 'middle';
+    g.font = `600 28px ${css.getPropertyValue('--serif')}`;
+    g.fillText(`Nakomelingen van ${D.people[start].name}  ${lifespan(D.people[start])}`, pad, pad + 10);
+    g.translate(pad - bounds.x0, pad + head - bounds.y0);
+
+    const dash = (v, width) => (v && v !== 'none' ? v.split(/[\s,]+/).map((x) => parseFloat(x) || 0) : width);
+    const ellipsis = (text, max) => {
+      if (g.measureText(text).width <= max) return text;
+      while (text && g.measureText(`${text}…`).width > max) text = text.slice(0, -1);
+      return `${text}…`;
+    };
+    const fontOf = (cs) => `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const at = (el) => { const m = new DOMMatrix(el.style.transform); return [m.m41, m.m42]; };
+
+    for (const el of svg.children) {
+      const cs = getComputedStyle(el);
+      if (el.tagName === 'circle') {
+        g.fillStyle = cs.fill;
+        g.beginPath();
+        g.arc(+el.getAttribute('cx'), +el.getAttribute('cy'), +el.getAttribute('r'), 0, Math.PI * 2);
+        g.fill();
+        continue;
+      }
+      g.strokeStyle = cs.stroke;
+      g.lineWidth = parseFloat(cs.strokeWidth) || 1;
+      g.lineJoin = 'round';
+      g.setLineDash(dash(cs.strokeDasharray, []));
+      g.stroke(new Path2D(el.getAttribute('d')));
+    }
+    g.setLineDash([]);
+
+    for (const el of badgesEl.querySelectorAll('.edge-grade')) {
+      const b = el.querySelector('.g');
+      if (!b) continue;
+      const [x, y] = at(el);
+      const cs = getComputedStyle(b);
+      const bw = b.offsetWidth;
+      const bh = b.offsetHeight;
+      g.fillStyle = css.getPropertyValue('--bg').trim();
+      g.beginPath(); g.roundRect(x - bw / 2 - 3, y - bh / 2 - 3, bw + 6, bh + 6, 5); g.fill();
+      g.fillStyle = cs.backgroundColor;
+      g.strokeStyle = cs.borderTopColor;
+      g.lineWidth = parseFloat(cs.borderTopWidth) || 1;
+      g.setLineDash(cs.borderTopStyle === 'dashed' ? [2, 2] : []);
+      g.beginPath(); g.roundRect(x - bw / 2, y - bh / 2, bw, bh, 3); g.fill(); g.stroke();
+      g.setLineDash([]);
+      g.fillStyle = cs.color;
+      g.font = fontOf(cs);
+      g.textAlign = 'center';
+      g.fillText(b.textContent, x, y + 0.5);
+      g.textAlign = 'left';
+    }
+
+    for (const el of cardsEl.querySelectorAll('.pcard')) {
+      const [x, y] = at(el);
+      const cs = getComputedStyle(el);
+      g.globalAlpha = parseFloat(cs.opacity) || 1;
+      const bw = parseFloat(cs.borderTopWidth) || 1;
+      g.fillStyle = cs.backgroundColor;
+      g.strokeStyle = cs.borderTopColor;
+      g.lineWidth = bw;
+      g.setLineDash(cs.borderTopStyle === 'dashed' ? [6, 4] : cs.borderTopStyle === 'dotted' ? [2, 3] : []);
+      g.beginPath(); g.roundRect(x + bw / 2, y + bw / 2, el.offsetWidth - bw, el.offsetHeight - bw, 10); g.fill(); g.stroke();
+      g.setLineDash([]);
+      if (el.classList.contains('direct')) { g.fillStyle = css.getPropertyValue('--ink').trim(); g.fillRect(x - 1, y + 10, 4, el.offsetHeight - 20); }
+      for (const t of el.querySelectorAll('.pc-name, .pc-years, .pc-sub, .pc-foot > span')) {
+        const text = t.textContent.trim();
+        if (!text) continue;
+        const ts = getComputedStyle(t);
+        g.font = fontOf(ts);
+        g.fillStyle = ts.color;
+        g.fillText(ellipsis(text, t.offsetWidth + 1), x + t.offsetLeft, y + t.offsetTop + t.offsetHeight / 2);
+      }
+      g.globalAlpha = 1;
+    }
+
+    const label = btn.textContent;
+    btn.textContent = 'Bezig…';
+    btn.disabled = true;
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    btn.textContent = label;
+    btn.disabled = false;
+    if (!blob) return alert('De boom is te groot voor één afbeelding. Klap wat takken in of kies minder generaties.');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `nakomelingen-${start}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   // ---------- bediening ----------
   let drag = null;
   let moved = false;
@@ -404,6 +511,7 @@ export function mountDescendants(root, ctx, startId) {
   });
   toolbar.addEventListener('click', (e) => {
     const act = e.target.closest('button[data-act]')?.dataset.act;
+    if (act === 'png') exportPng(e.target.closest('button'));
     if (act === 'fit') { world.classList.add('animate'); fit(); setTimeout(() => world.classList.remove('animate'), 460); }
     if (act === 'up') {
       const pf = F.parentFam(start);
