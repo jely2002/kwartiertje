@@ -1,5 +1,6 @@
 import { marked } from '/vendor/marked/marked.esm.js';
 import { mountFocus } from '/viewer/focus.js';
+import { mountDescendants } from '/viewer/descendants.js';
 import { mountLink } from '/viewer/link.js';
 import { mountFamilies } from '/viewer/families.js';
 import { mountMap } from '/viewer/map.js';
@@ -490,7 +491,7 @@ function pageDescendants(id) {
     }).join('');
   };
   return `<h1>Nakomelingen van ${pLink(id)}</h1>
-    <p class="small"><a href="#/stamboom/${id}">Kwartierstaat</a></p>
+    <p class="small"><a href="#/nakomelingen/${id}">Als boom</a> · <a href="#/stamboom/${id}">Kwartierstaat</a></p>
     <ul class="desc root"><li>${pLink(id)}<ul class="desc">${walk(id, 0)}</ul></li></ul>`;
 }
 
@@ -678,17 +679,17 @@ function pageProblems() {
 // ---------- router ----------
 const GROUPS = {
   overzicht: [['', 'Overzicht'], ['beroepen', 'Beroepen'], ['religie', 'Religie'], ['namen', 'Namen']],
-  personen: [['personen', 'Lijst'], ['uitgelicht', 'Uitgelicht'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['families', 'Families'], ['verband', 'Verband']],
+  personen: [['personen', 'Lijst'], ['uitgelicht', 'Uitgelicht'], ['kaart', 'Persoonskaart'], ['stamboom', 'Stamboom'], ['nakomelingen', 'Nakomelingen'], ['families', 'Families'], ['verband', 'Verband']],
   plaatsen: [['plaatsen', 'Kaart'], ['samen', 'Samen']],
   bronnen: [],
   werk: [['onderzoek', 'Onderzoek'], ['controle', 'Controle', 'reviews'], ['problemen', 'Problemen', 'problems']],
 };
-const SUB_OF = { persoon: 'personen', nakomelingen: 'stamboom', bron: 'bronnen', notitie: 'onderzoek' };
+const SUB_OF = { persoon: 'personen', nakomelingenlijst: 'nakomelingen', bron: 'bronnen', notitie: 'onderzoek' };
 const GROUP_OF = { bronnen: 'bronnen' };
 for (const [g, pages] of Object.entries(GROUPS)) for (const [p] of pages) GROUP_OF[p] = g;
 for (const [p, sub] of Object.entries(SUB_OF)) GROUP_OF[p] = GROUP_OF[sub];
 const subnavEl = document.getElementById('subnav');
-const PERSON_PAGES = new Set(['persoon', 'kaart', 'stamboom', 'nakomelingen']);
+const PERSON_PAGES = new Set(['persoon', 'kaart', 'stamboom', 'nakomelingen', 'nakomelingenlijst']);
 const withPerson = (p, id) => (!id ? p : p === 'personen' ? p : p === 'verband' ? `verband/${D.config.root}/${id}` : `${p}/${id}`);
 const FEATURE_OF = { beroepen: 'occupations', religie: 'religion' };
 const pageOn = (p) => !FEATURE_OF[p] || featuresOf(D.config).has(FEATURE_OF[p]);
@@ -702,6 +703,7 @@ function renderSubnav(group, current, person) {
   }).join('');
 }
 let focusView = null;
+let descView = null;
 function route() {
   const [, page = '', arg = '', arg2 = ''] = decodeURIComponent(location.hash).split('/');
   const group = GROUP_OF[page];
@@ -709,7 +711,7 @@ function route() {
   const person = PERSON_PAGES.has(page) && D.people[arg] ? arg : page === 'verband' && D.people[arg2] ? arg2 : '';
   renderSubnav(group, SUB_OF[page] ?? page, person);
   app.classList.toggle('wide', page === 'stamboom' || page === 'verband' || page === 'samen' || page === 'families');
-  const full = page === 'kaart' || page === 'plaatsen';
+  const full = page === 'kaart' || page === 'plaatsen' || page === 'nakomelingen';
   app.classList.toggle('full', full);
   document.body.classList.toggle('on-board', full);
   const ctx = { D, IX, esc, badge, lifespan, fmtDate, FACT_NL, EVENT_NL, sLink, inline, md, bioHtml };
@@ -721,6 +723,14 @@ function route() {
     return;
   }
   focusView = null;
+  if (page === 'nakomelingen') {
+    const p = D.people[arg];
+    document.title = `${p ? `Nakomelingen van ${p.name} · ` : 'Nakomelingen · '}${site()}`;
+    if (descView && document.body.contains(descView.el)) descView.go(arg);
+    else descView = mountDescendants(app, ctx, arg);
+    return;
+  }
+  descView = null;
   if (page === 'plaatsen') {
     document.title = `Plaatsen · ${site()}`;
     mountMap(app, ctx, arg);
@@ -773,7 +783,7 @@ function route() {
     return;
   }
   const pages = {
-    '': pageOverview, personen: pagePeople, persoon: () => pagePerson(arg), stamboom: () => pageTree(arg), nakomelingen: () => pageDescendants(arg),
+    '': pageOverview, personen: pagePeople, persoon: () => pagePerson(arg), stamboom: () => pageTree(arg), nakomelingenlijst: () => pageDescendants(arg),
     bronnen: pageSources, bron: () => pageSource(arg), onderzoek: pageResearch, notitie: () => pageNote(arg), problemen: pageProblems,
   };
   app.innerHTML = (pages[page] || (() => '<h1>Niet gevonden</h1>'))();
@@ -841,6 +851,7 @@ new EventSource('/api/events').addEventListener('message', async () => {
   const y = window.scrollY;
   await loadData();
   focusView = null;
+  descView = null;
   route();
   window.scrollTo(0, y);
 });
