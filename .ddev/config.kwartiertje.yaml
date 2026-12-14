@@ -1,0 +1,4 @@
+web_extra_daemons:
+  - name: kwartiertje
+    command: npx kwartiertje start
+    directory: /var/www/html
