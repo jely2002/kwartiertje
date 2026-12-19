@@ -123,7 +123,11 @@ export function mountDescendants(root, ctx, startId) {
   let pos = new Map();
   let bounds = { x0: 0, x1: 1, y0: 0, y1: 1 };
   const view = { tx: 0, ty: 0, k: 1 };
-  const apply = () => { world.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.k})`; };
+  const save = () => ctx.saveView({
+    x: Math.round(view.tx), y: Math.round(view.ty), k: view.k.toFixed(3),
+    c: [...collapsed].join(','), sel: selected || '', es: panel.hidden ? '' : Math.round(panel.scrollTop) || '',
+  });
+  const apply = () => { world.style.transform = `translate(${view.tx}px,${view.ty}px) scale(${view.k})`; save(); };
 
   // ---------- boom ----------
   const famKey = (fam) => {
@@ -324,12 +328,15 @@ export function mountDescendants(root, ctx, startId) {
       e.preventDefault();
       if (pos.has(a.dataset.person)) { select(a.dataset.person); centerOn(a.dataset.person); } else location.hash = `#/kaart/${a.dataset.person}`;
     }));
+    save();
   }
   function closePanel() {
     panel.hidden = true;
     selected = null;
     cardsEl.querySelectorAll('.pcard.selected').forEach((el) => el.classList.remove('selected'));
+    save();
   }
+  panel.addEventListener('scroll', save, { passive: true });
 
   // ---------- export ----------
   async function exportPng(btn) {
@@ -487,6 +494,7 @@ export function mountDescendants(root, ctx, startId) {
       const id = t.dataset.toggle;
       collapsed.has(id) ? collapsed.delete(id) : collapsed.add(id);
       rerenderKeeping(id);
+      save();
       return;
     }
     const card = e.target.closest('.pcard');
@@ -573,5 +581,18 @@ export function mountDescendants(root, ctx, startId) {
   document.addEventListener('keydown', onKey);
 
   go(startId);
+  const v = ctx.view;
+  if (v.c) {
+    collapsed = new Set(v.c.split(',').filter((id) => D.people[id]));
+    render();
+  }
+  if (v.k) {
+    Object.assign(view, { tx: Number(v.x) || 0, ty: Number(v.y) || 0, k: Number(v.k) });
+    apply();
+  }
+  if (v.sel && pos.has(v.sel)) {
+    select(v.sel);
+    panel.scrollTop = Number(v.es) || 0;
+  }
   return { el: board, go };
 }

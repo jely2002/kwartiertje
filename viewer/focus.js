@@ -358,11 +358,14 @@ export function mountFocus(root, ctx, startId) {
       location.hash = `#/kaart/${a.dataset.person}`;
     }));
     fitTo(placed, lastSib);
+    ctx.saveView({ ev: 1, es: '' });
   }
   function closePanel() {
     panel.hidden = true;
+    ctx.saveView({ ev: '', es: '' });
     go(focus, { animate: true });
   }
+  panel.addEventListener('scroll', () => ctx.saveView({ es: Math.round(panel.scrollTop) || '' }), { passive: true });
 
   // ---------- bediening ----------
   cardsEl.addEventListener('click', (e) => {
@@ -437,6 +440,8 @@ export function mountFocus(root, ctx, startId) {
   };
   window.addEventListener('resize', onResize);
 
+  if (ctx.view.ev) panel.hidden = false;
   go(startId || trail[trail.length - 1] || D.config.root, { animate: false });
+  if (ctx.view.es) panel.scrollTop = Number(ctx.view.es);
   return { el: board, go: (id) => go(id || D.config.root) };
 }

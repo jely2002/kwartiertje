@@ -704,8 +704,32 @@ function renderSubnav(group, current, person) {
 }
 let focusView = null;
 let descView = null;
+
+// view state (scroll, pan, zoom, open panel) lives after a ? in the hash, so a reload lands where you were
+const hashPath = () => location.hash.split('?')[0];
+const viewState = () => Object.fromEntries(new URLSearchParams(location.hash.split('?')[1] || ''));
+let viewPatch = null;
+let viewTimer = null;
+function flushView() {
+  clearTimeout(viewTimer);
+  if (!viewPatch) return;
+  const { path, patch } = viewPatch;
+  viewPatch = null;
+  if (hashPath() !== path) return;
+  const next = { ...viewState(), ...patch };
+  const q = new URLSearchParams(Object.entries(next).filter(([, v]) => v !== '' && v != null && v !== false)).toString();
+  window.history.replaceState(window.history.state, '', `${path || '#/'}${q ? `?${q}` : ''}`);
+}
+function saveView(patch) {
+  const path = hashPath();
+  viewPatch = viewPatch && viewPatch.path === path ? { path, patch: { ...viewPatch.patch, ...patch } } : { path, patch };
+  clearTimeout(viewTimer);
+  viewTimer = setTimeout(flushView, 250);
+}
+
 function route() {
-  const [, page = '', arg = '', arg2 = ''] = decodeURIComponent(location.hash).split('/');
+  flushView();
+  const [, page = '', arg = '', arg2 = ''] = decodeURIComponent(hashPath()).split('/');
   const group = GROUP_OF[page];
   document.querySelectorAll('.top nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === group));
   const person = PERSON_PAGES.has(page) && D.people[arg] ? arg : page === 'verband' && D.people[arg2] ? arg2 : '';
@@ -714,7 +738,7 @@ function route() {
   const full = page === 'kaart' || page === 'plaatsen' || page === 'nakomelingen';
   app.classList.toggle('full', full);
   document.body.classList.toggle('on-board', full);
-  const ctx = { D, IX, esc, badge, lifespan, fmtDate, FACT_NL, EVENT_NL, sLink, inline, md, bioHtml };
+  const ctx = { D, IX, esc, badge, lifespan, fmtDate, FACT_NL, EVENT_NL, sLink, inline, md, bioHtml, view: viewState(), saveView };
   if (page === 'kaart') {
     const p = D.people[arg];
     document.title = `${p ? `${p.name} · ` : ''}Kaart · ${site()}`;
@@ -843,15 +867,41 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ---------- start ----------
-window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
+window.history.scrollRestoration = 'manual';
+window.addEventListener('hashchange', () => { route(); window.scrollTo(0, Number(viewState().y) || 0); });
+window.addEventListener('scroll', () => {
+  if (!document.body.classList.contains('on-board')) saveView({ y: Math.round(window.scrollY) || '' });
+}, { passive: true });
 await loadData();
 route();
+window.scrollTo(0, Number(viewState().y) || 0);
+
+// what a page rebuild would lose that the URL does not carry: typing focus, inner scroll, open details, zoomed scans
+function keepPageState() {
+  const a = document.activeElement;
+  const typing = a?.id && app.contains(a) ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
+  const SCROLLERS = '.tree-wrap, .heat-wrap, .imgwrap';
+  const scrolls = [...app.querySelectorAll(SCROLLERS)].map((el) => [el.scrollLeft, el.scrollTop]);
+  const zoomed = [...app.querySelectorAll('.files img')].map((img) => img.classList.contains('zoom'));
+  const summary = (d) => d.querySelector('summary')?.textContent.trim();
+  const open = new Map([...app.querySelectorAll('details')].map((d) => [summary(d), d.open]));
+  const y = window.scrollY;
+  return () => {
+    app.querySelectorAll('details').forEach((d) => { if (open.has(summary(d))) d.open = open.get(summary(d)); });
+    app.querySelectorAll('.files img').forEach((img, i) => img.classList.toggle('zoom', !!zoomed[i]));
+    app.querySelectorAll(SCROLLERS).forEach((el, i) => { if (scrolls[i]) [el.scrollLeft, el.scrollTop] = scrolls[i]; });
+    window.scrollTo(0, y);
+    const el = typing && document.getElementById(typing.id);
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(typing.s, typing.e); } catch {} }
+  };
+}
 
 new EventSource('/api/events').addEventListener('message', async () => {
-  const y = window.scrollY;
   await loadData();
+  flushView();
+  const restore = keepPageState();
   focusView = null;
   descView = null;
   route();
-  window.scrollTo(0, y);
+  restore();
 });

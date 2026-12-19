@@ -312,6 +312,7 @@ export function mountMap(root, ctx, focusArea) {
 
   function draw() {
     if (!focusPerson) sessionStorage.setItem(STATE_KEY, JSON.stringify(st));
+    ctx.saveView({ p: (!st.layer && !panel.hidden && selected) || '' });
     drawAreas();
     drawVoyages();
     markers.clearLayers();
@@ -542,12 +543,27 @@ export function mountMap(root, ctx, focusArea) {
   const all = Object.values(D.places).filter((p) => events.some((e) => D.places[e.place] === p && (!focusPerson || ofFocus(e))));
   if (focusPerson) openPerson();
   const area = focusArea && D.areas?.[focusArea];
+  const v = ctx.view;
+  const restored = v.z && Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lng));
+  if (restored) map.setView([Number(v.lat), Number(v.lng)], Number(v.z), { animate: false });
   if (focusVoyage) {
-    map.fitBounds(L.latLngBounds(focusVoyage.stops.map((s) => [s.lat, s.lon])), { paddingTopLeft: [60, 80], paddingBottomRight: [500, 80] });
+    if (!restored) map.fitBounds(L.latLngBounds(focusVoyage.stops.map((s) => [s.lat, s.lon])), { paddingTopLeft: [60, 80], paddingBottomRight: [500, 80] });
     openVoyage(focusVoyage);
+  } else if (restored) {
+    if (v.p && !st.layer) {
+      const list = events.filter((e) => e.place === v.p && inFilter(e));
+      if (list.length) { selected = v.p; openPlace(v.p, list); draw(); panel.scrollTop = Number(v.es) || 0; }
+    }
   } else if (area) {
     map.fitBounds(L.geoJSON({ type: 'FeatureCollection', features: area.features }).getBounds(), { padding: [60, 60] });
   } else if (st.layer) fitNL(THEMES[st.layer]);
   else if (focusPerson && all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lon])), { paddingTopLeft: [60, 80], paddingBottomRight: [500, 80], maxZoom: 11 });
   else if (all.length) map.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lon])), { padding: [60, 60] });
+  const saveMap = () => {
+    const c = map.getCenter();
+    ctx.saveView({ lat: c.lat.toFixed(5), lng: c.lng.toFixed(5), z: map.getZoom() });
+  };
+  map.on('moveend', saveMap);
+  saveMap();
+  panel.addEventListener('scroll', () => ctx.saveView({ es: Math.round(panel.scrollTop) || '' }), { passive: true });
 }
