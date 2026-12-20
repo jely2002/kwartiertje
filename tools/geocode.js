@@ -44,6 +44,10 @@ async function locate(q, countries = 'nl') {
 const query = (name) => name.replace(/,.*$/, '').replace(/\s*\bNH\b/, ', Noord-Holland');
 
 const argv = process.argv.slice(2);
+if (argv.includes('--addresses')) {
+  await (await import('./geocode-addresses.js')).main();
+  process.exit(0);
+}
 const ci = argv.indexOf('--country');
 const countries = ci > -1 ? argv[ci + 1] : 'nl';
 if (ci > -1 && !/^[a-z]{2}(,[a-z]{2})*$/.test(countries || '')) {

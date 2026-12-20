@@ -20,6 +20,12 @@ const GRADE_RANK = { A: 0, I: 1, F: 2, S: 3, H: 4 };
 const RANK = { A: 0, I: 1, F: 2, S: 3, H: 4 };
 const STATE_KEY = 'map.state';
 const THEME_WINDOW = 25;
+const STREET_ZOOM = 13;
+const STREET_WINDOW = 20;
+// one hue, light to dark: early to late, readable without telling hues apart
+const RAMP = [[226, 214, 190], [46, 36, 26]];
+const rampColor = (t) => `rgb(${RAMP[0].map((a, i) => Math.round(a + (RAMP[1][i] - a) * Math.min(1, Math.max(0, t)))).join(',')})`;
+const PRECISION_NL = { house: 'op huisnummer', street: 'alleen de straat bekend', place: 'alleen de plaats bekend' };
 
 const placeKey = (s) => String(s ?? '').toLowerCase().replace(/,.*$/, '').replace(/\s+/g, ' ').trim();
 
@@ -33,6 +39,11 @@ export function mountMap(root, ctx, focusArea) {
   for (const [name, p] of Object.entries(D.places || {})) for (const k of [name, ...(p.aka || [])]) ix[placeKey(k)] = { name, ...p };
   const placeOf = (s) => ix[placeKey(s)] || null;
   const yearOf = (d) => { const m = String(d ?? '').match(/\d{4}/); return m ? Number(m[0]) : null; };
+
+  const addrOf = (place, address) => {
+    const a = address && D.addresses?.[place]?.[address];
+    return a && (a.precision === 'house' || a.precision === 'street') && Number.isFinite(a.lat) ? { ...a, key: `${a.lat},${a.lon}` } : null;
+  };
 
   // ---------- gebeurtenissen ----------
   const events = [];
@@ -53,14 +64,14 @@ export function mountMap(root, ctx, focusArea) {
       if (!f.place || !TYPES[f.type] || f.grade === 'H') continue;
       if (ONCE.has(f.type) && best[f.type] !== f) continue;
       const pl = placeOf(f.place);
-      if (pl) events.push({ place: pl.name, type: f.type, year: yearOf(f.date), date: f.date, grade: f.grade, people: [p.id], value: f.value, address: f.address });
+      if (pl) events.push({ place: pl.name, type: f.type, year: yearOf(f.date), date: f.date, grade: f.grade, people: [p.id], value: f.value, address: f.address, addr: addrOf(pl.name, f.address) });
     }
   }
   for (const fam of Object.values(D.families)) {
     for (const e of fam.events) {
       if (!e.place || !TYPES[e.type] || e.grade === 'H') continue;
       const pl = placeOf(e.place);
-      if (pl) events.push({ place: pl.name, type: e.type, year: yearOf(e.date), date: e.date, grade: e.grade, people: fam.partners.filter((x) => D.people[x]), address: e.address });
+      if (pl) events.push({ place: pl.name, type: e.type, year: yearOf(e.date), date: e.date, grade: e.grade, people: fam.partners.filter((x) => D.people[x]), address: e.address, addr: addrOf(pl.name, e.address) });
     }
   }
   const focusPerson = D.people[focusArea] ? focusArea : null;
@@ -124,7 +135,8 @@ export function mountMap(root, ctx, focusArea) {
   const branches = D.config.branches || {};
 
   const saved = JSON.parse(sessionStorage.getItem(STATE_KEY) || 'null');
-  const st = { groups: Object.keys(GROUPS), branch: '', direct: false, until: maxY, route: true, areas: true, voyages: true, layer: '', ...saved };
+  const st = { groups: Object.keys(GROUPS), branch: '', direct: false, until: maxY, route: true, areas: true, voyages: true, layer: '', allYears: false, ...saved };
+  const hasAddresses = events.some((e) => e.addr);
   if (!THEMES[st.layer]) st.layer = '';
   st.until = Math.min(Math.max(st.until, minY), maxY);
   if (focusArea && D.areas?.[focusArea]) st.areas = true;
@@ -144,6 +156,7 @@ export function mountMap(root, ctx, focusArea) {
         ${focusPerson ? '' : Object.entries(THEMES).filter(([, t]) => t.items.length).map(([k, t]) => `<label class="chip"><input type="checkbox" data-layer="${k}" ${st.layer === k ? 'checked' : ''}> ${t.chip}</label>`).join('')}
         ${Object.keys(D.areas || {}).length ? `<label class="chip"><input type="checkbox" data-opt="areas" ${st.areas ? 'checked' : ''}> Percelen</label>` : ''}
         ${Object.keys(D.voyages || {}).length ? `<label class="chip"><input type="checkbox" data-opt="voyages" ${st.voyages ? 'checked' : ''}> Reizen</label>` : ''}
+        ${hasAddresses && !focusPerson ? `<label class="chip map-allyears" hidden title="Op straatniveau toont de kaart standaard ${STREET_WINDOW} jaar tot het gekozen jaar"><input type="checkbox" data-opt="allYears" ${st.allYears ? 'checked' : ''}> Alle jaren</label>` : ''}
       </div>
       <div class="map-time"${years.length ? '' : ' hidden'}>
         <button class="map-play" title="Afspelen door de tijd">▶</button>
@@ -167,9 +180,12 @@ export function mountMap(root, ctx, focusArea) {
   const voyageLayer = L.layerGroup().addTo(map);
   const legend = root.querySelector('.class-legend');
 
+  const streetMode = () => hasAddresses && !st.layer && map.getZoom() >= STREET_ZOOM;
+  const windowed = () => streetMode() && !st.allYears && !focusPerson;
   const inFilter = (e) => {
     if (!st.groups.includes(TYPES[e.type].group)) return false;
     if (e.year && e.year > st.until) return false;
+    if (windowed() && (!e.year || e.year <= st.until - STREET_WINDOW)) return false;
     if (focusPerson) return ofFocus(e);
     if (st.direct && !e.people.some((id) => D.people[id]?.line === 'direct')) return false;
     if (st.branch && !e.people.some((id) => D.people[id]?.branch === st.branch)) return false;
@@ -318,30 +334,44 @@ export function mountMap(root, ctx, focusArea) {
     markers.clearLayers();
     routeLayer.clearLayers();
     const theme = THEMES[st.layer];
-    legend.hidden = !theme;
+    const street = streetMode();
+    legend.hidden = !theme && !street;
+    root.querySelector('.map-allyears')?.toggleAttribute('hidden', !street);
     if (theme) {
       drawTheme(theme);
       yearEl.textContent = `${st.until - THEME_WINDOW + 1}–${st.until}`;
-    } else yearEl.textContent = `t/m ${st.until}`;
+    } else yearEl.textContent = windowed() ? `${st.until - STREET_WINDOW + 1}–${st.until}` : `t/m ${st.until}`;
     const byPlace = {};
-    for (const e of theme ? [] : events.filter(inFilter)) (byPlace[e.place] = byPlace[e.place] || []).push(e);
+    const byAddress = {};
+    for (const e of theme ? [] : events.filter(inFilter)) {
+      if (street && e.addr) (byAddress[e.addr.key] = byAddress[e.addr.key] || []).push(e);
+      else (byPlace[e.place] = byPlace[e.place] || []).push(e);
+    }
+    if (street) drawAddresses(byAddress);
     for (const [name, list] of Object.entries(byPlace)) {
       const pl = D.places[name];
       const direct = list.some((e) => e.people.some((id) => D.people[id]?.line === 'direct'));
       const people = new Set(list.flatMap((e) => e.people));
-      const r = 5 + Math.sqrt(people.size) * 3.2;
-      const m = L.circleMarker([pl.lat, pl.lon], {
+      const r = street ? 7 + Math.sqrt(people.size) * 0.8 : 5 + Math.sqrt(people.size) * 3.2;
+      const m = L.circleMarker([pl.lat, pl.lon], street ? {
+        radius: r,
+        color: '#24211d',
+        weight: name === selected ? 2.5 : 1.2,
+        dashArray: '3 3',
+        fillColor: '#fffdf8',
+        fillOpacity: 0.7,
+      } : {
         radius: r,
         color: '#24211d',
         weight: name === selected ? 3 : 1.2,
         fillColor: direct ? '#24211d' : '#9a9184',
         fillOpacity: direct ? 0.78 : 0.55,
       }).addTo(markers);
-      m.bindTooltip(`${esc(name)} <span class="muted">${people.size}</span>`, { permanent: name === selected || people.size >= (map.getZoom() >= 10 ? 2 : map.getZoom() >= 9 ? 6 : 12), direction: 'right', offset: [r, 0], className: 'map-label' });
+      m.bindTooltip(street ? `${esc(name)} <span class="muted">${people.size} zonder adres op de kaart</span>` : `${esc(name)} <span class="muted">${people.size}</span>`, { permanent: !street && (name === selected || people.size >= (map.getZoom() >= 10 ? 2 : map.getZoom() >= 9 ? 6 : 12)), direction: 'right', offset: [r, 0], className: 'map-label' });
       m.on('click', () => { selected = name; selectedArea = null; selectedVoyage = null; openPlace(name, list); draw(); });
     }
     if (focusPerson) drawLifeRoute();
-    else if (st.route) {
+    else if (st.route && !street) {
       const pts = fatherLine().filter((p) => !p.year || p.year <= st.until);
       if (pts.length > 1) {
         L.polyline(pts.map((p) => [p.place.lat, p.place.lon]), { color: '#24211d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(routeLayer);
@@ -354,23 +384,77 @@ export function mountMap(root, ctx, focusArea) {
       });
     }
     if (selected && byPlace[selected] && !panel.hidden) openPlace(selected, byPlace[selected]);
+    if (selected && byAddress[selected] && !panel.hidden) openAddress(byAddress[selected]);
+  }
+
+  function drawAddresses(byAddress) {
+    const [from, to] = windowed() ? [st.until - STREET_WINDOW + 1, st.until] : [minY, maxY];
+    legend.innerHTML = `<strong>Adressen</strong> <span class="muted">${windowed() ? `${from}–${to}` : `t/m ${st.until}`}</span>
+      <div class="ramp"><span>${from}</span><i style="background:linear-gradient(90deg, ${rampColor(0)}, ${rampColor(1)})"></i><span>${to}</span></div>
+      <div><i style="background:${rampColor(0.6)}"></i>huisnummer bekend</div>
+      <div><i style="background:#fffdf8;border:2px solid ${rampColor(0.6)}"></i>alleen de straat</div>
+      <div class="muted small">Kleur: het laatste jaar op dat adres; grootte: aantal personen. Gebeurtenissen zonder te plaatsen adres blijven bij de plaats. ${windowed() ? `Standaard ${STREET_WINDOW} jaar; zet Alle jaren aan voor alles tot het gekozen jaar.` : ''}</div>`;
+    for (const [key, list] of Object.entries(byAddress)) {
+      const a = list[0].addr;
+      const people = new Set(list.flatMap((e) => e.people));
+      const last = Math.max(...list.map((e) => e.year || from));
+      const color = rampColor((last - from) / Math.max(1, to - from));
+      const r = 4 + Math.sqrt(people.size) * 2.4;
+      const on = selected === key;
+      const house = a.precision === 'house';
+      L.circleMarker([a.lat, a.lon], {
+        radius: r,
+        color: house ? '#24211d' : color,
+        weight: on ? 3 : house ? 1 : 2.5,
+        fillColor: house ? color : '#fffdf8',
+        fillOpacity: house ? 0.92 : 0.85,
+      })
+        .bindTooltip(`${esc(a.now || list[0].address)} <span class="muted">${people.size}</span>`, { direction: 'right', offset: [r, 0], className: 'map-label' })
+        .on('click', (ev) => { L.DomEvent.stopPropagation(ev); selected = key; selectedArea = null; selectedVoyage = null; openAddress(list); draw(); })
+        .addTo(markers);
+    }
+  }
+
+  function openAddress(list) {
+    const a = list[0].addr;
+    const written = [...new Set(list.map((e) => e.address))];
+    const rows = [...list].sort((x, y) => (x.year || 9999) - (y.year || 9999)).map((e) => `<li>
+        <span class="me-year">${e.year || '?'}</span>
+        <span class="me-who">${e.people.map((id) => `<a href="#/plaatsen/${id}" title="Verhuizingen op de kaart">${esc(D.people[id].name)}</a>`).join(' × ')} <span class="muted">· ${esc(TYPES[e.type].label)}${e.value ? ` · ${esc(e.value)}` : ''}</span>${written.length > 1 ? ` <span class="me-addr">${esc(e.address)}</span>` : ''}</span>
+        <span class="me-grade">${badge(e.grade)}</span></li>`).join('');
+    const people = new Set(list.flatMap((e) => e.people));
+    panel.innerHTML = `
+      <header><div><h2>${esc(a.now || written[0])}</h2>
+      <div class="ev-years">${esc(list[0].place)} · ${people.size} ${people.size === 1 ? 'persoon' : 'personen'}</div>
+      <div class="muted small">${written.length === 1 && written[0] !== a.now ? `In de bron: ${esc(written[0])} · ` : ''}${PRECISION_NL[a.precision]} · ${esc(a.via || '')}${a.checked ? '' : ' · nog niet gecontroleerd'}</div>
+      ${a.alternatives?.length ? `<div class="muted small">Kan ook zijn: ${a.alternatives.map(esc).join('; ')}</div>` : ''}</div>
+      <button class="close" title="Sluiten (Esc)">×</button></header>
+      <section><ul class="map-events">${rows}</ul>
+      <p class="muted small">Klik een naam om de verhuizingen van die persoon op de kaart te zien.</p></section>`;
+    panel.hidden = false;
+    panel.querySelector('.close').addEventListener('click', () => { panel.hidden = true; selected = null; draw(); });
   }
 
   // levensloop: gebeurtenissen met jaar, op volgorde, opeenvolgende gelijke plaatsen samengevoegd
-  const lifeSteps = () => {
+  const lifeSteps = (street = false) => {
     const steps = [];
-    for (const e of events.filter((x) => ofFocus(x) && x.year).sort((a, b) => a.year - b.year)) {
-      if (steps.at(-1)?.place === e.place) steps.at(-1).events.push(e);
-      else steps.push({ place: e.place, year: e.year, events: [e] });
+    const mine = events.filter((x) => ofFocus(x) && x.year).sort((a, b) => a.year - b.year);
+    const addressed = new Set(street ? mine.filter((x) => x.addr).map((x) => x.place) : []);
+    for (const e of mine) {
+      if (street && !e.addr && addressed.has(e.place) && steps.at(-1)?.place === e.place) { steps.at(-1).events.push(e); continue; }
+      const at = street && e.addr ? { key: e.addr.key, lat: e.addr.lat, lon: e.addr.lon, label: e.addr.now || e.address } : { key: e.place, lat: D.places[e.place].lat, lon: D.places[e.place].lon, label: e.place };
+      if (steps.at(-1)?.at.key === at.key) steps.at(-1).events.push(e);
+      else steps.push({ place: e.place, at, year: e.year, events: [e] });
     }
     return steps;
   };
   function drawLifeRoute() {
-    const steps = lifeSteps().filter((x) => x.year <= st.until && x.events.some(inFilter));
-    if (steps.length > 1) L.polyline(steps.map((x) => [D.places[x.place].lat, D.places[x.place].lon]), { color: '#24211d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(routeLayer);
+    const street = streetMode();
+    const steps = lifeSteps(street).filter((x) => x.year <= st.until && x.events.some(inFilter));
+    if (steps.length > 1) L.polyline(steps.map((x) => [x.at.lat, x.at.lon]), { color: '#24211d', weight: 2.5, opacity: 0.85, dashArray: '6 6' }).addTo(routeLayer);
     steps.forEach((x, i) => {
-      L.marker([D.places[x.place].lat, D.places[x.place].lon], {
-        icon: L.divIcon({ className: 'route-step', html: `<span title="${esc(x.place)} ${x.year}">${i + 1}</span>`, iconSize: [18, 18], iconAnchor: [-6, 22] }),
+      L.marker([x.at.lat, x.at.lon], {
+        icon: L.divIcon({ className: 'route-step', html: `<span title="${esc(x.at.label)} ${x.year}">${i + 1}</span>`, iconSize: [18, 18], iconAnchor: [-6, 22] }),
         interactive: false,
       }).addTo(routeLayer);
     });
@@ -383,11 +467,11 @@ export function mountMap(root, ctx, focusArea) {
   };
   function openPerson() {
     const p = D.people[focusPerson];
-    const steps = lifeSteps();
+    const steps = lifeSteps(streetMode());
     const undated = events.filter((x) => ofFocus(x) && !x.year);
-    const row = (e) => `<li data-place="${esc(e.place)}">
+    const row = (e) => `<li data-place="${esc(e.place)}"${e.addr ? ` data-lat="${e.addr.lat}" data-lon="${e.addr.lon}"` : ''}>
         <span class="me-year">${/vóór|voor/.test(String(e.date)) && e.year ? `vóór ${e.year}` : /ca\./.test(String(e.date)) && e.year ? `ca. ${e.year}` : e.year || '?'}</span>
-        <span class="me-who"><a href="#" class="me-place">${esc(e.place)}</a> <span class="muted">· ${esc(eventLabel(e))}</span>${e.address ? ` <span class="me-addr">${esc(e.address)}</span>` : ''}</span>
+        <span class="me-who"><a href="#" class="me-place">${esc(e.place)}</a> <span class="muted">· ${esc(eventLabel(e))}</span>${e.address ? ` <span class="me-addr">${e.addr ? `<a href="#" class="me-street" title="Op de kaart, op straatniveau">${esc(e.address)}</a>` : esc(e.address)}</span>` : ''}</span>
         <span class="me-grade">${badge(e.grade)}</span></li>`;
     panel.innerHTML = `
       <header><div><h2>${esc(p.name)}</h2><div class="ev-years">${esc(ctx.lifespan(p))} · ${((n) => `${n} ${n === 1 ? 'plaats' : 'plaatsen'}`)(new Set([...steps.map((x) => x.place), ...undated.map((x) => x.place)]).size)}</div>
@@ -403,6 +487,11 @@ export function mountMap(root, ctx, focusArea) {
       ev.preventDefault();
       const pl = D.places[a.closest('li').dataset.place];
       map.flyTo([pl.lat, pl.lon], Math.max(map.getZoom(), 11));
+    }));
+    panel.querySelectorAll('.me-street').forEach((a) => a.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const li = a.closest('li');
+      map.flyTo([Number(li.dataset.lat), Number(li.dataset.lon)], Math.max(map.getZoom(), 15));
     }));
   }
 
@@ -477,12 +566,21 @@ export function mountMap(root, ctx, focusArea) {
     panel.innerHTML = `
       <header><div><h2>${esc(name)}</h2><div class="ev-years">${ppl.size} ${ppl.size === 1 ? 'persoon' : 'personen'} · ${list.length} gebeurtenis${list.length === 1 ? '' : 'sen'}</div>
       <div class="muted small">${esc(pl.found || '')}${pl.checked ? '' : ' · ligging nog niet gecontroleerd'}</div>
+      ${!streetMode() && list.some((e) => e.addr) ? `<div class="small"><a href="#" class="to-streets">Adressen op de kaart (${new Set(list.filter((e) => e.addr).map((e) => e.addr.key)).size}) →</a></div>` : ''}
       ${focusPerson ? `<div class="small"><a href="#" class="back-person">← ${esc(D.people[focusPerson].name)}</a></div>` : ''}</div>
       <button class="close" title="Sluiten (Esc)">×</button></header>
       <section>${rows}</section>`;
     panel.hidden = false;
     panel.querySelector('.close').addEventListener('click', () => { panel.hidden = true; selected = null; draw(); });
     panel.querySelector('.back-person')?.addEventListener('click', (ev) => { ev.preventDefault(); selected = null; openPerson(); draw(); });
+    panel.querySelector('.to-streets')?.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      const pts = list.filter((e) => e.addr).map((e) => [e.addr.lat, e.addr.lon]);
+      panel.hidden = true;
+      selected = null;
+      const b = L.latLngBounds(pts);
+      map.flyTo(b.getCenter(), Math.min(16, Math.max(STREET_ZOOM, map.getBoundsZoom(b, false, L.point(60, 60)))));
+    });
   }
 
   function busyWindow(theme) {
@@ -537,7 +635,28 @@ export function mountMap(root, ctx, focusArea) {
   };
   document.addEventListener('keydown', onKey);
 
-  map.on('zoomend', draw);
+  let wasStreet = false;
+  let autoJump = null;
+  map.on('zoomend', () => {
+    const street = streetMode();
+    if (street && !wasStreet && windowed()) busyStreetWindow();
+    if (!street && wasStreet && autoJump && st.until === autoJump.to) { st.until = autoJump.from; root.querySelector('.map-time input').value = st.until; }
+    if (!street) autoJump = null;
+    if (street !== wasStreet && focusPerson && !panel.hidden && !selected) openPerson();
+    wasStreet = street;
+    draw();
+  });
+  function busyStreetWindow() {
+    const b = map.getBounds();
+    const shown = (until) => events.filter((e) => e.addr && e.year && e.year <= until && e.year > until - STREET_WINDOW && b.contains([e.addr.lat, e.addr.lon]) && st.groups.includes(TYPES[e.type].group) && (!st.direct || e.people.some((id) => D.people[id]?.line === 'direct')) && (!st.branch || e.people.some((id) => D.people[id]?.branch === st.branch))).length;
+    if (shown(st.until)) return;
+    let best = st.until;
+    let most = 0;
+    for (let y = minY + STREET_WINDOW - 1; y <= maxY; y++) { const n = shown(y); if (n > most) { most = n; best = y; } }
+    autoJump = { from: st.until, to: best };
+    st.until = best;
+    root.querySelector('.map-time input').value = best;
+  }
   if (st.layer) busyWindow(THEMES[st.layer]);
   draw();
   const all = Object.values(D.places).filter((p) => events.some((e) => D.places[e.place] === p && (!focusPerson || ofFocus(e))));
@@ -546,6 +665,7 @@ export function mountMap(root, ctx, focusArea) {
   const v = ctx.view;
   const restored = v.z && Number.isFinite(Number(v.lat)) && Number.isFinite(Number(v.lng));
   if (restored) map.setView([Number(v.lat), Number(v.lng)], Number(v.z), { animate: false });
+  if (streetMode()) { wasStreet = true; if (windowed()) busyStreetWindow(); if (focusPerson) openPerson(); draw(); }
   if (focusVoyage) {
     if (!restored) map.fitBounds(L.latLngBounds(focusVoyage.stops.map((s) => [s.lat, s.lon])), { paddingTopLeft: [60, 80], paddingBottomRight: [500, 80] });
     openVoyage(focusVoyage);

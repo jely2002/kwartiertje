@@ -595,3 +595,6 @@ img.hl-pic { width: 68px; height: 68px; }
 .zoom-btns button:hover { background: var(--mark); color: var(--ink); }
 .descview .board-toolbar { flex-wrap: wrap; max-width: calc(100% - 2rem); }
 .descview .tb-set select[data-act=founder] { max-width: 17rem; }
+.class-legend .ramp { display: flex; align-items: center; gap: .4rem; margin: .25rem 0 .35rem; }
+.class-legend .ramp i { flex: 1; height: .6rem; border-radius: 3px; margin: 0; }
+.chip[hidden] { display: none; }

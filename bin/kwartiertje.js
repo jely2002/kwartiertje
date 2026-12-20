@@ -46,7 +46,7 @@ if (!COMMANDS[cmd]) {
   ask         controlevraag over een scan klaarzetten
   reviews     controlevragen tonen en afsluiten
   export      GEDCOM-export
-  geocode     coördinaten voor nieuwe plaatsen opzoeken
+  geocode     coördinaten voor nieuwe plaatsen opzoeken (--addresses: voor adressen)
   add         bron, persoon, feit, gezin, kind, taak of tak vastleggen (kwartiertje add voor de opties)
   set         een veld wijzigen: graad, gelezen, tak, naam (kwartiertje set --help)
   task        onderzoekstaak afronden of schrappen (task done|drop <Rxx>)
@@ -79,6 +79,7 @@ const HELP = {
   export: 'Gebruik: kwartiertje export [--out <bestand.ged>] [--include-living]   GEDCOM-export',
   geocode: `Gebruik: kwartiertje geocode                 coördinaten opzoeken voor plaatsen die nog niet in data/places.yaml staan, en toevoegen
        kwartiertje geocode "<plaats>" […]    alleen opzoeken en tonen, schrijft niets
+       kwartiertje geocode --addresses       adressen uit feiten op de kaart zetten in data/addresses.yaml (--redo: niet-gecontroleerde opnieuw, --dry-run)
        --country nl,de,dk,be                 landen om in te zoeken (standaard nl)
 
 Zoekt in Nederland, tenzij --country anders zegt: een buitenlandse plaats landt anders op een Nederlandse straat met

@@ -41,7 +41,7 @@ npx kwartiertje provenance            # checksum + origin rows for scans added b
 npx kwartiertje start                 # viewer on http://localhost:4747, reloads on data changes
 ```
 
-**Do not read whole folders.** Use `find` and `show` to get what you need. **Write with `add`, not with heredocs or scripts:** it picks the next id safely when several agents work at once, files scans with their origin, keeps the rest of each file byte for byte, checks what it changed and undoes the change on an error. One field (a grade, `read`, a branch, a place) goes through `set`; a new branch through `add branch <key> "<Name>"`. Edit YAML by hand, with the Edit tool, only for what these do not cover: `bio`, `notes`, a source's `summary`, `config.yaml` and `places.yaml` settings. Never `sed -i`, `perl -i`, redirects or scripts on `data/`. Commands that create something end with a line `id: …`: use that id, never predict the next one (other agents take numbers at the same time).
+**Do not read whole folders.** Use `find` and `show` to get what you need. **Write with `add`, not with heredocs or scripts:** it picks the next id safely when several agents work at once, files scans with their origin, keeps the rest of each file byte for byte, checks what it changed and undoes the change on an error. One field (a grade, `read`, a branch, a place) goes through `set`; a new branch through `add branch <key> "<Name>"`. Edit YAML by hand, with the Edit tool, only for what these do not cover: `bio`, `notes`, a source's `summary`, `config.yaml`, `places.yaml` and `addresses.yaml` settings. Never `sed -i`, `perl -i`, redirects or scripts on `data/`. Commands that create something end with a line `id: …`: use that id, never predict the next one (other agents take numbers at the same time).
 
 ## Data model
 
@@ -54,6 +54,7 @@ npx kwartiertje start                 # viewer on http://localhost:4747, reloads
 | `data/notes/*.md` | longer reasoning, hypotheses | Markdown |
 | `data/unsorted.yaml` | hints for `scans/_unsorted/` | `file`, `hint` |
 | `data/voyages/<id>.yaml` | voyage or long move, drawn on the map (`#/plaatsen/<id>`) | `people`, `kind`, `ship`, `rank`, `grade` (was the person on board), `stops` (`place` or `name`+`lat`/`lon`; `via: true` = drawn sea waypoint only; stop `grade` = was the person there) |
+| `data/addresses.yaml` | per place, per address as written in a fact (`kwartiertje geocode --addresses`) | `lat`, `lon`, `precision` (house, street, place), `now` (address today), `via`, `found`, `alternatives`, `checked` |
 | `data/scans.tsv` | file in `scans/` | `sha256`, `bytes`, `origin` (exact URL the bytes came from), `retrieved`, `method` (download, screenshot, uitsnede, gebruiker, onbekend), `note` |
 | `data/reviews/Vxx.yaml` | question for a human about a scan (`#/controle`) | `kind`, `source`, `file`, `region`, `question`, `reading`, `people`, `status` (open, answered, closed), `answer` (written by the viewer only), `resolution` |
 | `data/books/<id>.yaml` | unindexed register paged by image number (`kwartiertje book`) | `title`, `url`, `images`, `sections`, `anchors` (`image`, `date`), `read` (`from`, `to`, `for`, `found`, `date`) |

@@ -30,5 +30,6 @@ Run them as `npx kwartiertje <command>` from a family folder. Commands look for 
 | `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |
 | `kwartiertje export` | GEDCOM 5.5.1, (possibly) living people left out |
 | `kwartiertje geocode [--country nl,de]` | Look up coordinates for new places (OpenStreetMap Nominatim) and list doubtful results to check |
+| `kwartiertje geocode --addresses [--redo] [--dry-run]` | Put fact addresses on the map in `data/addresses.yaml`: old Amsterdam numbers through the renumbering register, then PDOK (BAG) for the house or street, Adamlink for vanished Amsterdam streets. Skips (possibly) living people; keeps checked entries |
 | `kwartiertje provenance` | Record checksum and origin of every scan in `data/scans.tsv`; `--origin <Bxx/file> <url>` corrects a mistyped origin |
 | `kwartiertje start` | Viewer on port 4747 (`PORT` to change), reloads on data changes. Tabs: Overzicht (with Beroepen and Religie, per feature, and Namen: first names over time, naming after grandparents, names given twice in one family), Personen (list, person card, tree, Verband), Plaatsen (map, Samen), Bronnen, Werk (research, Controle, problems). `--with <folder>` adds another family folder, read-only, to Samen and Verband |

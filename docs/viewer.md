@@ -48,6 +48,8 @@ Pick two people and see how they are related: the name of the relationship, the 
 
 Births, marriages, residences, jobs and deaths on the map, filterable by event type and branch. The time slider plays the family's movements over the years. Extra layers show the occupation class or the church per place, the route of the paternal line, and voyages.
 
+Zoomed in to street level, events with an address in `data/addresses.yaml` (`kwartiertje geocode --addresses`) move from the town circle to their own dot: filled when the house number is known, a ring when only the street is. Colour runs from light (early) to dark (late), size is the number of people. To keep a city readable, street level shows 20 years up to the slider's year, and jumps to the busiest 20 years when the current window shows nothing; "Alle jaren" shows everything up to that year. Events without a placeable address stay at the town as a small dashed ring. A person's map (`#/plaatsen/<id>`) draws their moves address by address at street level.
+
 ![Voyage](img/reis.webp)
 
 A voyage or long move is drawn stop by stop. Each stop carries its own grade, and the line style shows how certain each leg is. Sea waypoints are drawn for the route only and are not taken from a source.
