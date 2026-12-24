@@ -28,7 +28,7 @@ Start with `npx kwartiertje task leads`: index hits an earlier round found but d
 
 ## 3. Pass one: the line from indexes
 
-Build the line fast from indexes first: births, marriages and deaths from `npx kwartiertje search`, recorded as sources with `read: I` and facts with grade I. This shows quickly where the line goes and which records matter.
+Build the line fast from indexes first: births, marriages and deaths from `npx kwartiertje search`, recorded as sources with `read: I` (`add source --from <archive:id>` makes one from an index record, scan included) and facts with grade I. This shows quickly where the line goes and which records matter.
 
 For more than ~4 independent open ends, spawn **kwartiertje:line-researcher** agents in parallel, one per branch or family group (never two on the same people). Give each a brief with:
 
@@ -43,10 +43,10 @@ They write with `kwartiertje add` and `set` (safe in parallel), put every scan t
 
 The scans are the valuable part: they confirm the index, correct it, and often name parents, ages and witnesses the index leaves out. Do this pass every session, not "if there is time".
 
-- The scan queue (`npx kwartiertje scans`) holds what the researchers could not fetch; add your own sources with `read: I` that have a scan with `scans want`. It survives between sessions: leftovers from an earlier run are part of this pass.
+- The scan queue (`npx kwartiertje scans`) holds what the researchers could not fetch; add your own sources with `read: I` that have a scan with `scans want`. No scan in the index and none seen on the site: do not queue it. It survives between sessions: leftovers from an earlier run are part of this pass.
 - Scans from IIIF and Memorix servers: `npx kwartiertje fetch <url> <Bxx>` (no browser needed).
-- Everything else goes through the browser, and blocks there are expected. `npx kwartiertje hosts` lists the browser-only hosts; do not try curl or WebFetch on them first. Start one **kwartiertje:scan-fetcher** agent on the queue (it works in a tab of its own, host by host), or work the queue yourself with `scans next`. Only one browser agent at a time: clicks and screenshots go to the visible tab, so two would get in each other's way.
-- Then hand the files to a **kwartiertje:scan-reader** agent (several in parallel is fine), record what it read (notes "Lezing voorlopig: …"), and raise grades only where the reading supports it, one fact at a time with `set … grade A --type …`. Never change grades in bulk.
+- Everything else goes through the browser, and blocks there are expected. `npx kwartiertje hosts` lists the browser-only hosts; do not try curl or WebFetch on them first. Start one **kwartiertje:scan-fetcher** agent on the queue (it works in a tab of its own, host by host), or work the queue yourself with `scans next`. Name in its brief the sites it may use through the person's own account (from the family folder's CLAUDE.md or what the person said in this session); without that it leaves them for the person. Only one browser agent at a time: clicks and screenshots go to the visible tab, so two would get in each other's way.
+- Then hand the files to a **kwartiertje:scan-reader** agent (several in parallel is fine), and record what it read: a few readings yourself with `add reading <Bxx> --grade A --stdin`, more than that through one **kwartiertje:recorder** agent that gets the readers' reports. Do not fork yourself for this: a fork carries your whole conversation along and costs more than the reading did. Raise grades only where the reading supports it, one fact at a time with `set … grade A --type …`, never in bulk.
 
 ## 5. Searching
 

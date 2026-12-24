@@ -1,9 +1,11 @@
 import { load } from '../lib/load.js';
 import { browserOnly, cooling, hostOf, readHosts } from '../lib/hosts.js';
+import { parseRef, fetchRecord } from '../lib/openarch.js';
 import { readQueue, updateQueue, freeStale, now, OPEN } from '../lib/queue.js';
 
 const USAGE = `Gebruik: kwartiertje scans                         de wachtrij: scans die nog via de browser moeten, per host
        kwartiertje scans want <Bxx> <url> "<wat>"     scan op de wachtrij zetten (record- of viewer-URL)
+                                                      --seen als je zelf gezien hebt dat er een scan is die de index niet noemt
        kwartiertje scans next [--host <host>]         volgende scan pakken (staat dan op "bezig")
        kwartiertje scans done <Qn> ["<notitie>"]       klaar (capture bij dezelfde bron doet dit zelf)
        kwartiertje scans person <Qn> "<wat er nodig is>"   alleen de persoon kan verder (captcha, login, betaalde download)
@@ -39,6 +41,20 @@ function show(items) {
   }
 }
 
+// AlleGroningers links every scan it has in the index; without one the register is not digitised.
+const INDEX_KNOWS = new Set(['gra']);
+async function refuseWithoutScan(source, url) {
+  const ref = parseRef(url) || parseRef(source.url);
+  if (!INDEX_KNOWS.has(ref?.archive)) return;
+  let rec;
+  try {
+    rec = await fetchRecord(ref);
+  } catch {
+    return;
+  }
+  if (!rec.scans.length) fail(`Niet op de wachtrij: de index noemt geen scan bij ${source.id} (${rec.reference.institution}), dus het register is niet gedigitaliseerd. Is de scan echt nodig: add task … --needs visit. Heb je hem op de site gezien: --seen.`);
+}
+
 const setState = (id, state, note) => updateQueue((q) => {
   const it = q.items.find((x) => x.id === id.toUpperCase());
   if (!it) fail(`${id} staat niet op de wachtrij.`);
@@ -67,6 +83,8 @@ if (args.includes('--help') || args.includes('-h')) {
   const D = load();
   const source = D.sources[sid.toUpperCase()];
   if (!source) fail(`Bron ${sid} bestaat niet. Maak hem eerst met add source (read I), dan de scan op de wachtrij.`);
+  if (!/^https?:\/\/[^\s"']+$/.test(url)) fail(`"${url}" is geen webadres. Geef de record- of viewer-URL, zonder aanhalingstekens erin.`);
+  if (!opts.seen) await refuseWithoutScan(source, url);
   const host = hostOf(url);
   const it = await updateQueue((q) => {
     const dup = q.items.find((x) => x.source === source.id && x.url === url && (OPEN.includes(x.state) || x.state === 'person'));
