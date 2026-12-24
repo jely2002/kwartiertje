@@ -106,8 +106,9 @@ if (opts.stdin) {
   for (const [k, v] of Object.entries(parsed)) if (opts[k] === undefined) opts[k] = v;
 }
 
-const D = load();
-const FEAT = featuresOf(D.config);
+let D;
+let FEAT;
+let SPECS = [];
 const DENOM_LIST = DENOMS.map((d) => d.id).join(', ');
 const yearIn = (d) => Number(String(d ?? '').match(/\d{4}/)?.[0]) || null;
 function denomination(value, year) {
@@ -264,7 +265,7 @@ const COMMANDS = {
     const kinds = schemaEnum('source', 'kind');
     if (!kinds.includes(opts.kind)) fail(`--kind moet een van ${kinds.join(', ')} zijn.`);
     if (!['A', 'I', 'S', 'F'].includes(opts.read)) fail('--read moet A, I, S of F zijn.');
-    const specs = fileSpecs();
+    const specs = SPECS;
     const { id, file } = nextFreeId('sources', 'B');
     touched.push({ file, before: null });
     let files = [];
@@ -287,7 +288,7 @@ const COMMANDS = {
   async file() {
     const src = D.sources[(rest[0] || '').toUpperCase()];
     if (!src) fail('Gebruik: kwartiertje add file <Bxx> --file <pad> | --download [n] --origin <url>');
-    const specs = fileSpecs();
+    const specs = SPECS;
     if (!specs.length) fail('Geef --file <pad> of --download [n].');
     const added = importFiles(src.id, specs);
     const fresh = added.map((a) => a.file).filter((f) => !(src.files || []).includes(f));
@@ -732,4 +733,10 @@ const COMMANDS = {
 };
 
 if (!COMMANDS[what]) fail(`Onbekend: add ${what}\n\n${USAGE}`);
-await withLock(async () => COMMANDS[what]());
+// Waiting for a download happens before the lock; the data is read inside it, so ids and positions are current.
+if (['source', 'file'].includes(what)) SPECS = fileSpecs();
+await withLock(async () => {
+  D = load();
+  FEAT = featuresOf(D.config);
+  await COMMANDS[what]();
+});
