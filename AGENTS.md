@@ -12,6 +12,8 @@ npx kwartiertje show <id> [<id> ...]  # one person, family (fam-…), source (Bx
 npx kwartiertje add <what> …          # record a finding without editing YAML by hand (see below); `npx kwartiertje add` lists the options
 npx kwartiertje add source --from <archive:id>   # a source from an index record: fills in every field (read I), fetches the scan or queues it for the browser, refuses a record that is already a source
 npx kwartiertje set <id> <field> <value> [--type t [--date d] [--source Bxx | --n k] | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note; --source or --n picks one of two facts of the same type and date
+npx kwartiertje set <id> bio|notes|summary --stdin [--append]   # replace or extend a long text; no need to read or edit the YAML file
+npx kwartiertje add reading <Bxx> --stdin [--grade A] [--summary "…"]   # what the scan says, as "Lezing voorlopig" in the source's notes; lists the facts that still have grade I on it
 npx kwartiertje remove fact <person|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"   # take one fact out (kept in archive/removed/facts.yaml); --into merges its sources, place and note into the other fact first
 npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan off a source (moved to archive/removed/)
 npx kwartiertje add lead <person|fam-id> --record <url|archive:id> --says "<what the index says>"   # an index hit not (yet) made a source, e.g. budget used up; does not count against the budget
@@ -42,7 +44,7 @@ npx kwartiertje provenance            # checksum + origin rows for scans added b
 npx kwartiertje start                 # viewer on http://localhost:4747, reloads on data changes
 ```
 
-**Do not read whole folders.** Use `find` and `show` to get what you need. **Write with `add`, not with heredocs or scripts:** it picks the next id safely when several agents work at once, files scans with their origin, keeps the rest of each file byte for byte, checks what it changed and undoes the change on an error. One field (a grade, `read`, a branch, a place) goes through `set`; a new branch through `add branch <key> "<Name>"`. Edit YAML by hand, with the Edit tool, only for what these do not cover: `bio`, `notes`, a source's `summary`, `config.yaml`, `places.yaml` and `addresses.yaml` settings. Never `sed -i`, `perl -i`, redirects or scripts on `data/`. Commands that create something end with a line `id: …`: use that id, never predict the next one (other agents take numbers at the same time).
+**Do not read whole folders.** Use `find` and `show` to get what you need. **Write with `add`, not with heredocs or scripts:** it picks the next id safely when several agents work at once, files scans with their origin, keeps the rest of each file byte for byte, checks what it changed and undoes the change on an error. One field (a grade, `read`, a branch, a place) goes through `set`; a new branch through `add branch <key> "<Name>"`. Long text goes through `set <id> bio|notes|summary --stdin` (a heredoc; `--append` adds a paragraph; the old text is kept in `archive/removed/texts.yaml`), and what a scan says through `add reading <Bxx> --stdin`. Use the Edit tool for a small correction inside a long text, and for `config.yaml`, `places.yaml` and `addresses.yaml` settings. Never `sed -i`, `perl -i`, redirects or scripts on `data/`. Commands that create something end with a line `id: …`: use that id, never predict the next one (other agents take numbers at the same time).
 
 ## Data model
 

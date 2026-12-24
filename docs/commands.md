@@ -12,6 +12,8 @@ Run them as `npx kwartiertje <command>` from a family folder. Commands look for 
 | `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task, branch or portrait without hand-editing YAML; checks what it changed and undoes it on an error |
 | `kwartiertje add source --from <archive:id>` | Make a source from an Open Archieven record: title, kind, date, place, church, reference and a summary of everyone in it, with the scan fetched or put on the browser queue. Refuses a record that is already a source |
 | `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
+| `kwartiertje set <id> bio\|notes\|summary --stdin` | Replace a long text, or add a paragraph with `--append`; the old text goes to `archive/removed/texts.yaml` |
+| `kwartiertje add reading <Bxx> --stdin` | Record what a scan says as a provisional reading in the source's notes; `--grade A` marks the source as read |
 | `kwartiertje remove fact <id>` | Take one fact out, or merge a duplicate into the other with `--into`; `set` and `cite` pick one of two same-date facts with `--source` or `--n` |
 | `kwartiertje task done\|drop <Rxx>` | Close a research task with its result, or fold a duplicate into another task (`--into`) |
 | `kwartiertje task needs <Rxx> visit\|request\|paid\|online` | Mark a task that cannot be done online; the viewer tags it and `status` counts them |

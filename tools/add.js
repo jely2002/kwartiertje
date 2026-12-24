@@ -7,7 +7,7 @@ import { ENGINE } from '../lib/paths.js';
 import { parseRef, guidIn, fetchRecord, describeRecord } from '../lib/openarch.js';
 import { browserOnly, hostOf, Cooldown } from '../lib/hosts.js';
 import { normalizeName } from '../lib/describe.js';
-import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, addMapEntry, removeScalar, removeListItem, nextFreeId, withLock } from '../lib/edit.js';
+import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, setText, addMapEntry, removeScalar, removeListItem, nextFreeId, withLock } from '../lib/edit.js';
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
 import { settleForSource } from '../lib/queue.js';
 import { importFiles, recentDownloads, METHODS, stamp } from '../lib/scans.js';
@@ -23,6 +23,8 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
   source  --from <archief:id | openarchieven-url> [--no-scan] [--title … of een ander veld om het zelf in te vullen]
           bron uit een akte in de index: vult titel, soort, datum, plaats, verwijzing en samenvatting in (read I), haalt de scan op
           of zet hem op de wachtrij voor de browser, en weigert een akte die al een bron is
+  reading <Bxx> --stdin [--grade A] [--summary "…"]   wat er op de scan staat, als "Lezing voorlopig" in notes van de bron;
+          met --grade A wordt read A (alleen als je de scan zelf gelezen hebt); feiten krijgen hun cijfer apart
   file    <Bxx> [--file <pad>]... [--download [n]] --origin <url> [--method]   bestanden bij een bestaande bron
   person  <id> --name --sex M|F --branch <tak> [--line direct|hypothesis] [--aka "a, b"] [--living true|false]
   fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--value --date --place --address --note]
@@ -45,6 +47,8 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
 
 Ook:
   kwartiertje set <id> <veld> <waarde> [--type t [--date d] [--source Bxx | --n k] | --union | --child p]
+  kwartiertje set <id> bio|notes|summary --stdin [--append]   lange tekst vervangen of aanvullen (bio bij een persoon, summary bij een bron);
+          de oude tekst gaat naar archive/removed/texts.yaml
   kwartiertje remove fact <persoon|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"
           persoon: name, aka (a, b), branch, line, living, sex; bron (Bxx): read, status, title, kind, denomination, date, place,
           archive, reference, url; feit of gezin (met --type/--union/--child): value, grade, date, place, note
@@ -67,7 +71,8 @@ Na het schrijven draait de controle op wat er veranderd is. Bij een fout wordt d
 Wat een nieuw nummer krijgt (bron, persoon, gezin, taak) eindigt met een regel "id: …"; gebruik dat nummer, voorspel het niet.`;
 
 const MULTI = new Set(['file', 'origin']);
-const FLAGS = new Set(['keep', 'stdin', 'union', 'no-scan']);
+const FLAGS = new Set(['keep', 'stdin', 'union', 'no-scan', 'append']);
+const TEXT_FIELDS = { person: ['bio', 'notes'], family: ['notes'], source: ['summary', 'notes'] };
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
   console.log(USAGE);
@@ -105,7 +110,11 @@ if (!what) {
   process.exit(0);
 }
 
-if (opts.stdin) {
+const plainText = what === 'set' || what === 'reading';
+if (opts.stdin && plainText) {
+  opts.text = fs.readFileSync(0, 'utf8').trim();
+  if (!opts.text) fail('stdin is leeg.');
+} else if (opts.stdin) {
   const input = fs.readFileSync(0, 'utf8');
   const parsed = yaml.load(input, { schema: yaml.CORE_SCHEMA });
   if (!parsed || typeof parsed !== 'object') fail('stdin bevat geen YAML- of JSON-object.');
@@ -267,6 +276,22 @@ function removeFact(id) {
   console.log(`${sel.item.type}${sel.item.date ? ` ${sel.item.date}` : ''} weggehaald uit ${id}${merged}; de oude tekst staat in archive/removed/facts.yaml.`);
 }
 
+const TEXT_BEFORE = { summary: ['notes'], bio: ['facts', 'searched', 'notes'] };
+
+function writeText(doc, key, value) {
+  const old = doc[key] ? String(doc[key]).trim() : '';
+  const next = opts.append && old ? `${old}\n\n${value}` : value;
+  if (next === old) fail(`${key} van ${doc.id} is al precies deze tekst.`);
+  const target = dataFile(doc);
+  write(target, setText(fs.readFileSync(target, 'utf8'), key, next, TEXT_BEFORE[key]));
+  return old && !next.startsWith(old) ? () => {
+    const log = path.join(PROJECT, 'archive', 'removed', 'texts.yaml');
+    fs.mkdirSync(path.dirname(log), { recursive: true });
+    fs.appendFileSync(log, `${emitItem({ from: doc.id, field: key, removed: stamp(), text: old }, 0)}\n`);
+    return '; de oude tekst staat in archive/removed/texts.yaml';
+  } : () => '';
+}
+
 function refuseKnownRecord() {
   const ref = parseRef(opts.url);
   if (!ref) return;
@@ -360,6 +385,24 @@ const COMMANDS = {
     const settled = await settleForSource(src.id, added.map((a) => a.file), specs.map((x) => x.origin).filter(Boolean));
     if (settled.done.length) console.log(`Wachtrij: ${settled.done.join(', ')} klaar.`);
     if (settled.left.length) console.log(`Wachtrij: ${settled.left.join(', ')} voor ${src.id} staat nog open. Was dit die scan, dan: kwartiertje scans done <Qn>`);
+  },
+
+  reading() {
+    const src = D.sources[(rest[0] || '').toUpperCase()];
+    const said = opts.text || rest.slice(1).join(' ');
+    if (!src || !said) fail('Gebruik: kwartiertje add reading <Bxx> --stdin [--grade A] [--summary "…"]   (tekst via stdin)');
+    if (!(src.files || []).length) fail(`${src.id} heeft geen scan. Zet die er eerst bij (fetch of capture).`);
+    if (opts.grade !== undefined && opts.grade !== 'A') fail('--grade kan hier alleen A zijn: de scan is zelf gelezen.');
+    const note = /^lezing\b/i.test(said) ? said : `Lezing voorlopig: ${said}`;
+    opts.append = true;
+    writeText(src, 'notes', note);
+    const target = dataFile(src);
+    if (opts.summary) write(target, setText(fs.readFileSync(target, 'utf8'), 'summary', String(opts.summary).trim(), TEXT_BEFORE.summary));
+    if (opts.grade && src.read !== 'A') write(target, setValue(fs.readFileSync(target, 'utf8'), ['read'], 'A'));
+    verify();
+    console.log(`Lezing vastgelegd bij ${src.id}${opts.grade ? ' (read A)' : ''}.`);
+    const facts = [...Object.values(D.people), ...Object.values(D.families)].flatMap((d) => (d.facts || d.events || []).filter((f) => f.grade === 'I' && (f.sources || []).includes(src.id)).map((f) => `${d.id} ${f.type}${f.date ? ` ${f.date}` : ''}`));
+    if (facts.length) console.log(`Nog graad I op deze bron: ${facts.join('; ')}. Verhoog alleen wat de lezing bevestigt: set <id> grade A --type …`);
   },
 
   person() {
@@ -570,18 +613,26 @@ const COMMANDS = {
 
   set() {
     const [id, field, ...valueParts] = rest;
-    const value = valueParts.join(' ');
-    if (!id || !field || !valueParts.length) fail(`Gebruik: kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]\n\n${USAGE}`);
+    const value = opts.text ?? valueParts.join(' ');
+    if (!id || !field || !value) fail(`Gebruik: kwartiertje set <id> <veld> <waarde> [--type t [--date d] | --union | --child p]\n\n${USAGE}`);
     const PERSON = ['name', 'aka', 'branch', 'line', 'living', 'sex', 'highlight'];
     const SOURCE = ['read', 'status', 'title', 'kind', 'denomination', 'date', 'place', 'archive', 'reference', 'url'];
     const ITEM = ['value', 'grade', 'date', 'place', 'note'];
+    const group = /^B\d+$/i.test(id) ? 'source' : id.startsWith('fam-') ? 'family' : 'person';
+    if (TEXT_FIELDS[group].includes(field)) {
+      const owner = group === 'source' ? D.sources[id.toUpperCase()] ?? fail(`Bron ${id} bestaat niet.`) : group === 'family' ? family(id) : person(id);
+      const keepOld = writeText(owner, field, value);
+      verify();
+      console.log(`${field} van ${owner.id} ${opts.append ? 'aangevuld' : 'geschreven'}${keepOld()}.`);
+      return;
+    }
     let doc;
     let at;
     let v = value;
     if (/^B\d+$/i.test(id)) {
       doc = D.sources[id.toUpperCase()];
       if (!doc) fail(`Bron ${id} bestaat niet.`);
-      if (!SOURCE.includes(field)) fail(`Bij een bron kan: ${SOURCE.join(', ')}. Lange tekst (summary, notes): de Edit-tool.`);
+      if (!SOURCE.includes(field)) fail(`Bij een bron kan: ${SOURCE.join(', ')}. Lange tekst: ${TEXT_FIELDS.source.join(', ')} met --stdin.`);
       if (field === 'read' && !['A', 'I', 'S', 'F'].includes(v)) fail('read moet A, I, S of F zijn.');
       if (field === 'kind' && !schemaEnum('source', 'kind').includes(v)) fail(`kind moet een van ${schemaEnum('source', 'kind').join(', ')} zijn.`);
       if (field === 'denomination') v = denomination(v, yearIn(doc.date));
@@ -607,7 +658,7 @@ const COMMANDS = {
         if (field === 'aka') v = value.split(/,(?![^()]*\))/).map((s) => s.trim()).filter(Boolean);
         at = [field];
       } else {
-        fail(`Bij een persoon kan: ${PERSON.join(', ')}; bij een feit (met --type, --union of --child): ${ITEM.join(', ')}. Lange tekst (bio, notes): de Edit-tool.`);
+        fail(`Bij een persoon kan: ${PERSON.join(', ')}; bij een feit (met --type, --union of --child): ${ITEM.join(', ')}. Lange tekst: ${TEXT_FIELDS[group].join(', ')} met --stdin.`);
       }
     }
     const target = dataFile(doc);
