@@ -33,7 +33,18 @@ export function familyHelpers(D, IX) {
     return pf ? pf.fam.children.map((c) => c.person).filter((c) => c !== id && D.people[c]).sort(byBirth) : [];
   };
   const kids = (id) => (IX.partnerIn[id] || []).flatMap((f) => f.children.map((c) => c.person)).filter((c) => D.people[c]);
-  return { year, byBirth, parentFam, ordered, siblings, kids };
+  // Hoe vaak iemand in de kwartierstaat van id voorkomt; meer dan één keer is kwartierverlies.
+  const ancestorCounts = (id) => {
+    const n = new Map();
+    const walk = (x, below) => (parentFam(x)?.fam.partners || []).forEach((p) => {
+      if (!D.people[p] || below.has(p)) return;
+      n.set(p, (n.get(p) || 0) + 1);
+      walk(p, new Set([...below, p]));
+    });
+    walk(id, new Set([id]));
+    return n;
+  };
+  return { year, byBirth, parentFam, ordered, siblings, kids, ancestorCounts };
 }
 
 export function mountFocus(root, ctx, startId) {
@@ -65,6 +76,7 @@ export function mountFocus(root, ctx, startId) {
         <span><svg width="34" height="8"><line class="e-S" x1="0" y1="4" x2="34" y2="4"/></svg>S secundair</span>
         <span><svg width="34" height="8"><line class="e-F" x1="0" y1="4" x2="34" y2="4"/></svg>F familie</span>
         <span><svg width="34" height="8"><line class="e-H" x1="0" y1="4" x2="34" y2="4"/></svg>H hypothese</span>
+        <span><b class="pc-times">2×</b>vaker voorouder</span>
       </div>
       <div class="board-hint">Klik een kaart om erheen te gaan · ↑ vader · ↓ kind · ← → broers en zussen · spatie voor het bewijs</div>
       <aside class="evidence" hidden></aside>
@@ -174,10 +186,19 @@ export function mountFocus(root, ctx, startId) {
     if (role === 'partner' && F.parentFam(id)) return '<span class="more up" title="Heeft ouders">▲</span>';
     return '';
   };
+  const rootCounts = F.ancestorCounts(D.config.root);
+  let focusCounts = new Map();
+  const timesBadge = (id, role) => {
+    const isAncestor = role === 'parent' || role === 'grand';
+    const n = (isAncestor ? focusCounts : role === 'focus' ? rootCounts : null)?.get(id) || 0;
+    if (n < 2) return '';
+    const whose = D.people[isAncestor ? focus : D.config.root]?.name || '';
+    return `<b class="pc-times" title="Komt ${n} keer voor in de kwartierstaat van ${esc(whose)} (kwartierverlies)">${n}×</b>`;
+  };
   const cardHtml = (p, role, gen) => {
     const n = sourceCount(p);
     const pic = p.portrait ? `<img class="pc-portrait" src="/scans/${p.portrait.file.split('/').map(encodeURIComponent).join('/')}" alt="" style="object-position:${esc(p.portrait.position || '50% 35%')}">` : '';
-    return `${pic}<div class="pc-name">${esc(p.name)}</div>
+    return `${pic}${timesBadge(p.id, role)}<div class="pc-name">${esc(p.name)}</div>
       <div class="pc-years">${esc(lifespan(p)) || '&nbsp;'}</div>
       <div class="pc-sub">${esc(subline(p)) || '&nbsp;'}</div>
       <div class="pc-foot">${more(p.id, role, gen) || '<span></span>'}<span>${n} bron${n === 1 ? '' : 'nen'}</span></div>`;
@@ -243,6 +264,7 @@ export function mountFocus(root, ctx, startId) {
     const tx = (availW + 80 - (x1 - x0) * k) / 2 - x0 * k;
     const ty = top + (availH - (y1 - y0) * k) / 2 - y0 * k;
     world.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+    world.style.setProperty('--unzoom', Math.min(2.2, 1 / k));
   }
 
   function go(fid, { animate = true } = {}) {
@@ -250,6 +272,7 @@ export function mountFocus(root, ctx, startId) {
     const from = placed.get(fid);
     const { nodes, sibs } = layout(fid);
     focus = fid;
+    focusCounts = F.ancestorCounts(fid);
 
     const i = trail.indexOf(fid);
     trail = i >= 0 ? trail.slice(0, i + 1) : [...trail, fid].slice(-12);

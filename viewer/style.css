@@ -218,6 +218,8 @@ ul.desc li { margin: .3rem 0; }
 .pc-years { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; margin-top: 1px; }
 .pc-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .pc-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+.pc-times { padding: 1px 6px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; line-height: 1.4; }
+.pcard .pc-times { position: absolute; top: -10px; right: 10px; transform: scale(var(--unzoom, 1)); transform-origin: 100% 60%; }
 .pc-foot .g { font-size: 10px; margin: 0 0 0 .15em; }
 
 .board-toolbar {

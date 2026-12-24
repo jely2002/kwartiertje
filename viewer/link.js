@@ -52,8 +52,6 @@ function shortestPaths(adj, a, b, cap = 80) {
   return out;
 }
 
-// Alle bloedroutes via de dichtstbijzijnde gemeenschappelijke voorouders, ook als die niet de kortste zijn.
-// Zo komen dubbele verwantschappen (ruilhuwelijken) allemaal in beeld.
 function parentLinks(D) {
   const m = {};
   for (const fam of Object.values(D.families)) {
@@ -74,20 +72,36 @@ function ancestry(PL, a) {
   }
   return seen;
 }
-function upSteps(anc, x) {
-  const out = [];
-  for (let cur = x; anc[cur].prev; cur = anc[cur].prev.from) {
-    const { from, l } = anc[cur].prev;
-    out.unshift({ from, to: l.p, dir: 'up', fam: l.fam, ev: l.ev });
-  }
+// Alle wegen omhoog, per bereikte voorouder.
+function upPaths(PL, a) {
+  const out = { [a]: [[]] };
+  const walk = (u, steps, seen) => {
+    for (const l of PL[u] || []) {
+      if (seen.has(l.p)) continue;
+      const next = [...steps, { from: u, to: l.p, dir: 'up', fam: l.fam, ev: l.ev }];
+      (out[l.p] = out[l.p] || []).push(next);
+      walk(l.p, next, new Set([...seen, l.p]));
+    }
+  };
+  walk(a, [], new Set([a]));
   return out;
 }
+// Elke bloedlijn tussen a en b, ook langere en ook meerdere naar dezelfde voorouder (kwartierverlies).
+// De twee helften mogen alleen de top delen; anders is het een omweg langs een nadere voorouder.
 function bloodRoutes(PL, a, b) {
-  const ancA = ancestry(PL, a);
-  const ancB = ancestry(PL, b);
-  const common = Object.keys(ancA).filter((x) => ancB[x]);
-  const nearest = common.filter((x) => !common.some((y) => y !== x && ancestry(PL, y)[x]));
-  return nearest.map((x) => [...upSteps(ancA, x), ...upSteps(ancB, x).reverse().map((s) => ({ from: s.to, to: s.from, dir: 'down', fam: s.fam, ev: s.ev }))]);
+  const upA = upPaths(PL, a);
+  const upB = upPaths(PL, b);
+  const routes = [];
+  for (const x of Object.keys(upA)) {
+    for (const pa of upA[x]) {
+      const below = new Set(pa.map((s) => s.from));
+      for (const pb of upB[x] || []) {
+        if (pb.some((s) => below.has(s.from))) continue;
+        routes.push([...pa, ...[...pb].reverse().map((s) => ({ from: s.to, to: s.from, dir: 'down', fam: s.fam, ev: s.ev }))]);
+      }
+    }
+  }
+  return routes;
 }
 function allRoutes(D, adj, PL, a, b) {
   const partnersOf = (id) => (adj[id] || []).filter((e) => e.dir === 'partner');
@@ -121,6 +135,31 @@ function groupPaths(paths) {
   const weakest = (g) => Math.max(...g.steps.map((s) => RANK[s.ev?.grade] ?? 4));
   const marriages = (g) => g.steps.filter((s) => s.dir === 'partner').length;
   return [...groups.values()].sort((x, y) => marriages(x) - marriages(y) || x.steps.length - y.steps.length || weakest(x) - weakest(y));
+}
+
+// Per route een naam die hem van de andere onderscheidt: het paar aan de top, of wie alleen op deze route voorkomt.
+function routeLabels(D, groups) {
+  const first = (id) => D.people[id].name.split(' ')[0];
+  const inner = groups.map((g) => g.steps.slice(0, -1).map((s) => s.to));
+  const couples = groups.map((g) => {
+    const i = Object.keys(g.peaks).find((k) => g.peaks[k].size === 2);
+    return i === undefined ? '' : g.steps[i].fam.partners.filter((p) => D.people[p]).map(first).join(' × ');
+  });
+  return groups.map((g, gi) => {
+    const own = inner[gi];
+    const middle = (id) => Math.abs(own.indexOf(id) - (own.length - 1) / 2);
+    let rivals = inner.filter((_, i) => i !== gi && couples[i] === couples[gi]);
+    const picked = [];
+    while (rivals.length) {
+      const shared = (id) => rivals.filter((r) => r.includes(id)).length;
+      const best = [...own].sort((x, y) => shared(x) - shared(y) || middle(x) - middle(y))[0];
+      if (!best || shared(best) === rivals.length) break;
+      picked.push(best);
+      rivals = rivals.filter((r) => r.includes(best));
+    }
+    if (!picked.length && !couples[gi] && own.length) picked.push([...own].sort((x, y) => middle(x) - middle(y))[0]);
+    return [couples[gi], ...picked.map((id) => D.people[id].name)].filter(Boolean).join(', ');
+  });
 }
 
 // ---------- benaming ----------
@@ -308,7 +347,9 @@ function render(root, ctx, aId, bId) {
 
   const result = root.querySelector('.lresult');
   const dna = dnaLine(D, A, B);
-  const bloodGroups = groups.filter((g) => g.steps.every((s) => s.dir !== 'partner'));
+  const bloodGroups = groups.filter((g) => describe(D, g).kind === 'blood');
+  const lineal = bloodGroups.length > 1 && bloodGroups.every((g) => g.steps.every((s) => s.dir === g.steps[0].dir));
+  const labels = routeLabels(D, groups);
   const show = (gi) => {
     const g = groups[gi];
     const d = describe(D, g);
@@ -386,7 +427,7 @@ function render(root, ctx, aId, bId) {
           : d.spouseOfA
             ? `<strong>${name(B)}</strong> is de <strong>${esc(d.term)}</strong> van ${name(d.spouseOfA)}, de partner van ${name(A)}.`
             : `<strong>${name(B)}</strong> is de <strong>${esc(d.term)}</strong> van ${name(A)}.`}</p>
-        ${bloodGroups.length > 1 ? `<p class="ldouble">Dubbel verwant: ${bloodGroups.length} bloedlijnen, via verschillende voorouders. Kies hieronder welke je wilt zien.</p>`
+        ${bloodGroups.length > 1 ? `<p class="ldouble">${lineal ? `Kwartierverlies: ${bloodGroups.length} afstammingslijnen` : `Meervoudig verwant: ${bloodGroups.length} bloedlijnen`}. Kies hieronder welke je wilt zien.</p>`
           : bloodGroups.length && groups.length > bloodGroups.length ? '<p class="ldouble">Bloedverwant en ook aangetrouwd verwant. Kies hieronder welke route je wilt zien.</p>' : ''}
         ${dna ? `<p class="ldna" title="${esc(DNA_TITLE)}">Verwacht gedeeld DNA: <strong>${esc(dna.text)}</strong></p>` : ''}
         <p class="muted">${law ? `${law} (art. 1:3 BW) · ` : ''}${g.steps.length} stap${g.steps.length === 1 ? '' : 'pen'} · zwakste schakel ${badge(weakest.ev?.grade || 'H')} ${esc(GRADE_NL[weakest.ev?.grade] || 'geen bewijs')}</p>
@@ -394,10 +435,8 @@ function render(root, ctx, aId, bId) {
       ${groups.length > 1 ? `<div class="lalts"><span class="muted">Verbonden via:</span>${groups.map((og, i) => {
         const od = describe(D, og);
         const ow = Math.max(...og.steps.map((s) => RANK[s.ev?.grade] ?? 4));
-        const via = og.steps.slice(0, -1).map((s, j) => (og.peaks[j]?.size === 2 ? `${D.people[s.fam.partners[0]].name.split(' ')[0]} × ${D.people[s.fam.partners[1]].name.split(' ')[0]}` : null)).filter(Boolean)[0]
-          || D.people[og.steps[Math.floor(og.steps.length / 2)].from]?.name;
         const viaMarriage = og.steps.some((s) => s.dir === 'partner') && od.kind !== 'partner';
-        return `<button class="${i === gi ? 'on' : ''}" data-g="${i}">${viaMarriage ? 'aangetrouwd: ' : ''}${esc(od.term.replace(/ \(.*\)$/, ''))} · via ${esc(via)} ${badge(Object.keys(RANK).find((k) => RANK[k] === ow))}</button>`;
+        return `<button class="${i === gi ? 'on' : ''}" data-g="${i}">${viaMarriage ? 'aangetrouwd: ' : ''}${esc(od.term.replace(/ \(.*\)$/, ''))} ${labels[i] ? `· via ${esc(labels[i])} ` : ''}${badge(Object.keys(RANK).find((k) => RANK[k] === ow))}</button>`;
       }).join('')}</div>` : ''}
       <div class="lchart-wrap"><div class="lchart" style="width:${cw}px;height:${ch}px">
         <svg class="edges" width="${cw}" height="${ch}">${lines.join('')}</svg>
