@@ -2,11 +2,10 @@ import { expect, mock, test } from 'claude-code/testing'
 
 const FAM = '/fam'
 
-function engine(on: any, opts: { sources?: number[]; hosts?: string; generations?: any[]; warnings?: number } = {}) {
+function engine(on: any, opts: { sources?: number[]; cooling?: any[]; generations?: any[]; warnings?: number } = {}) {
   const sources = [...(opts.sources ?? [100])]
   const submitted: string[] = []
   const files: Record<string, string> = {}
-  if (opts.hosts) files[`${FAM}/.kwartiertje/hosts.json`] = opts.hosts
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('command.register', (_: any, e: any) => ({ value: { command: e.name } }))
   on('tool.register', (_: any, e: any) => ({ value: { tool: `mcp__kwartiertje-run__${e.name}` } }))
@@ -20,7 +19,7 @@ function engine(on: any, opts: { sources?: number[]; hosts?: string; generations
   })
   on('process.run', () => {
     const n = sources.length > 1 ? sources.shift()! : sources[0]!
-    const status = { people: 10, sources: n, errors: 0, warnings: opts.warnings ?? 0, reviews: { answered: [], open: [] }, tasks: { open: 1, priority1: 0 }, cooling: [], books: [], generations: opts.generations ?? [] }
+    const status = { people: 10, sources: n, errors: 0, warnings: opts.warnings ?? 0, reviews: { answered: [], open: [] }, tasks: { open: 1, priority1: 0 }, cooling: opts.cooling ?? [], books: [], generations: opts.generations ?? [] }
     return { value: { exitCode: 0, stdout: JSON.stringify(status), stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
   on('prompt.submit', (_: any, e: any) => {
@@ -117,7 +116,7 @@ test('done records why the run stopped', async ($, on) => {
 
 test('browser navigation to a cooling host is refused', async ($, on) => {
   const until = new Date(Date.now() + 3_600_000).toISOString()
-  engine(on, { hosts: JSON.stringify({ 'www.archion.de': { until, reason: 'HTTP 429' } }) })
+  engine(on, { cooling: [{ host: 'www.archion.de', until, reason: 'HTTP 429' }] })
   on('tool.call', () => ({ result: 'navigated' }))
   await $.session.start({ cwd: FAM, surface: 'desktop', isInteractive: true })
   const blocked: any = await $.tool.call({ tool: 'mcp__claude-in-chrome__navigate', url: 'https://www.archion.de/de/viewer/123' } as any)

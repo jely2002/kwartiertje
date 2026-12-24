@@ -15,7 +15,7 @@ const USAGE = `Gebruik: kwartiertje search <naam> [opties]      zoeken in de ind
   --json                    ruwe JSON
 
 Namen: "Jan Jansen", "Jan *sen", "~Smid" (fonetisch), "Pieter* 1770-1794" (periode in de naam), "Jan Jansen & Grietje" (twee personen in één akte).
-Verzoeken naar één host worden over alle processen in deze map gespreid; na een blokkade koelt de host af (kwartiertje hosts).`;
+Verzoeken naar één host worden over alle processen en stamboommappen op deze computer gespreid; na een blokkade koelt de host af (kwartiertje hosts).`;
 
 const API = 'https://api.openarch.nl/1.0/records';
 const args = process.argv.slice(2);

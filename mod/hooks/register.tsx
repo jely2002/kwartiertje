@@ -262,8 +262,7 @@ export const register: Register = on => {
       return next(e)
     }
     try {
-      const state = JSON.parse(await $.fs.read(`${project}/.kwartiertje/hosts.json`)) as Record<string, { until?: string; reason?: string }>
-      const c = state[host]
+      const c = (await refreshStatus($))?.cooling.find((x) => x.host === host)
       if (c?.until && Date.parse(c.until) > Date.now()) {
         return { deny: `${host} koelt af tot ${hhmm(c.until)} (${c.reason}). Werk aan iets anders; \`npx kwartiertje hosts clear ${host}\` heft het op als de persoon dat wil.` }
       }

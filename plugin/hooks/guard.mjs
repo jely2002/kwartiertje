@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { analyse } from './shellwrite.mjs';
@@ -40,7 +41,8 @@ const readJson = (file) => {
     return {};
   }
 };
-const hostState = () => readJson(path.join(project, '.kwartiertje', 'hosts.json'));
+const sharedDir = process.env.KWARTIERTJE_HOME || path.join(os.homedir(), '.kwartiertje');
+const hostState = () => ({ ...readJson(path.join(project, '.kwartiertje', 'hosts.json')), ...readJson(path.join(sharedDir, 'hosts.json')) });
 const knownBrowserOnly = () => readJson(path.join(project, 'node_modules', 'kwartiertje', 'lib', 'browser-only.json'));
 const hostsOf = (urls) => urls.map((u) => { try { return new URL(u).host; } catch { return null; } }).filter(Boolean);
 
