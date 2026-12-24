@@ -3,6 +3,7 @@ import path from 'node:path';
 import yaml from 'js-yaml';
 import { load, DATA } from '../lib/load.js';
 import { placeKey } from '../lib/places.js';
+import { withLock } from '../lib/edit.js';
 
 const FILE = path.join(DATA, 'places.yaml');
 const HEADER = '# Coördinaten per plaatsnaam voor de kaart. Aangevuld met `kwartiertje geocode` (OpenStreetMap Nominatim).\n# Zet checked: true na controle; corrigeer lat/lon met de hand waar nodig. `aka` zijn andere schrijfwijzen in de data.\n';
@@ -54,7 +55,12 @@ if (ci > -1 && !/^[a-z]{2}(,[a-z]{2})*$/.test(countries || '')) {
   console.error('--country: landcodes als nl of nl,de,dk.');
   process.exit(2);
 }
-const lookups = argv.filter((a, i) => i !== ci && i !== ci + 1);
+const lookups = argv.filter((a, i) => ci < 0 || (i !== ci && i !== ci + 1));
+const unknown = lookups.find((a) => a.startsWith('--') || !a.trim());
+if (unknown !== undefined) {
+  console.error(unknown.trim() ? `Onbekende optie ${unknown}. Zie kwartiertje geocode --help.` : 'Lege plaatsnaam.');
+  process.exit(2);
+}
 if (lookups.length) {
   for (const name of lookups) {
     const hit = await locate(query(name), countries);
@@ -64,7 +70,9 @@ if (lookups.length) {
 }
 
 const D = load();
-const places = fs.existsSync(FILE) ? yaml.load(fs.readFileSync(FILE, 'utf8')) || {} : {};
+const readPlaces = () => (fs.existsSync(FILE) ? yaml.load(fs.readFileSync(FILE, 'utf8')) || {} : {});
+const places = readPlaces();
+const added = {};
 const known = new Set(Object.entries(places).flatMap(([k, v]) => [k, ...(v.aka || [])].map(placeKey)));
 
 const used = new Set();
@@ -78,13 +86,17 @@ for (const name of missing) {
   const hit = await locate(query(name), countries);
   if (hit && /geen plaatsknoop/.test(hit.found)) doubtful.push(name);
   if (hit) {
-    places[name] = { ...hit, checked: false };
+    added[name] = { ...hit, checked: false };
     console.log(`${name} → ${hit.lat}, ${hit.lon}  ${hit.found}`);
   } else {
     console.log(`${name} → niet gevonden`);
   }
 }
-const sorted = Object.fromEntries(Object.keys(places).sort((a, b) => a.localeCompare(b, 'nl')).map((k) => [k, places[k]]));
-fs.writeFileSync(FILE, HEADER + yaml.dump(sorted, { lineWidth: 140 }));
+// The lookups take minutes; read the file again so a change made meanwhile is kept.
+await withLock(() => {
+  const all = { ...added, ...readPlaces() };
+  const sorted = Object.fromEntries(Object.keys(all).sort((a, b) => a.localeCompare(b, 'nl')).map((k) => [k, all[k]]));
+  fs.writeFileSync(FILE, HEADER + yaml.dump(sorted, { lineWidth: 140 }));
+});
 console.log(`\n${missing.length} opgezocht; zie data/places.yaml.`);
 if (doubtful.length) console.log(`Geen plaats gevonden, maar een straat, gebouw of gebied; controleer met de hand: ${doubtful.join(', ')}. Een buitenlandse plaats: kwartiertje geocode --country de "<plaats>".`);
