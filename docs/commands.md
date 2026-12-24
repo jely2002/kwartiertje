@@ -28,6 +28,7 @@ Run them as `npx kwartiertje <command>` from a family folder. Commands look for 
 | `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |
 | `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; requests are spaced per host over every process and family folder on this computer (state in `~/.kwartiertje/hosts.json`) |
 | `kwartiertje enhance <file>` | Readable crop of a scan (also from a PDF): contrast, colour channel, strips, rotation, `--page` for a longer PDF; reports the pixel box for `ask --px`. `--sheet <files, folder or pdf>` makes contact sheets with names |
+| `kwartiertje budget` | One total of new sources, with an optional end time, for everyone working in the folder: `start --sources 100 --until 06:00`, `stop`. `add source` counts along and refuses past the total. A run started with `/onderzoek <goal> --sources 100 --until 06:00` sets its own |
 | `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
 | `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
 | `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |

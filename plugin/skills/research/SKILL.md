@@ -12,9 +12,11 @@ The rules in AGENTS.md (grades, never merge on name alone, keep conflicting evid
 Before the first search, state in one or two lines:
 
 - **Goal**: which people or open ends (for example "parents of the 8 open ends in generation 7 on the mother's side").
-- **Budget**: when to stop. Default when the person gave none: stop after **3 dead ends in a row**, after **40 new sources**, or when the goal is met, whichever comes first. A dead end is an open end for which every reasonable search (spelling variants, neighbouring places, ±10 years, the partner's name) came up empty.
+- **Budget**: when to stop. Default when the person gave none: stop after **3 dead ends in a row**, after **40 new sources**, or when the goal is met, whichever comes first. "Up to 100 sources" means 100 in total, for you and all agents together, never 100 per agent. An end time the person gave ("until six") is a limit too. A dead end is an open end for which every reasonable search (spelling variants, neighbouring places, ±10 years, the partner's name) came up empty.
 
 If the session has the tool `mcp__kwartiertje-run__run_progress` (a run started with `/onderzoek`), report every finding (`found`), dead end (`dead_end`), move to a new book, archive or page (`progress`, with `where`), anything only the person can do (`needs_person`) and the end (`done`) with it: the run keeps the score, continues after each turn by itself and stops when the budget is used up.
+
+Without a run, set the same limits yourself before the first search: `npx kwartiertje budget start --sources <n> [--until HH:MM]`. Either way `add source` counts for everyone, prints what is left and refuses when the total is reached; what you find after that goes in as leads. Only the person raises a budget. When the work is reported, `npx kwartiertje budget stop`.
 
 Then work until the budget says stop. **Do not stop after each finding to ask "shall I continue?"**. Report progress in a short line at natural points and keep going. Stop early only for something only the person can do: a captcha or login, a paid download that needs a yes, a choice between two equally strong hypotheses that changes what to research next, a host cooling down with nothing else left to do, a person who may still be alive, or a record that is still closed by law (see 5b). A blocked script is not a reason to stop: the scan goes on the browser list.
 
@@ -31,7 +33,7 @@ Build the line fast from indexes first: births, marriages and deaths from `npx k
 For more than ~4 independent open ends, spawn **kwartiertje:line-researcher** agents in parallel, one per branch or family group (never two on the same people). Give each a brief with:
 
 - the open ends it owns (person ids and what is known),
-- its share of the budget, counted in **new** sources: divide what is left between the agents, do not give each the whole budget (the run budget is new sources on top of what the folder had at the start; `run_progress` and the run's continue message say how many are left),
+- its share of the budget as a number of **new** sources (`npx kwartiertje budget` says how many are left; the shares add up to that, also counting what the scan pass may need), and the end time if there is one,
 - that index hits it finds after its budget is used go in as leads (`add lead`), which do not count against the budget, never only in notes,
 - what it may not do: indexes and APIs only, no browser; it does not touch people outside its brief.
 

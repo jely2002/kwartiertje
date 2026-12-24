@@ -7,6 +7,8 @@ const PLUGIN = 'kwartiertje-run'
 const PANE = 'kwartiertje'
 const TOOL = 'run_progress'
 const DEFAULT_BUDGET: Budget = { deadEnds: 3, sources: 40, turns: 25 }
+// With an end time the clock is the limit, so the turns only guard against a loop.
+const UNTIL_TURNS = 100
 const KINDS: RunEventKind[] = ['found', 'dead_end', 'progress', 'needs_person', 'done']
 const NAVIGATE = /^mcp__(claude-in-chrome|Claude_Browser)__navigate$/
 
@@ -55,9 +57,25 @@ async function saveRun($: $T, run: Run | null) {
   if (project) await $.fs.write(`${project}/.kwartiertje/run.json`, `${JSON.stringify(run, null, 2)}\n`)
 }
 
-function parseBudget(text: string): { goal: string; budget: Budget } {
+// The next time the clock shows HH:MM.
+function nextTime(time: string) {
+  const [h, m] = time.split(':').map(Number) as [number, number]
+  const d = new Date()
+  d.setHours(h, m, 0, 0)
+  if (d.getTime() <= Date.now()) d.setDate(d.getDate() + 1)
+  return d.toISOString()
+}
+
+function parseBudget(text: string): { goal: string; budget: Budget; error?: string } {
   const budget = { ...DEFAULT_BUDGET }
-  const flag = (name: string, key: keyof Budget) => {
+  const until = text.match(/--until(?:\s+(\S+))?/)
+  if (until) {
+    if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(until[1] ?? '')) return { goal: '', budget, error: 'Geef de eindtijd als --until 06:00.' }
+    budget.until = nextTime(until[1]!)
+    budget.turns = UNTIL_TURNS
+    text = text.replace(until[0], '')
+  }
+  const flag = (name: string, key: 'deadEnds' | 'sources' | 'turns') => {
     const m = text.match(new RegExp(`--${name}\\s+(\\d+)`))
     if (m) budget[key] = Number(m[1])
     text = text.replace(new RegExp(`--${name}\\s+\\d+`), '')
@@ -77,25 +95,41 @@ async function busyAgents($: EngineInterface) {
   }
 }
 
-function budgetLeft(run: Run) {
+const isLate = (run: Run, at: number) => Boolean(run.budget.until && Date.parse(run.budget.until) <= at)
+const untilText = (run: Run) => (run.budget.until ? `, tot ${hhmm(run.budget.until)}` : '')
+
+function budgetLeft(run: Run, at: number) {
   const added = run.sourcesNow - run.startSources
   if (run.deadEndsInRow >= run.budget.deadEnds) return `${run.deadEndsInRow} doodlopers op rij`
   if (added >= run.budget.sources) return `${added} nieuwe bronnen`
   if (run.turns >= run.budget.turns) return `${run.turns} beurten`
+  if (isLate(run, at)) return `eindtijd ${hhmm(run.budget.until!)}`
   return null
 }
 
+// Agents can be busy for hours without a turn ending, so the end time is also checked by the clock.
+async function stopWhenLate($: $T) {
+  const run = await read($, runAtom)
+  if (!run || run.state !== 'running' || run.budgetNoticeSent || !isLate(run, await $.clock.now())) return
+  const busy = await busyAgents($)
+  if (!busy) return
+  await saveRun($, { ...run, budgetNoticeSent: true })
+  void $.prompt.submit({ text: overNotice(`eindtijd ${hhmm(run.budget.until!)}`, busy) })
+}
+
+const overNotice = (over: string, busy: number) => `Het budget van de onderzoeksrun is op (${over}) terwijl er nog ${busy} agent(s) lopen. Vraag ze af te ronden met wat ze hebben, wacht op hun rapporten en schrijf dan het eindrapport.`
+
 function summary(run: Run) {
   const added = run.sourcesNow - run.startSources
-  const left = `nog ${Math.max(0, run.budget.sources - added)} nieuwe bronnen, ${Math.max(0, run.budget.turns - run.turns)} beurten, ${Math.max(0, run.budget.deadEnds - run.deadEndsInRow)} doodlopers op rij`
-  return `doel: ${run.goal}\nbudget: ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen (bovenop de ${run.startSources} bij de start), ${run.budget.turns} beurten\nstand: ${added} nieuwe bronnen, ${run.found} vondsten, ${run.deadEndsInRow} doodlopers op rij (${run.deadEndsTotal} totaal), beurt ${run.turns}\nruimte: ${left}${run.where ? `\nlaatste plek: ${run.where}` : ''}`
+  const left = `nog ${Math.max(0, run.budget.sources - added)} nieuwe bronnen, ${Math.max(0, run.budget.turns - run.turns)} beurten, ${Math.max(0, run.budget.deadEnds - run.deadEndsInRow)} doodlopers op rij${untilText(run)}`
+  return `doel: ${run.goal}\nbudget: ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen (bovenop de ${run.startSources} bij de start, voor alle agents samen), ${run.budget.turns} beurten${untilText(run)}\nstand: ${added} nieuwe bronnen, ${run.found} vondsten, ${run.deadEndsInRow} doodlopers op rij (${run.deadEndsTotal} totaal), beurt ${run.turns}\nruimte: ${left}${run.where ? `\nlaatste plek: ${run.where}` : ''}`
 }
 
 function startPrompt(run: Run) {
   return [
     `Start een onderzoeksrun met de kwartiertje:research skill.`,
     `Doel: ${run.goal}`,
-    `Budget: stop na ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen of ${run.budget.turns} beurten.`,
+    `Budget: stop na ${run.budget.deadEnds} doodlopers op rij, ${run.budget.sources} nieuwe bronnen of ${run.budget.turns} beurten${run.budget.until ? `, en in elk geval om ${hhmm(run.budget.until)}` : ''}. Het aantal bronnen is één totaal voor jou en alle agents samen; add source telt mee en weigert als het op is.`,
     `Meld elke vondst, doodloper en elke nieuwe plek (boek en opname, archief, URL) met het tool mcp__${PLUGIN}__${TOOL}; de run houdt de stand bij en gaat na elke beurt vanzelf door tot het budget op is.`,
     `Stop niet om te vragen of je door moet gaan. Heb je iets van mij nodig (captcha, login, download met toestemming, keuze tussen hypotheses, iemand die mogelijk nog leeft, een akte die nog niet openbaar is), meld dat met kind needs_person; ben je klaar, met kind done en dan je eindrapport.`,
   ].join('\n')
@@ -107,7 +141,7 @@ export const register: Register = on => {
     await update($, projectAtom, () => project)
     if (!project) return next(e)
 
-    await $.command.register({ name: 'onderzoek', description: 'Kwartiertje research run: /onderzoek <doel> [--dead-ends 3 --sources 40 --turns 25]; /onderzoek stop | pauze | verder' })
+    await $.command.register({ name: 'onderzoek', description: 'Kwartiertje research run: /onderzoek <doel> [--dead-ends 3 --sources 40 --turns 25 --until 06:00]; /onderzoek stop | pauze | verder' })
     await $.command.register({ name: 'kwartiertje', description: 'Open the Kwartiertje pane: run, review questions, tasks, archive cooldowns' })
     await $.tool.register({
       name: TOOL,
@@ -134,7 +168,7 @@ export const register: Register = on => {
       // no saved run
     }
     await refreshStatus($)
-    $.clock.every(60_000, () => void refreshStatus($))
+    $.clock.every(60_000, () => void refreshStatus($).then(() => stopWhenLate($)))
     return next(e)
   })
 
@@ -164,8 +198,9 @@ export const register: Register = on => {
       return { text: 'Run hervat.' }
     }
     const status = await refreshStatus($)
-    const { goal, budget } = parseBudget(arg)
-    if (!goal) return { text: 'Geef een doel: /onderzoek <doel> [--dead-ends 3 --sources 40 --turns 25]' }
+    const { goal, budget, error } = parseBudget(arg)
+    if (error) return { text: error }
+    if (!goal) return { text: 'Geef een doel: /onderzoek <doel> [--dead-ends 3 --sources 40 --turns 25 --until 06:00]' }
     const fresh: Run = {
       goal, budget, startedAt: now(), startSources: status?.sources ?? 0, sourcesNow: status?.sources ?? 0,
       deadEndsInRow: 0, deadEndsTotal: 0, found: 0, turns: 0, quietTurns: 0, events: [], state: 'running',
@@ -198,9 +233,9 @@ export const register: Register = on => {
     if (status) nextRun.sourcesNow = status.sources
     await saveRun($, nextRun)
     if (input.kind === 'needs_person') $.ui.notify(event.note, { title: 'Kwartiertje: actie nodig' }).catch(() => {})
-    const over = budgetLeft(nextRun)
+    const over = budgetLeft(nextRun, await $.clock.now())
     const added = nextRun.sourcesNow - nextRun.startSources
-    const left = `Nog ${Math.max(0, nextRun.budget.deadEnds - nextRun.deadEndsInRow)} doodlopers op rij, ${Math.max(0, nextRun.budget.sources - added)} bronnen, ${Math.max(0, nextRun.budget.turns - nextRun.turns)} beurten.`
+    const left = `Nog ${Math.max(0, nextRun.budget.deadEnds - nextRun.deadEndsInRow)} doodlopers op rij, ${Math.max(0, nextRun.budget.sources - added)} bronnen, ${Math.max(0, nextRun.budget.turns - nextRun.turns)} beurten${untilText(nextRun)}.`
     return { result: over ? `Budget op (${over}): rond af, draai kwartiertje check en schrijf het eindrapport.` : `Bijgehouden. ${left}` }
   }).catch(() => ({ deny: 'Voortgang kon niet worden bijgehouden; ga door met het onderzoek.' }))
 
@@ -223,17 +258,17 @@ export const register: Register = on => {
     if (busy) {
       // The main loop is waiting on its own agents; it is woken when they report, so this turn neither counts nor continues.
       const waiting: Run = { ...run, sourcesNow: after, waitingOn: busy }
-      const over = budgetLeft(waiting)
+      const over = budgetLeft(waiting, await $.clock.now())
       if (over && !run.budgetNoticeSent) {
         await saveRun($, { ...waiting, budgetNoticeSent: true })
-        void $.prompt.submit({ text: `Het budget van de onderzoeksrun is op (${over}) terwijl er nog ${busy} agent(s) lopen. Vraag ze af te ronden met wat ze hebben, wacht op hun rapporten en schrijf dan het eindrapport.` })
+        void $.prompt.submit({ text: overNotice(over, busy) })
       } else {
         await saveRun($, waiting)
       }
       return done
     }
     const nextRun: Run = { ...run, turns: run.turns + 1, sourcesNow: after, quietTurns: active ? 0 : run.quietTurns + 1, waitingOn: 0 }
-    const over = budgetLeft(nextRun)
+    const over = budgetLeft(nextRun, await $.clock.now())
     if (over) {
       await saveRun($, { ...nextRun, state: 'finished', stopReason: `budget op: ${over}` })
       if (!/eindrapport|samenvatting|rapport/i.test(e.answer)) {
@@ -335,7 +370,7 @@ export const register: Register = on => {
             <Text weight="medium">{lead}</Text>
             {restGoal.length > 0 && <Text size="footnote" dimColor>{restGoal.join(' ')}</Text>}
             <Text size="caption" dimColor>
-              gestart {hhmm(run.startedAt)}{run.where ? ` · bij ${run.where}` : ''}{run.stopReason ? ` · ${run.stopReason}` : ''}
+              gestart {hhmm(run.startedAt)}{untilText(run)}{run.where ? ` · bij ${run.where}` : ''}{run.stopReason ? ` · ${run.stopReason}` : ''}
             </Text>
           </Box>
         )}

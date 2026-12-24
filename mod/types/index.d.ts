@@ -7,7 +7,7 @@ export type RunEvent = {
   where?: string
 }
 
-export type Budget = { deadEnds: number; sources: number; turns: number }
+export type Budget = { deadEnds: number; sources: number; turns: number; until?: string }
 
 export type Run = {
   goal: string

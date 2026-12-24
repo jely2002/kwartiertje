@@ -42,6 +42,7 @@ test('a run starts, tracks progress and continues by itself', async ($, on) => {
   await clock.advance(1)
   expect(submitted[0]).toMatch(/Doel: Ouders van Jan/)
   expect(submitted[0]).toMatch(/2 doodlopers op rij, 5 nieuwe bronnen/)
+  expect(submitted[0]).toMatch(/één totaal voor jou en alle agents samen/)
 
   const progress: any = await $.tool.call({ tool: 'mcp__kwartiertje-run__run_progress', kind: 'found', note: 'doop gevonden', where: 'B12' } as any)
   expect(String(progress.result)).toMatch(/Bijgehouden/)
@@ -102,6 +103,33 @@ test('while its own agents run, a turn neither counts nor continues', async ($, 
   expect(submitted.at(-1)).toMatch(/ruimte: nog 10 nieuwe bronnen/)
   saved = JSON.parse(files[`${FAM}/.kwartiertje/run.json`]!)
   expect(saved.turns).toBe(1)
+})
+
+test('an end time stops the run, also while agents are busy', async ($, on) => {
+  const { submitted, files, clock } = engine(on)
+  let agents: any[] = [{ id: 'a1', description: 'tak Smal', type: 'kwartiertje:line-researcher', status: 'running' }]
+  on('agent.list', () => ({ value: agents }))
+  on('turn.complete', () => ({ text: '' }))
+  await $.session.start({ cwd: FAM, surface: 'desktop', isInteractive: true })
+  const wrong: any = await $.command.run({ command: 'onderzoek', args: 'Ouders van Jan --until zes' } as any)
+  expect(String(wrong.text)).toMatch(/--until 06:00/)
+  const at = new Date(Date.now() + 2 * 3_600_000)
+  const time = at.toTimeString().slice(0, 5)
+  await $.command.run({ command: 'onderzoek', args: `Ouders van Jan --until ${time}` } as any)
+  await clock.advance(1)
+  expect(submitted[0]).toMatch(new RegExp(`in elk geval om ${time}`))
+  expect(submitted[0]).toMatch(/Doel: Ouders van Jan\n/)
+  const saved = () => JSON.parse(files[`${FAM}/.kwartiertje/run.json`]!)
+  expect(saved().budget.turns).toBe(100)
+  await clock.advance(61_000)
+  expect(submitted.length).toBe(1)
+  await clock.advance(2 * 3_600_000)
+  expect(submitted.length).toBe(2)
+  expect(submitted[1]).toMatch(/eindtijd .* agent\(s\) lopen/)
+  agents = []
+  await $.turn.complete(turnEnd('Klaar.') as any)
+  expect(saved().state).toBe('finished')
+  expect(submitted.at(-1)).toMatch(/eindrapport/)
 })
 
 test('done records why the run stopped', async ($, on) => {

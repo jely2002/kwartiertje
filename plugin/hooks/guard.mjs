@@ -116,8 +116,10 @@ if (event === 'SessionStart') {
   if (['compact', 'resume'].includes(input.source) && ['running', 'paused'].includes(runState.state)) {
     const used = (runState.sourcesNow ?? runState.startSources ?? 0) - (runState.startSources ?? 0);
     const recent = (runState.events || []).slice(-8).map((ev) => `- ${ev.kind}: ${ev.note}${ev.where ? ` (${ev.where})` : ''}`).join('\n');
-    lines.push(`Active research run (${runState.state}): ${runState.goal}\nBudget: ${runState.budget?.deadEnds} dead ends in a row, ${runState.budget?.sources} new sources, ${runState.budget?.turns} turns. Used: ${used} new sources, ${runState.deadEndsInRow ?? 0} dead ends in a row, turn ${runState.turns ?? 0}.\nRecent:\n${recent || '- nothing yet'}\nReport progress with the run_progress tool.`);
+    lines.push(`Active research run (${runState.state}): ${runState.goal}\nBudget: ${runState.budget?.deadEnds} dead ends in a row, ${runState.budget?.sources} new sources, ${runState.budget?.turns} turns${runState.budget?.until ? `, end time ${new Date(runState.budget.until).toTimeString().slice(0, 5)}` : ''}. Used: ${used} new sources, ${runState.deadEndsInRow ?? 0} dead ends in a row, turn ${runState.turns ?? 0}.\nRecent:\n${recent || '- nothing yet'}\nReport progress with the run_progress tool.`);
   }
+  const budget = run(['budget']);
+  if (budget.ok && /^Budget: /.test(budget.out)) lines.push(budget.out.trim());
   const text = lines.join('\n');
   reply({ hookSpecificOutput: { hookEventName: 'SessionStart', additionalContext: text } });
 }

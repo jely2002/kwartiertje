@@ -30,6 +30,7 @@ const COMMANDS = {
   enhance: 'tools/enhance.js',
   book: 'tools/book.js',
   status: 'tools/status.js',
+  budget: 'tools/budget.js',
 };
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -60,6 +61,7 @@ if (!COMMANDS[cmd]) {
   compare     twee kwartierstaten naast elkaar: zelfde personen, aktes, plaatsen en tijden
   hosts       welke archiefservers afkoelen na te veel verzoeken
   enhance     leesbare uitsnede van een scan (contrast, kanaal, stroken)
+  budget      één totaal aan nieuwe bronnen (en een eindtijd) voor alle agents samen
   book        boeken zonder index: opname bij datum, en wat er al doorgelezen is
   provenance  herkomst van scans vastleggen
 
@@ -91,6 +93,7 @@ voorkomen, en zet daarna checked: true.`,
   scans: null,
   compare: null,
   book: null,
+  budget: null,
 };
 if (rest.includes('--help') || rest.includes('-h')) {
   if (HELP[cmd]) {

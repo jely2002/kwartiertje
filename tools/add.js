@@ -5,6 +5,7 @@ import { load, FACT_TYPES, FAMILY_EVENTS, SEARCH_FOR, SEARCH_DEPTH, TASK_NEEDS, 
 import { execFileSync } from 'node:child_process';
 import { ENGINE } from '../lib/paths.js';
 import { parseRef, guidIn, fetchRecord, describeRecord } from '../lib/openarch.js';
+import { activeBudget, budgetState, clockTime } from '../lib/budget.js';
 import { browserOnly, hostOf, Cooldown } from '../lib/hosts.js';
 import { normalizeName } from '../lib/describe.js';
 import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, setText, addMapEntry, removeScalar, removeListItem, nextFreeId, withLock } from '../lib/edit.js';
@@ -292,6 +293,20 @@ function writeText(doc, key, value) {
   } : () => '';
 }
 
+function refuseOverBudget() {
+  const budget = activeBudget();
+  if (!budget) return;
+  if (budgetState(budget, Object.keys(D.sources).length).left > 0) return;
+  fail(`Het budget van ${budget.sources} nieuwe bronnen is op (voor alle agents samen). Leg deze vondst vast als lead: kwartiertje add lead <persoon|fam-id> --record <url of index-id> --says "…". Rond daarna af. Toch meer? Dat beslist de persoon: ${budget.by === 'run' ? '/onderzoek stop, of een nieuwe run' : 'kwartiertje budget start --sources <n>'}.`);
+}
+
+function reportBudget() {
+  const budget = activeBudget();
+  if (!budget) return;
+  const s = budgetState(budget, Object.keys(D.sources).length + 1);
+  console.log(`Budget: nog ${s.left} van ${budget.sources} bronnen, voor alle agents samen${s.late ? `; de eindtijd (${clockTime(budget.until)}) is voorbij, rond af` : ''}.`);
+}
+
 function refuseKnownRecord() {
   const ref = parseRef(opts.url);
   if (!ref) return;
@@ -307,6 +322,7 @@ async function readRecord() {
   opts.url = `https://www.openarchieven.nl/${ref.archive}:${ref.id}`;
   D = load();
   refuseKnownRecord();
+  refuseOverBudget();
   const rec = await fetchRecord(ref);
   RECORD = { ...describeRecord(rec), scans: rec.scans };
   for (const k of ['title', 'kind', 'date', 'place', 'archive', 'reference', 'summary']) opts[k] ??= RECORD[k];
@@ -345,6 +361,7 @@ const COMMANDS = {
     if (!kinds.includes(opts.kind)) fail(`--kind moet een van ${kinds.join(', ')} zijn.`);
     if (!['A', 'I', 'S', 'F'].includes(opts.read)) fail('--read moet A, I, S of F zijn.');
     refuseKnownRecord();
+    refuseOverBudget();
     if (RECORD?.church && opts.kind === 'kerkregister' && FEAT.has('religion')) opts.denomination ??= normalizeDenom(RECORD.church, yearIn(opts.date)) || undefined;
     const specs = SPECS;
     const { id, file } = nextFreeId('sources', 'B');
@@ -367,6 +384,7 @@ const COMMANDS = {
     if (lead) console.log(`Dit was indexvondst ${lead.id}. Rond hem af: kwartiertje task done ${lead.id} "${id}"`);
     if (RECORD) console.log(`${opts.title}\n  ${[opts.kind, opts.denomination, opts.date, opts.place, opts.archive, opts.reference].filter(Boolean).join(' · ')}\n  ${opts.summary}`);
     console.log(`${id} aangemaakt: ${rel(file)}${files.length ? `\n${files.map((f) => `  scans/${f}`).join('\n')}` : ''}`);
+    reportBudget();
     console.log(`id: ${id}`);
   },
 
