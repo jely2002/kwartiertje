@@ -2,7 +2,7 @@ import { politeFetch, Cooldown, BrowserOnly } from '../lib/hosts.js';
 import { API, parseRef, parseRecord, fetchRaw } from '../lib/openarch.js';
 
 const USAGE = `Gebruik: kwartiertje search <naam> [opties]      zoeken in de index van Open Archieven
-       kwartiertje search --show <archief:id | url>  één akte met alle personen, rollen, opmerkingen, bronverwijzing en scans
+       kwartiertje search --show <archief:id | url> […]   een of meer akten: personen, rollen, opmerkingen, bronverwijzing en scans
 
   --year 1750 | 1745-1760   jaar of periode van de gebeurtenis
   --place <plaats>          plaats van de gebeurtenis
@@ -46,8 +46,7 @@ async function search(name) {
   const { number_found: found = 0, docs = [] } = data.response || {};
   console.log(`${found} gevonden voor "${q}"${opts.place ? ` in ${opts.place}` : ''}${found > docs.length ? ` (${docs.length} getoond; --page ${Number(opts.page || 1) + 1} voor meer)` : ''}`);
   for (const d of docs) {
-    console.log(`${date(d.eventdate).padEnd(10)}  ${String(d.sourcetype || d.eventtype || '').padEnd(18)}  ${String(arr(d.eventplace)[0] || '').padEnd(14)}  ${d.personname} (${d.relationtype})`);
-    console.log(`            ${d.archive_code}:${d.identifier}  ${d.archive}`);
+    console.log([date(d.eventdate).padEnd(10), String(d.sourcetype || d.eventtype || '').replace(/^other:/, '').padEnd(18), String(arr(d.eventplace)[0] || '').padEnd(14), `${d.personname} (${String(d.relationtype || '').replace(/^other:/, '')})`.padEnd(40), `${d.archive_code}:${d.identifier}`].join('  '));
   }
 }
 
@@ -83,7 +82,13 @@ function fail(msg) {
 }
 
 try {
-  if (opts.show) await show(opts.show);
+  if (opts.show) {
+    const refs = [opts.show, ...pos].flatMap((x) => x.split(',')).filter(Boolean);
+    for (const [i, ref] of refs.entries()) {
+      if (i) console.log(`\n${'─'.repeat(60)}`);
+      await show(ref);
+    }
+  }
   else if (pos.length) await search(pos.join(' '));
   else console.log(USAGE);
 } catch (e) {

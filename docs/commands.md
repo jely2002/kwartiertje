@@ -19,7 +19,7 @@ Run them as `npx kwartiertje <command>` from a family folder. Commands look for 
 | `kwartiertje rename <person\|fam-id> <new-id>` | Change an id, for example when the year in it turns out wrong; every reference in `data/` follows, review questions and `scans.tsv` keep the old id as history, and the change is logged in `archive/renamed.tsv` |
 | `kwartiertje remove-file <Bxx> <file>` | Take a wrong scan off a source; the file and its origin row move to `archive/removed/` |
 | `kwartiertje capture <Bxx>` | Add files to a source, from a path or the newest downloads, with their origin |
-| `kwartiertje search <name>` | Search the Open Archieven index; `--show archive:id` prints one record with every person, role, reference and scan link; filters on place, event, role and source type |
+| `kwartiertje search <name>` | Search the Open Archieven index; one line per hit, ending with its `archive:id`; `--show archive:id […]` prints one or more records with every person, role, remark, reference and scan link; filters on place, event, role and source type |
 | `kwartiertje fetch <url> <Bxx>` | Download a scan straight into a source, if the server allows scripts |
 | `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Plaatsen → Samen |
 | `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |

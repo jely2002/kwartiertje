@@ -24,7 +24,7 @@ npx kwartiertje scans [want|next|done|person|fail]   # queue of scans that need 
 npx kwartiertje compare <side> <side>   # two ancestries side by side: same people, deeds, places and times
 npx kwartiertje capture <Bxx> --download [n] [--wait] [--since HH:MM:SS] --origin <url>   # newest file(s) from ~/Downloads into scans/Bxx/, with their origin; --wait waits for the download to finish (no sleep/ls polling)
 npx kwartiertje search <name> [--year 1750|1745-1760] [--place] [--type] [--role] [--source-type] [--archive] [--scans]   # Open Archieven index
-npx kwartiertje search --show <archive:id | openarchieven url>   # one record: every person and role, archive reference, scan links
+npx kwartiertje search --show <archive:id | openarchieven url> […]   # one or more records: every person and role, remarks, archive reference, scan links; search prints one hit per line, ending with this id
 npx kwartiertje fetch <url> <Bxx>     # download a scan into a source, if the server allows scripts
 npx kwartiertje hosts                 # archive servers cooling down; `hosts cool <host> [min] "<reason>"` after a block in the browser
 npx kwartiertje enhance <file> [--px x,y,w,h] [--channel gray|r|g|b] [--tiles n] [--rotate 90] [--save Bxx]   # readable crop of a scan (jpg, png, tif or pdf)
