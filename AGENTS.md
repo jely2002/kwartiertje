@@ -30,7 +30,8 @@ npx kwartiertje search <name> [--year 1750|1745-1760] [--place] [--type] [--role
 npx kwartiertje search --show <archive:id | openarchieven url> […]   # one or more records: every person and role, remarks, archive reference, scan links; search prints one hit per line, ending with this id
 npx kwartiertje fetch <url> <Bxx>     # download a scan into a source, if the server allows scripts
 npx kwartiertje hosts                 # archive servers cooling down; `hosts cool <host> [min] "<reason>"` after a block in the browser
-npx kwartiertje enhance <file> [--px x,y,w,h] [--channel gray|r|g|b] [--tiles n] [--rotate 90] [--save Bxx]   # readable crop of a scan (jpg, png, tif or pdf)
+npx kwartiertje enhance <file> [--px x,y,w,h] [--channel gray|r|g|b] [--tiles n] [--rotate 90] [--page n] [--save Bxx]   # readable crop of a scan (jpg, png, tif or pdf, also black-and-white fax/JBIG2 pdfs)
+npx kwartiertje enhance --sheet <file|folder|pdf> […] [--pages 10-30]   # contact sheet with names, to find the right image or page quickly; no scripts or PDF tools needed
 npx kwartiertje book …                # page map of an unindexed register: image for a date, ranges already read
 npx kwartiertje book <id> attach <pdf>   # the whole book as a PDF, with its text searchable per image (book <id> search "<name>"); check for a whole-book download before paging
 npx kwartiertje ask <Bxx> "<question>" [--kind reading|crop|identity|other] [--file f] [--px x,y,w,h] [--reading "…"] [--checked "…"] [--people a,b]

@@ -48,7 +48,7 @@ let region;
 if (opts.region) region = nums(opts.region);
 if (opts.px) {
   if (!file) fail('--px vraagt om een bestand.');
-  const size = imageSize(path.join(SCANS, file));
+  const size = await imageSize(path.join(SCANS, file));
   if (!size) fail(`Kan de afmetingen van ${file} niet lezen; geef --region als fracties.`);
   const [x, y, w, h] = nums(opts.px);
   region = [x / size.width, y / size.height, w / size.width, h / size.height];

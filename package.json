@@ -18,6 +18,7 @@
     "init": "node tools/init.js"
   },
   "dependencies": {
+    "@hyzyla/pdfium": "^3.0.1",
     "js-yaml": "^4.1.0",
     "leaflet": "^1.9.4",
     "marked": "^15.0.0",

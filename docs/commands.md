@@ -27,7 +27,7 @@ Run them as `npx kwartiertje <command>` from a family folder. Commands look for 
 | `kwartiertje compare <side> [<side>]` | Two ancestries side by side (two partners' family folders, or two people in one): possibly the same person, the same deed, who lived in the same place at the same time, shared places and surnames. Read-only on the other folder; `start --with <folder>` shows it on a map in the viewer under Plaatsen → Samen |
 | `kwartiertje scans` | Queue of scans that have to come through the browser: `want` adds one, `next` hands out the next, `capture` marks it done |
 | `kwartiertje hosts` | Archive servers cooling down after rate limits, and the ones that only work in the browser; requests are spaced per host over every process and family folder on this computer (state in `~/.kwartiertje/hosts.json`) |
-| `kwartiertje enhance <file>` | Readable crop of a scan (also from a PDF): contrast, colour channel, strips, rotation; reports the pixel box for `ask --px` |
+| `kwartiertje enhance <file>` | Readable crop of a scan (also from a PDF): contrast, colour channel, strips, rotation, `--page` for a longer PDF; reports the pixel box for `ask --px`. `--sheet <files, folder or pdf>` makes contact sheets with names |
 | `kwartiertje book` | Page map of an unindexed register: which image holds a date, and which images were already read for what |
 | `kwartiertje ask <Bxx> "<question>"` | Park a question about a scan for a person to answer in the viewer |
 | `kwartiertje reviews` | Open and answered review questions; `close Vxx "…"`; `--backfill` |
