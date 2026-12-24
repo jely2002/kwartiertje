@@ -2,7 +2,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { load, FACT_TYPES, FAMILY_EVENTS, SEARCH_FOR, SEARCH_DEPTH, TASK_NEEDS, GRADES, DATA, PROJECT } from '../lib/load.js';
+import { execFileSync } from 'node:child_process';
 import { ENGINE } from '../lib/paths.js';
+import { parseRef, guidIn, fetchRecord, describeRecord } from '../lib/openarch.js';
+import { browserOnly, hostOf, Cooldown } from '../lib/hosts.js';
 import { normalizeName } from '../lib/describe.js';
 import { emit, emitItem, schemaHeader, appendToList, appendScalars, setFlowList, setValue, setBlockMap, addMapEntry, removeScalar, removeListItem, nextFreeId, withLock } from '../lib/edit.js';
 import { readManifest, MANIFEST_COLUMNS } from '../lib/manifest.js';
@@ -17,6 +20,9 @@ const USAGE = `Gebruik: kwartiertje add <wat> [...] [opties]
           --denomination: van welke kerk een kerkboek is (hervormd, rooms-katholiek, luthers, …)
           [--file <pad>]... [--download [n]] [--origin <url>]... [--method ${METHODS.join('|')}] [--file-note] [--keep]
           Maakt de volgende Bxx aan, verplaatst de bestanden naar scans/Bxx/ en legt hun herkomst vast.
+  source  --from <archief:id | openarchieven-url> [--no-scan] [--title … of een ander veld om het zelf in te vullen]
+          bron uit een akte in de index: vult titel, soort, datum, plaats, verwijzing en samenvatting in (read I), haalt de scan op
+          of zet hem op de wachtrij voor de browser, en weigert een akte die al een bron is
   file    <Bxx> [--file <pad>]... [--download [n]] --origin <url> [--method]   bestanden bij een bestaande bron
   person  <id> --name --sex M|F --branch <tak> [--line direct|hypothesis] [--aka "a, b"] [--living true|false]
   fact    <persoon|fam-id> --type <type> --grade A|I|S|F|H --sources B1,B2 [--value --date --place --address --note]
@@ -61,7 +67,7 @@ Na het schrijven draait de controle op wat er veranderd is. Bij een fout wordt d
 Wat een nieuw nummer krijgt (bron, persoon, gezin, taak) eindigt met een regel "id: …"; gebruik dat nummer, voorspel het niet.`;
 
 const MULTI = new Set(['file', 'origin']);
-const FLAGS = new Set(['keep', 'stdin', 'union']);
+const FLAGS = new Set(['keep', 'stdin', 'union', 'no-scan']);
 const args = process.argv.slice(2);
 if (args.includes('--help') || args.includes('-h')) {
   console.log(USAGE);
@@ -109,6 +115,8 @@ if (opts.stdin) {
 let D;
 let FEAT;
 let SPECS = [];
+let RECORD;
+let created;
 const DENOM_LIST = DENOMS.map((d) => d.id).join(', ');
 const yearIn = (d) => Number(String(d ?? '').match(/\d{4}/)?.[0]) || null;
 function denomination(value, year) {
@@ -259,12 +267,60 @@ function removeFact(id) {
   console.log(`${sel.item.type}${sel.item.date ? ` ${sel.item.date}` : ''} weggehaald uit ${id}${merged}; de oude tekst staat in archive/removed/facts.yaml.`);
 }
 
+function refuseKnownRecord() {
+  const ref = parseRef(opts.url);
+  if (!ref) return;
+  const guid = guidIn(ref.id);
+  const known = Object.values(D.sources).find((x) => guidIn(x.url) === guid);
+  if (known) fail(`Deze akte is al bron ${known.id}: ${known.title}. Gebruik die (add fact … --sources ${known.id}, of add cite).`);
+}
+
+// add source --from: the index record fills every field that was not given.
+async function readRecord() {
+  const ref = parseRef(opts.from);
+  if (!ref) fail(`Herken ${opts.from} niet; geef archief:identifier of een openarchieven.nl-link.`);
+  opts.url = `https://www.openarchieven.nl/${ref.archive}:${ref.id}`;
+  D = load();
+  refuseKnownRecord();
+  const rec = await fetchRecord(ref);
+  RECORD = { ...describeRecord(rec), scans: rec.scans };
+  for (const k of ['title', 'kind', 'date', 'place', 'archive', 'reference', 'summary']) opts[k] ??= RECORD[k];
+  opts.read ??= 'I';
+}
+
+function engine(tool, ...rest) {
+  try {
+    return { code: 0, out: execFileSync(process.execPath, [path.join(ENGINE, 'tools', tool), ...rest], { cwd: PROJECT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim() };
+  } catch (e) {
+    return { code: e.status, out: `${e.stdout || ''}${e.stderr || ''}`.trim() };
+  }
+}
+
+function recordScans(id) {
+  const scans = RECORD.scans.slice(0, 6);
+  if (!scans.length) return console.log('Scan: geen in de index, dus niet op de wachtrij gezet. Weet je dat het archief er wel een heeft: kwartiertje scans want.');
+  if (RECORD.scans.length > scans.length) console.log(`De index noemt ${RECORD.scans.length} scans; de eerste ${scans.length} opgehaald.`);
+  for (const s of scans) {
+    const reachable = s.uri && !browserOnly(hostOf(s.uri));
+    const got = reachable ? engine('fetch.js', s.uri, id) : null;
+    if (got?.code === 0) {
+      console.log(`Scan: ${got.out.split('\n')[0]}`);
+      continue;
+    }
+    const why = got ? ` (ophalen lukte niet: ${got.out.split('\n')[0]})` : '';
+    const queued = engine('scans.js', 'want', id, s.viewer || opts.url, opts.title);
+    console.log(`Scan${why}: ${queued.out.split('\n')[0]}`);
+  }
+}
+
 const COMMANDS = {
   source() {
     need('title', 'kind', 'read');
     const kinds = schemaEnum('source', 'kind');
     if (!kinds.includes(opts.kind)) fail(`--kind moet een van ${kinds.join(', ')} zijn.`);
     if (!['A', 'I', 'S', 'F'].includes(opts.read)) fail('--read moet A, I, S of F zijn.');
+    refuseKnownRecord();
+    if (RECORD?.church && opts.kind === 'kerkregister' && FEAT.has('religion')) opts.denomination ??= normalizeDenom(RECORD.church, yearIn(opts.date)) || undefined;
     const specs = SPECS;
     const { id, file } = nextFreeId('sources', 'B');
     touched.push({ file, before: null });
@@ -281,6 +337,10 @@ const COMMANDS = {
     };
     fs.writeFileSync(file, `${schemaHeader(file, 'source')}${emit(doc)}\n`);
     verify();
+    created = id;
+    const lead = D.research.find((r) => r.lead && r.status !== 'done' && opts.url && guidIn(r.record) && guidIn(r.record) === guidIn(opts.url));
+    if (lead) console.log(`Dit was indexvondst ${lead.id}. Rond hem af: kwartiertje task done ${lead.id} "${id}"`);
+    if (RECORD) console.log(`${opts.title}\n  ${[opts.kind, opts.denomination, opts.date, opts.place, opts.archive, opts.reference].filter(Boolean).join(' · ')}\n  ${opts.summary}`);
     console.log(`${id} aangemaakt: ${rel(file)}${files.length ? `\n${files.map((f) => `  scans/${f}`).join('\n')}` : ''}`);
     console.log(`id: ${id}`);
   },
@@ -734,9 +794,18 @@ const COMMANDS = {
 
 if (!COMMANDS[what]) fail(`Onbekend: add ${what}\n\n${USAGE}`);
 // Waiting for a download happens before the lock; the data is read inside it, so ids and positions are current.
+if (what === 'source' && opts.from) {
+  try {
+    await readRecord();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(e instanceof Cooldown ? 3 : 1);
+  }
+}
 if (['source', 'file'].includes(what)) SPECS = fileSpecs();
 await withLock(async () => {
   D = load();
   FEAT = featuresOf(D.config);
   await COMMANDS[what]();
 });
+if (RECORD && created && !opts['no-scan'] && !SPECS.length) recordScans(created);

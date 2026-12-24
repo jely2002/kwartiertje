@@ -10,6 +10,7 @@ Run them as `npx kwartiertje <command>` from the family folder (`npm run <comman
 npx kwartiertje find <words> [year]   # find people, sources and tasks; tolerant of spelling (Kornelis/Cornelis, ph/f, ij/y)
 npx kwartiertje show <id> [<id> ...]  # one person, family (fam-…), source (Bxx) or review question (Vxx) with its context, ~30 lines
 npx kwartiertje add <what> …          # record a finding without editing YAML by hand (see below); `npx kwartiertje add` lists the options
+npx kwartiertje add source --from <archive:id>   # a source from an index record: fills in every field (read I), fetches the scan or queues it for the browser, refuses a record that is already a source
 npx kwartiertje set <id> <field> <value> [--type t [--date d] [--source Bxx | --n k] | --union | --child p]   # change one field: grade, read, branch, name, aka, place, date, note; --source or --n picks one of two facts of the same type and date
 npx kwartiertje remove fact <person|fam-id> --type t [--date d] [--source Bxx | --n k] [--into k] --reason "…"   # take one fact out (kept in archive/removed/facts.yaml); --into merges its sources, place and note into the other fact first
 npx kwartiertje remove-file <Bxx> <file> --reason "…"   # take a wrong scan off a source (moved to archive/removed/)

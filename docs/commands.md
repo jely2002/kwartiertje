@@ -10,6 +10,7 @@ Run them as `npx kwartiertje <command>` from a family folder. Commands look for 
 | `kwartiertje show <id> …` | A person, family, source (`Bxx`) or review question (`Vxx`) with its context |
 | `kwartiertje next-id` | Next free source, task and review number |
 | `kwartiertje add <what>` | Record a source (with its scans and their origin), person, fact, family, child, citation, task, branch or portrait without hand-editing YAML; checks what it changed and undoes it on an error |
+| `kwartiertje add source --from <archive:id>` | Make a source from an Open Archieven record: title, kind, date, place, church, reference and a summary of everyone in it, with the scan fetched or put on the browser queue. Refuses a record that is already a source |
 | `kwartiertje set <id> <field> <value>` | Change one field (grade, read, branch, name, aka, place, date) the same safe way |
 | `kwartiertje remove fact <id>` | Take one fact out, or merge a duplicate into the other with `--into`; `set` and `cite` pick one of two same-date facts with `--source` or `--n` |
 | `kwartiertje task done\|drop <Rxx>` | Close a research task with its result, or fold a duplicate into another task (`--into`) |
